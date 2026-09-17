@@ -67,6 +67,43 @@ python -m pip install -r requirements.txt
 python main.py
 ```
 
+## Project Structure
+
+| Directory | Description |
+|---|---|
+| `data/` | Geographic data and location loading |
+| `metadata/` | Map configuration and metadata loading |
+| `plotting/` | Map rendering and GIF generation |
+| `colormap/` | Color palette generation |
+| `utils/` | File management and utility functions |
+| `plots/` | Generated static maps |
+| `gifs/` | Generated animated maps |
+| `eu/` | Europe map configuration and locations |
+| `de/` | Germany map configuration and locations |
+| `us/` | United States map configuration and locations |
+| `ir/` | Iran map configuration and locations |
+
+## Rendering Workflow
+
+1. Load map-specific metadata and plotting configuration.
+2. Load geographic boundaries and background maps.
+3. Import location coordinates and visit dates.
+4. Calculate regional completion and location status.
+5. Render geographic layers, markers and decorative overlays.
+6. Export static maps and optional animated GIFs.
+
+## Map Configuration
+
+Map selection and output settings are currently configured
+in `main.py`.
+
+| Parameter | Description |
+|---|---|
+| `PATH` | Map directory identifier |
+| `small_map` | Generate a standard-resolution map |
+| `small_gif` | Generate an animated travel history |
+| `large_map` | Generate a high-resolution map |
+
 ## Acknowledgements
 
 Resources:
