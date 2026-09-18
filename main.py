@@ -3,20 +3,15 @@ import datetime
 import pandas as pd
 
 from data.points_loader import PointsLoader
-
-#from pathlib import Path
 from metadata.meta_loader import MetaLoader
 from plotting.gif_generator import GifGenerator
-
-#from data.bgmaps_loader import BGmapsLoader
 from plotting.plotting_manager import PlotManager
 from utils.file_utils import ensure_directory_exists
 
-# Map Directory
-# US NP | Germany | Europe | Iran |
-#  "us" |    "de" |   "eu" | "ir" |
-PATH = "de"
+# Map configuration
+PATH = "eu"
 
+# Output configuration
 small_map = True
 small_gif = False
 large_map = False
