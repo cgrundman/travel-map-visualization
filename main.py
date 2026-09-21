@@ -35,11 +35,21 @@ def parse_args():
         help="Select the map to generate (default: eu).",
     )
 
+    parser.add_argument(
+        "--scale",
+        "-s",
+        type=int,
+        choices=range(1, 6),
+        default=1,
+        help="Set rendering scale from 1 to 5 (default: 1).",
+    )
+
     return parser.parse_args()
 
 def main():
     args = parse_args()
     path = args.map
+    scale = args.scale
 
     # Load the JSON Meta-Data, Points data, and map data
     meta_data = MetaLoader(path).load()
@@ -65,7 +75,7 @@ def main():
         #bgmaps=bgmaps,
         meta_data=meta_data,
         path=path,
-        scale=1
+        scale=scale
     )
 
     # Create gif from produced plots
