@@ -51,7 +51,20 @@ def parse_args():
         help="Select output format (default: png).",
     )
 
-    return parser.parse_args()
+    parser.add_argument(
+        "--duration",
+        "-d",
+        type=int,
+        default=200,
+        help="GIF frame duration in milliseconds (default: 200).",
+    )
+
+    args = parser.parse_args()
+
+    if args.duration < 10:
+        parser.error("Frame duration must be at least 10 ms.")
+
+    return args
 
 def main():
     args = parse_args()
@@ -103,7 +116,7 @@ def main():
     gif = GifGenerator(
         input_folder="./plots/temp",
         output_gif=f"./gifs/{path}_{scale}.gif",
-        duration=200,
+        duration=args.duration,
     )
 
     # Generate animated travel history

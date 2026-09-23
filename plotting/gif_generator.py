@@ -1,11 +1,11 @@
-from utils.file_utils import cleanup_directory
-#import make_gif
-
-import psutil
-import shutil
 import os
-from PIL import Image
+import shutil
+
 import imageio.v2 as imageio
+import psutil
+from PIL import Image
+
+from utils.file_utils import cleanup_directory
 
 
 class GifGenerator:
@@ -49,7 +49,6 @@ class GifGenerator:
         #input_folder=self.input_folder,
         #output_gif=self.output_gif,
         #duration=self.duration
-        duration=200
 
         #input_folder=self.input_folder,
         #output_gif=self.output_gif,
@@ -99,11 +98,11 @@ class GifGenerator:
 
         # Save the first image and append the rest to create the animated GIF
         images[0].save(
-            self.output_gif,               # Output file path
-            save_all=True,            # Save all frames
-            append_images=images[1:], # Append the rest of the images
-            duration=duration,        # Duration per frame in ms
-            loop=0                    # Loop forever
+            self.output_gif,
+            save_all=True,
+            append_images=images[1:],
+            duration=self.duration,
+            loop=0,
         )
 
     def memory_used():
