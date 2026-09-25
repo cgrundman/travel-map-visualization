@@ -12,15 +12,18 @@ class PointsLoader:
         Loads and returns a cleaned GeoDataFrame with a datetime 'date' column and a Point geometry column.
         """
         csv_path = f"{self.path}/locations.csv"
-        df = pd.read_csv(csv_path)
+        df = pd.read_csv(
+            csv_path,
+            dtype={"date": "string", "submap": "string"},
+            keep_default_na=False,
+        )
 
         self.validate_coordinates(df)
 
-        # Parse 'date' column; replace invalid (e.g., 0) with NaT
-        df['date'] = pd.to_datetime(df['date'], format='%Y%m%d', errors='coerce')
+        df["date"] = self.parse_dates(df)
 
         # Convert submap names to strings if needed
-        df["submap"] = df["submap"].astype(str).str.zfill(2)
+        df["submap"] = df["submap"].str.zfill(2)
 
         # Create geometry column
         geometry = [Point(xy) for xy in df[['longitude', 'latitude']].values]
@@ -55,3 +58,34 @@ class PointsLoader:
                 )
 
             df[column] = values
+
+    @staticmethod
+    def parse_dates(df):
+        """Parse visit dates and reject malformed entries."""
+
+        dates = df["date"].astype("string").str.strip()
+
+        # Empty dates and legacy zero values indicate unvisited sites
+        dates = dates.replace({"": pd.NA, "0": pd.NA})
+
+        parsed_dates = pd.to_datetime(
+            dates,
+            format="%Y%m%d",
+            errors="coerce",
+        )
+
+        invalid = dates.notna() & (
+            ~dates.str.fullmatch(r"\d{8}", na=False)
+            | parsed_dates.isna()
+        )
+
+        if invalid.any():
+            errors = df.loc[
+                invalid, ["name", "date"]
+            ].to_string(index=False)
+
+            raise ValueError(
+                f"Invalid visit dates. Expected YYYYMMDD:\n{errors}"
+            )
+
+        return parsed_dates
