@@ -1,6 +1,7 @@
+import warnings
+
 import geopandas as gpd
 import pandas as pd
-from shapely.geometry import Point
 
 
 class PointsLoader:
@@ -8,31 +9,39 @@ class PointsLoader:
         self.path = path
 
     def load(self):
-        """
-        Loads and returns a cleaned GeoDataFrame with a datetime 'date' column and a Point geometry column.
-        """
+        """Load and validate travel locations as a GeoDataFrame."""
+
         csv_path = f"{self.path}/locations.csv"
+
         df = pd.read_csv(
             csv_path,
             dtype={"date": "string", "submap": "string"},
             keep_default_na=False,
         )
 
+        # Validate geographic coordinates
         self.validate_coordinates(df)
 
+        # Parse and validate visit dates
         df["date"] = self.parse_dates(df)
 
-        # Convert submap names to strings if needed
+        # Normalize submap identifiers
         df["submap"] = df["submap"].str.zfill(2)
 
-        # Create geometry column
-        geometry = [Point(xy) for xy in df[['longitude', 'latitude']].values]
-        gdf = gpd.GeoDataFrame(df, geometry=geometry)
+        # Check for duplicate locations
+        self.validate_duplicates(df)
 
-        # Set CRS to WGS84 (EPSG:4326)
-        gdf.set_crs(epsg=4326, inplace=True)
+        # Create geographic point geometries
+        geometry = gpd.points_from_xy(
+            df["longitude"],
+            df["latitude"],
+        )
 
-        return gdf
+        return gpd.GeoDataFrame(
+            df,
+            geometry=geometry,
+            crs="EPSG:4326",
+        )
 
     @staticmethod
     def validate_coordinates(df):
@@ -89,3 +98,48 @@ class PointsLoader:
             )
 
         return parsed_dates
+
+    @staticmethod
+    def validate_duplicates(df):
+        """Detect duplicate locations and shared coordinates."""
+
+        location_columns = [
+            "submap",
+            "name",
+            "latitude",
+            "longitude",
+            "date",
+        ]
+
+        duplicates = df.duplicated(
+            subset=location_columns,
+            keep=False,
+        )
+
+        if duplicates.any():
+            errors = df.loc[
+                duplicates, location_columns
+            ].to_string(index=False)
+
+            raise ValueError(
+                f"Duplicate travel locations detected:\n{errors}"
+            )
+
+        # Identify different attractions sharing coordinates
+        shared_coordinates = (
+            df.groupby(["latitude", "longitude"])["name"]
+            .transform("nunique")
+            .gt(1)
+        )
+
+        if shared_coordinates.any():
+            locations = df.loc[
+                shared_coordinates,
+                ["name", "latitude", "longitude"],
+            ].to_string(index=False)
+
+            warnings.warn(
+                f"Multiple locations share coordinates:\n{locations}",
+                UserWarning,
+                stacklevel=2,
+            )
