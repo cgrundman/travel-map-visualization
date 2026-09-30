@@ -1,5 +1,7 @@
 # Travel Map Visualization
 
+[![Python Tests](https://github.com/cgrundman/travel-map-visualization/actions/workflows/tests.yml/badge.svg)](https://github.com/cgrundman/travel-map-visualization/actions/workflows/tests.yml)
+
 This repo features visualization code for travel. Using a collection of submaps and metadata, plots are created with location goals. The submaps are colored based on "completion" and the points are highlighted in 3 modes: unvisited, active (latest data), and visited. Examples of images can be seen below:
 
 <table style="width:100%; table-layout:fixed;">
