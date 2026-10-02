@@ -1,0 +1,58 @@
+import pandas as pd
+
+
+def regional_completion(points: pd.DataFrame) -> pd.DataFrame:
+    """Calculate travel completion statistics by submap."""
+
+    # Identify unique destinations
+    keys = [
+        "submap",
+        "name",
+        "latitude",
+        "longitude",
+    ]
+
+    # Count repeat visits as a single destination
+    sites = points.groupby(
+        keys,
+        dropna=False,
+    )["date"].max()
+
+    # Aggregate regional statistics
+    result = sites.groupby(level="submap").agg(
+        total="size",
+        visited="count",
+    )
+
+    result["remaining"] = (
+        result["total"] - result["visited"]
+    )
+
+    result["percent"] = (
+        100 * result["visited"] / result["total"]
+    ).round(1)
+
+    return result
+
+def print_completion(points: pd.DataFrame, path: str):
+    """Print regional and overall travel completion."""
+
+    stats = regional_completion(points)
+
+    total = stats["total"].sum()
+    visited = stats["visited"].sum()
+    remaining = total - visited
+
+    percentage = 100 * visited / total if total else 0
+
+    print(f"\nTravel Statistics — {path.upper()}")
+    print("-" * 50)
+
+    print(stats.to_string())
+
+    print("-" * 50)
+    print(f"Total locations:     {total}")
+    print(f"Visited locations:   {visited}")
+    print(f"Remaining locations: {remaining}")
+    print(f"Completion:          {percentage:.1f}%")
+    print()

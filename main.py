@@ -1,6 +1,7 @@
 import argparse
 import datetime
 
+from analysis.travel_stats import print_completion
 from data.points_loader import PointsLoader
 from metadata.meta_loader import MetaLoader
 from plotting.gif_generator import GifGenerator
@@ -59,6 +60,13 @@ def parse_args():
         help="GIF frame duration in milliseconds (default: 200).",
     )
 
+    parser.add_argument(
+        "--stats",
+        "-st",
+        action="store_true",
+        help="Display travel statistics without rendering a map.",
+    )
+
     args = parser.parse_args()
 
     if args.duration < 10:
@@ -68,23 +76,23 @@ def parse_args():
 
 def main():
     args = parse_args()
+
     path = args.map
     scale = args.scale
+
+    points_gdf = PointsLoader(path).load()
+
+    if args.stats:
+        print_completion(points_gdf, path)
+        return
 
     generate_png = args.output in ("png", "both")
     generate_gif = args.output in ("gif", "both")
 
-    # Load the JSON Meta-Data, Points data, and map data
     meta_data = MetaLoader(path).load()
-    points_gdf = PointsLoader(path).load()
+
     submaps = meta_data["Submaps"]
     expansions = meta_data["Expansions"]
-    #bgmaps = sorted({
-    #    f.stem
-    #    for f in Path(path+"/bg_maps/").iterdir()
-    #    if f.is_file()
-    #})
-    #bgmaps = meta_data["Background Maps"]
 
     # Create a sorted values df
     points_sorted = points_gdf.sort_values('date')
