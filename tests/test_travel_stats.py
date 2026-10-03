@@ -1,0 +1,54 @@
+import pandas as pd
+import pytest
+
+from analysis import travel_stats as stats
+
+
+@pytest.fixture
+def points():
+    """Create sample travel data with repeat visits."""
+
+    return pd.DataFrame({
+        "submap": ["HE", "HE", "HE", "HE", "SH"],
+        "name": ["A", "A", "B", "A", "C"],
+        "latitude": [51, 51, 52, 51, 54],
+        "longitude": [9, 9, 10, 9, 11],
+        "date": pd.to_datetime([
+            "2025-01-03",
+            "2026-01-05",
+            None,
+            None,
+            "2026-01-06",
+        ]),
+    })
+
+def test_completion(points):
+    """Verify regional completion calculations."""
+
+    result = stats.regional_completion(points)
+
+    assert result.loc["HE"].to_dict() == {
+        "total": 2,
+        "visited": 1,
+        "remaining": 1,
+        "percent": 50.0,
+    }
+
+    assert result.loc["SH", "percent"] == 100
+
+def test_empty(points):
+    """Verify behavior when no destinations exist."""
+
+    empty = points.iloc[:0]
+
+    assert stats.regional_completion(empty).empty
+
+def test_unvisited(points):
+    """Verify behavior when no destinations have been visited."""
+
+    points["date"] = pd.NaT
+
+    result = stats.regional_completion(points)
+
+    assert result["visited"].sum() == 0
+    assert result["percent"].sum() == 0
