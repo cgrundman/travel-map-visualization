@@ -52,3 +52,10 @@ def test_unvisited(points):
 
     assert result["visited"].sum() == 0
     assert result["percent"].sum() == 0
+
+def test_remaining(points):
+    """Verify that only unvisited destinations are returned."""
+
+    remaining = stats.remaining_destinations(points)
+
+    assert remaining["name"].tolist() == ["B"]

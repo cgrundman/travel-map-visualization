@@ -1,24 +1,35 @@
 import pandas as pd
 
+SITE_KEYS = [
+    "submap",
+    "name",
+    "latitude",
+    "longitude",
+]
+
+
+def first_visits(points: pd.DataFrame) -> pd.Series:
+    """Return the earliest recorded visit for each destination."""
+
+    return points.groupby(
+        SITE_KEYS,
+        dropna=False,
+    )["date"].min()
+
+def remaining_destinations(points: pd.DataFrame) -> pd.DataFrame:
+    """Return all unique destinations without a recorded visit."""
+
+    dates = first_visits(points)
+
+    remaining = dates[dates.isna()]
+
+    return remaining.reset_index()[SITE_KEYS]
 
 def regional_completion(points: pd.DataFrame) -> pd.DataFrame:
     """Calculate travel completion statistics by submap."""
 
-    # Identify unique destinations
-    keys = [
-        "submap",
-        "name",
-        "latitude",
-        "longitude",
-    ]
+    sites = first_visits(points)
 
-    # Count repeat visits as a single destination
-    sites = points.groupby(
-        keys,
-        dropna=False,
-    )["date"].max()
-
-    # Aggregate regional statistics
     result = sites.groupby(level="submap").agg(
         total="size",
         visited="count",
