@@ -59,3 +59,14 @@ def test_remaining(points):
     remaining = stats.remaining_destinations(points)
 
     assert remaining["name"].tolist() == ["B"]
+
+def test_filter_submap(points):
+    """Verify valid and invalid submap filtering."""
+
+    selected = stats.filter_submap(points, "HE")
+
+    assert len(selected) == 4
+    assert selected["submap"].eq("HE").all()
+
+    with pytest.raises(ValueError):
+        stats.filter_submap(points, "XX")

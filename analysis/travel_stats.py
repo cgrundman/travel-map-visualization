@@ -67,3 +67,18 @@ def print_completion(points: pd.DataFrame, path: str):
     print(f"Remaining locations: {remaining}")
     print(f"Completion:          {percentage:.1f}%")
     print()
+
+def filter_submap(
+    points: pd.DataFrame,
+    code: str,
+) -> pd.DataFrame:
+    """Filter destinations by submap identifier."""
+
+    selected = points[points["submap"] == code]
+
+    if selected.empty:
+        raise ValueError(
+            f"No destinations found for submap '{code}'."
+        )
+
+    return selected

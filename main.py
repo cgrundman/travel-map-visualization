@@ -2,6 +2,7 @@ import argparse
 import datetime
 
 from analysis.travel_stats import (
+    filter_submap,
     print_completion,
     remaining_destinations,
 )
@@ -63,6 +64,12 @@ def parse_args():
         help="GIF frame duration in milliseconds (default: 200).",
     )
 
+    parser.add_argument(
+        "--submap",
+        type=str.upper,
+        help="Limit travel reports to a specific submap.",
+    )
+
     reports = parser.add_mutually_exclusive_group()
 
     reports.add_argument(
@@ -92,6 +99,19 @@ def main():
     scale = args.scale
 
     points_gdf = PointsLoader(path).load()
+
+    if args.submap:
+        try:
+            points_gdf = filter_submap(
+                points_gdf,
+                args.submap,
+            )
+
+        except ValueError as error:
+            raise SystemExit(str(error)) from error
+
+        if not args.remaining:
+            args.stats = True
 
     if args.remaining:
         remaining = remaining_destinations(points_gdf)
