@@ -3,6 +3,7 @@ import datetime
 
 from analysis.travel_stats import (
     filter_submap,
+    new_destinations,
     print_completion,
     remaining_destinations,
 )
@@ -85,6 +86,12 @@ def parse_args():
         help="List all unvisited destinations.",
     )
 
+    reports.add_argument(
+        "--annual",
+        action="store_true",
+        help="Display newly visited destinations per year.",
+    )
+
     args = parser.parse_args()
 
     if args.duration < 10:
@@ -110,8 +117,18 @@ def main():
         except ValueError as error:
             raise SystemExit(str(error)) from error
 
-        if not args.remaining:
+        if not (args.remaining or args.annual):
             args.stats = True
+
+    if args.annual:
+        counts = new_destinations(points_gdf)
+
+        if counts.empty:
+            print("No recorded visits.")
+        else:
+            print(counts.to_frame().to_string())
+
+        return
 
     if args.remaining:
         remaining = remaining_destinations(points_gdf)

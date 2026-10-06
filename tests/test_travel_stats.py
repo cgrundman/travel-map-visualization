@@ -70,3 +70,13 @@ def test_filter_submap(points):
 
     with pytest.raises(ValueError):
         stats.filter_submap(points, "XX")
+
+def test_annual(points):
+    """Verify that repeat visits do not inflate annual progress."""
+
+    counts = stats.new_destinations(points)
+
+    assert counts.rename(index=str).to_dict() == {
+        "2025": 1,
+        "2026": 1,
+    }

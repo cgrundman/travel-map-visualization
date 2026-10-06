@@ -82,3 +82,17 @@ def filter_submap(
         )
 
     return selected
+
+def new_destinations(
+    points: pd.DataFrame,
+    frequency: str = "Y",
+) -> pd.Series:
+    """Count newly visited destinations by calendar period."""
+
+    dates = first_visits(points).dropna()
+
+    periods = dates.dt.to_period(frequency)
+
+    counts = dates.groupby(periods).size()
+
+    return counts.rename("new_destinations")
