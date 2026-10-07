@@ -80,3 +80,13 @@ def test_annual(points):
         "2025": 1,
         "2026": 1,
     }
+
+def test_monthly(points):
+    """Verify monthly aggregation of first visits."""
+
+    counts = stats.new_destinations(points, "M")
+
+    assert counts.rename(index=str).to_dict() == {
+        "2025-01": 1,
+        "2026-01": 1,
+    }

@@ -92,6 +92,12 @@ def parse_args():
         help="Display newly visited destinations per year.",
     )
 
+    reports.add_argument(
+        "--monthly",
+        action="store_true",
+        help="Display newly visited destinations per month.",
+    )
+
     args = parser.parse_args()
 
     if args.duration < 10:
@@ -117,11 +123,16 @@ def main():
         except ValueError as error:
             raise SystemExit(str(error)) from error
 
-        if not (args.remaining or args.annual):
+        if not (args.remaining or args.annual or args.monthly):
             args.stats = True
 
-    if args.annual:
-        counts = new_destinations(points_gdf)
+    if args.annual or args.monthly:
+        frequency = "M" if args.monthly else "Y"
+
+        counts = new_destinations(
+            points_gdf,
+            frequency,
+        )
 
         if counts.empty:
             print("No recorded visits.")
