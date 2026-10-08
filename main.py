@@ -2,6 +2,7 @@ import argparse
 import datetime
 
 from analysis.travel_stats import (
+    cumulative_progress,
     filter_submap,
     new_destinations,
     print_completion,
@@ -71,6 +72,12 @@ def parse_args():
         help="Limit travel reports to a specific submap.",
     )
 
+    parser.add_argument(
+        "--cumulative",
+        action="store_true",
+        help="Calculate cumulative travel completion.",
+    )
+
     reports = parser.add_mutually_exclusive_group()
 
     reports.add_argument(
@@ -99,6 +106,14 @@ def parse_args():
     )
 
     args = parser.parse_args()
+
+    if args.cumulative and (args.stats or args.remaining):
+        parser.error(
+            "Cumulative progress requires a time report."
+        )
+
+    if args.cumulative and not args.monthly:
+        args.annual = True
 
     if args.duration < 10:
         parser.error("Frame duration must be at least 10 ms.")
@@ -129,15 +144,23 @@ def main():
     if args.annual or args.monthly:
         frequency = "M" if args.monthly else "Y"
 
-        counts = new_destinations(
-            points_gdf,
-            frequency,
-        )
+        if args.cumulative:
+            report = cumulative_progress(
+                points_gdf,
+                frequency,
+            )
 
-        if counts.empty:
-            print("No recorded visits.")
         else:
-            print(counts.to_frame().to_string())
+            report = new_destinations(
+                points_gdf,
+                frequency,
+            ).to_frame()
+
+        if report.empty:
+            print("No recorded visits.")
+
+        else:
+            print(report.to_string())
 
         return
 

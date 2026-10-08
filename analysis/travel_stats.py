@@ -96,3 +96,40 @@ def new_destinations(
     counts = dates.groupby(periods).size()
 
     return counts.rename("new_destinations")
+
+def cumulative_progress(
+    points: pd.DataFrame,
+    frequency: str = "Y",
+) -> pd.DataFrame:
+    """Calculate cumulative destination completion over time."""
+
+    counts = new_destinations(points, frequency)
+
+    # Include periods without new destinations
+    if not counts.empty:
+        periods = pd.period_range(
+            start=counts.index.min(),
+            end=counts.index.max(),
+            freq=frequency,
+            name="date",
+        )
+
+        counts = counts.reindex(
+            periods,
+            fill_value=0,
+        )
+
+    # Create progress table
+    report = counts.to_frame()
+
+    # Calculate cumulative visited destinations
+    report["visited"] = counts.cumsum()
+
+    # Calculate completion percentage
+    total = len(first_visits(points))
+
+    report["percent"] = (
+        100 * report["visited"] / total
+    ).round(1)
+
+    return report

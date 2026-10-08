@@ -90,3 +90,16 @@ def test_monthly(points):
         "2025-01": 1,
         "2026-01": 1,
     }
+
+def test_progress(points):
+    """Verify cumulative progress and missing months."""
+
+    report = stats.cumulative_progress(points, "M")
+
+    assert len(report) == 13
+
+    assert report["visited"].tolist() == (
+        [1] * 12 + [2]
+    )
+
+    assert report["percent"].iloc[-1] == 66.7
