@@ -1,11 +1,14 @@
 import argparse
 import datetime
+from pathlib import Path
 
 from analysis.travel_stats import (
     cumulative_progress,
+    export_csv,
     filter_submap,
     new_destinations,
     print_completion,
+    regional_completion,
     remaining_destinations,
 )
 from data.points_loader import PointsLoader
@@ -78,6 +81,12 @@ def parse_args():
         help="Calculate cumulative travel completion.",
     )
 
+    parser.add_argument(
+        "--csv",
+        type=Path,
+        help="Export travel statistics to a CSV file.",
+    )
+
     reports = parser.add_mutually_exclusive_group()
 
     reports.add_argument(
@@ -138,9 +147,6 @@ def main():
         except ValueError as error:
             raise SystemExit(str(error)) from error
 
-        if not (args.remaining or args.annual or args.monthly):
-            args.stats = True
-
     if args.annual or args.monthly:
         frequency = "M" if args.monthly else "Y"
 
@@ -156,6 +162,12 @@ def main():
                 frequency,
             ).to_frame()
 
+        if args.csv:
+            export_csv(
+                report.reset_index(),
+                args.csv,
+            )
+
         if report.empty:
             print("No recorded visits.")
 
@@ -164,18 +176,36 @@ def main():
 
         return
 
+    if args.stats:
+        print_completion(points_gdf, path)
+        return
+
     if args.remaining:
         remaining = remaining_destinations(points_gdf)
 
+        if args.csv:
+            export_csv(remaining, args.csv)
+
         if remaining.empty:
             print("No remaining destinations.")
+
         else:
             print(remaining.to_string(index=False))
 
         return
 
-    if args.stats:
+    if args.stats or args.submap or args.csv:
+
+        if args.csv:
+            report = regional_completion(points_gdf)
+
+            export_csv(
+                report.reset_index(),
+                args.csv,
+            )
+
         print_completion(points_gdf, path)
+
         return
 
     generate_png = args.output in ("png", "both")

@@ -103,3 +103,23 @@ def test_progress(points):
     )
 
     assert report["percent"].iloc[-1] == 66.7
+
+def test_csv(points, tmp_path):
+    """Verify CSV export and directory creation."""
+
+    target = tmp_path / "reports" / "annual.csv"
+
+    report = stats.new_destinations(
+        points
+    ).reset_index()
+
+    stats.export_csv(report, target)
+
+    assert target.exists()
+
+    loaded = pd.read_csv(target)
+
+    assert loaded["date"].tolist() == [
+        2025,
+        2026,
+    ]

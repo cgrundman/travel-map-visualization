@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pandas as pd
 
 SITE_KEYS = [
@@ -133,3 +135,19 @@ def cumulative_progress(
     ).round(1)
 
     return report
+
+def export_csv(
+    report: pd.DataFrame,
+    target: Path,
+) -> None:
+    """Export a travel statistics report to CSV."""
+
+    target.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    report.to_csv(
+        target,
+        index=False,
+    )
