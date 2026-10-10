@@ -10,6 +10,7 @@ from analysis.travel_stats import (
     print_completion,
     regional_completion,
     remaining_destinations,
+    save_chart,
 )
 from data.points_loader import PointsLoader
 from metadata.meta_loader import MetaLoader
@@ -87,6 +88,12 @@ def parse_args():
         help="Export travel statistics to a CSV file.",
     )
 
+    parser.add_argument(
+        "--chart",
+        type=Path,
+        help="Save a cumulative completion chart as PNG.",
+    )
+
     reports = parser.add_mutually_exclusive_group()
 
     reports.add_argument(
@@ -116,6 +123,9 @@ def parse_args():
 
     args = parser.parse_args()
 
+    if args.chart:
+        args.cumulative = True
+
     if args.cumulative and (args.stats or args.remaining):
         parser.error(
             "Cumulative progress requires a time report."
@@ -124,8 +134,19 @@ def parse_args():
     if args.cumulative and not args.monthly:
         args.annual = True
 
+    if (
+        args.csv
+        and args.chart
+        and args.csv.resolve() == args.chart.resolve()
+    ):
+        parser.error(
+            "Choose different CSV and chart paths."
+        )
+
     if args.duration < 10:
-        parser.error("Frame duration must be at least 10 ms.")
+        parser.error(
+            "Frame duration must be at least 10 ms."
+        )
 
     return args
 
@@ -161,6 +182,18 @@ def main():
                 points_gdf,
                 frequency,
             ).to_frame()
+
+        if args.chart and not report.empty:
+            title = (
+                f"{path.upper()} "
+                f"{args.submap or ''} — Travel completion"
+            )
+
+            save_chart(
+                report,
+                args.chart,
+                title,
+            )
 
         if args.csv:
             export_csv(

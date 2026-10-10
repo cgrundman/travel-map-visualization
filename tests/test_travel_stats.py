@@ -123,3 +123,22 @@ def test_csv(points, tmp_path):
         2025,
         2026,
     ]
+
+def test_chart(points, tmp_path):
+    """Verify that a PNG chart is generated."""
+
+    target = tmp_path / "chart.png"
+
+    report = stats.cumulative_progress(points)
+
+    stats.save_chart(
+        report,
+        target,
+        "Test",
+    )
+
+    assert target.exists()
+
+    assert target.read_bytes().startswith(
+        b"\x89PNG"
+    )
