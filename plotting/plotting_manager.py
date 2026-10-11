@@ -62,10 +62,20 @@ class PlotManager:
         self.output_temp_path = "./plots/temp/"
         self.output_final_path = "./plots/"
 
-    def generate_plot(self, current_date, row, copy=False):
+    def generate_plot(
+        self,
+        current_date,
+        row=None,
+        copy=False,
+        output_name=None,
+    ):
+        self.output_name = output_name
         self.copy = copy
-        print(f"{current_date.date()} - {row['name']}")
-        fig, ax = self._initialize_plot()
+        if row is not None:
+            print(f"{current_date.date()} - {row['name']}")
+        else:
+            print(f"Rendering map for {current_date.date()}")
+            fig, ax = self._initialize_plot()
 
         #Establish point df's
         self.points_working = self.points_gdf.copy(deep=True)
@@ -474,6 +484,16 @@ class PlotManager:
         ax.set_xlim(self.plotting["Plotting Area"]["xlims"])
         ax.set_ylim(self.plotting["Plotting Area"]["ylims"])
         plt.axis("off")
+
+        final_name = (
+            self.output_name
+            or f"{self.path}_{self.plot_scale}.png"
+        )
+
+        full_final_path = os.path.join(
+            self.output_final_path,
+            final_name,
+        )
 
         if self.copy:
             for i in range(5):

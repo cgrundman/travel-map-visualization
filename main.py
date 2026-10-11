@@ -2,6 +2,8 @@ import argparse
 import datetime
 from pathlib import Path
 
+import pandas as pd
+
 from analysis.travel_stats import (
     cumulative_progress,
     export_csv,
@@ -94,6 +96,12 @@ def parse_args():
         help="Save a cumulative completion chart as PNG.",
     )
 
+    parser.add_argument(
+        "--date",
+        type=datetime.date.fromisoformat,
+        help="Render a map as of YYYY-MM-DD.",
+    )
+
     reports = parser.add_mutually_exclusive_group()
 
     reports.add_argument(
@@ -146,6 +154,24 @@ def parse_args():
     if args.duration < 10:
         parser.error(
             "Frame duration must be at least 10 ms."
+        )
+
+    if args.date and args.output != "png":
+        parser.error(
+            "Date-based rendering requires PNG output."
+        )
+
+    if args.date and (
+        args.stats
+        or args.remaining
+        or args.annual
+        or args.monthly
+        or args.submap
+        or args.csv
+    ):
+        parser.error(
+            "Date-based rendering cannot be combined "
+            "with travel reports."
         )
 
     return args
@@ -262,6 +288,21 @@ def main():
         path=path,
         scale=scale
     )
+
+    if args.date:
+        render_date = pd.Timestamp(args.date)
+
+        output_name = (
+            f"{path}_{scale}_"
+            f"{args.date.isoformat()}.png"
+        )
+
+        plot_manager.generate_plot(
+            render_date,
+            output_name=output_name,
+        )
+
+        return
 
     # Select unique visit dates
     visited = (
