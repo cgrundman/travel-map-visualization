@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from analysis.map_filters import annual_destinations
 from analysis.travel_stats import (
     cumulative_progress,
     export_csv,
@@ -96,10 +97,18 @@ def parse_args():
         help="Save a cumulative completion chart as PNG.",
     )
 
-    parser.add_argument(
+    map_period = parser.add_mutually_exclusive_group()
+
+    map_period.add_argument(
         "--date",
         type=datetime.date.fromisoformat,
         help="Render a map as of YYYY-MM-DD.",
+    )
+
+    map_period.add_argument(
+        "--year",
+        type=int,
+        help="Render destinations first visited in a year.",
     )
 
     reports = parser.add_mutually_exclusive_group()
@@ -156,23 +165,27 @@ def parse_args():
             "Frame duration must be at least 10 ms."
         )
 
-    if args.date and args.output != "png":
-        parser.error(
-            "Date-based rendering requires PNG output."
-        )
+    if args.year is not None and not 1678 <= args.year <= 2261:
+        parser.error("Year must be between 1678 and 2261.")
 
-    if args.date and (
-        args.stats
-        or args.remaining
-        or args.annual
-        or args.monthly
-        or args.submap
-        or args.csv
-    ):
-        parser.error(
-            "Date-based rendering cannot be combined "
-            "with travel reports."
-        )
+    if args.date or args.year is not None:
+        if args.output != "png":
+            parser.error(
+                "Historical maps require PNG output."
+            )
+
+        if (
+            args.stats
+            or args.remaining
+            or args.annual
+            or args.monthly
+            or args.submap
+            or args.csv
+        ):
+            parser.error(
+                "Historical maps cannot be combined "
+                "with travel reports."
+            )
 
     return args
 
@@ -275,6 +288,12 @@ def main():
     submaps = meta_data["Submaps"]
     expansions = meta_data["Expansions"]
 
+    if args.year is not None:
+        points_gdf = annual_destinations(
+            points_gdf,
+            args.year,
+        )
+
     # Create a sorted values df
     points_sorted = points_gdf.sort_values('date')
 
@@ -289,12 +308,15 @@ def main():
         scale=scale
     )
 
-    if args.date:
-        render_date = pd.Timestamp(args.date)
+    if args.year is not None:
+        render_date = pd.Timestamp(
+            year=args.year,
+            month=12,
+            day=31,
+        )
 
         output_name = (
-            f"{path}_{scale}_"
-            f"{args.date.isoformat()}.png"
+            f"{path}_{scale}_annual_{args.year}.png"
         )
 
         plot_manager.generate_plot(
