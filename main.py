@@ -5,26 +5,12 @@ from pathlib import Path
 import pandas as pd
 
 from analysis.map_filters import annual_destinations
-from analysis.travel_stats import (
-    cumulative_progress,
-    export_csv,
-    filter_submap,
-    new_destinations,
-    print_completion,
-    regional_completion,
-    remaining_destinations,
-    save_chart,
-)
+from analysis.reports import handle_reports
 from data.points_loader import PointsLoader
 from metadata.meta_loader import MetaLoader
 from plotting.gif_generator import GifGenerator
 from plotting.plotting_manager import PlotManager
 from utils.file_utils import ensure_directory_exists
-
-# Output configuration
-small_map = True
-small_gif = False
-large_map = False
 
 # Ensure output folders exist
 ensure_directory_exists("plots/temp")
@@ -197,87 +183,7 @@ def main():
 
     points_gdf = PointsLoader(path).load()
 
-    if args.submap:
-        try:
-            points_gdf = filter_submap(
-                points_gdf,
-                args.submap,
-            )
-
-        except ValueError as error:
-            raise SystemExit(str(error)) from error
-
-    if args.annual or args.monthly:
-        frequency = "M" if args.monthly else "Y"
-
-        if args.cumulative:
-            report = cumulative_progress(
-                points_gdf,
-                frequency,
-            )
-
-        else:
-            report = new_destinations(
-                points_gdf,
-                frequency,
-            ).to_frame()
-
-        if args.chart and not report.empty:
-            title = (
-                f"{path.upper()} "
-                f"{args.submap or ''} — Travel completion"
-            )
-
-            save_chart(
-                report,
-                args.chart,
-                title,
-            )
-
-        if args.csv:
-            export_csv(
-                report.reset_index(),
-                args.csv,
-            )
-
-        if report.empty:
-            print("No recorded visits.")
-
-        else:
-            print(report.to_string())
-
-        return
-
-    if args.stats:
-        print_completion(points_gdf, path)
-        return
-
-    if args.remaining:
-        remaining = remaining_destinations(points_gdf)
-
-        if args.csv:
-            export_csv(remaining, args.csv)
-
-        if remaining.empty:
-            print("No remaining destinations.")
-
-        else:
-            print(remaining.to_string(index=False))
-
-        return
-
-    if args.stats or args.submap or args.csv:
-
-        if args.csv:
-            report = regional_completion(points_gdf)
-
-            export_csv(
-                report.reset_index(),
-                args.csv,
-            )
-
-        print_completion(points_gdf, path)
-
+    if handle_reports(points_gdf, args):
         return
 
     generate_png = args.output in ("png", "both")
