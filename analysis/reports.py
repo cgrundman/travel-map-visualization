@@ -6,8 +6,8 @@ from analysis.travel_stats import (
     print_completion,
     regional_completion,
     remaining_destinations,
-    save_chart,
 )
+from plotting.travel_charts import save_chart
 
 
 def handle_reports(points, args) -> bool:

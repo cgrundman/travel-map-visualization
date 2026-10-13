@@ -2,6 +2,7 @@ import pandas as pd
 import pytest
 
 from analysis import travel_stats as stats
+from plotting.travel_charts import save_chart
 
 
 @pytest.fixture
@@ -131,7 +132,7 @@ def test_chart(points, tmp_path):
 
     report = stats.cumulative_progress(points)
 
-    stats.save_chart(
+    save_chart(
         report,
         target,
         "Test",
