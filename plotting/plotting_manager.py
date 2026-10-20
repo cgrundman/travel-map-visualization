@@ -75,7 +75,8 @@ class PlotManager:
             print(f"{current_date.date()} - {row['name']}")
         else:
             print(f"Rendering map for {current_date.date()}")
-            fig, ax = self._initialize_plot()
+
+        fig, ax = self._initialize_plot()
 
         #Establish point df's
         self.points_working = self.points_gdf.copy(deep=True)

@@ -47,6 +47,21 @@ def render_maps(points_gdf, args):
         scale=scale
     )
 
+    if args.date:
+        render_date = pd.Timestamp(args.date)
+
+        output_name = (
+            f"{path}_{scale}_"
+            f"{args.date.isoformat()}.png"
+        )
+
+        plot_manager.generate_plot(
+            render_date,
+            output_name=output_name,
+        )
+
+        return
+
     if args.year is not None:
         render_date = pd.Timestamp(
             year=args.year,
