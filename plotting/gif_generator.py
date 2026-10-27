@@ -1,11 +1,9 @@
 import os
-import shutil
+from pathlib import Path
 
 import imageio.v2 as imageio
 import psutil
 from PIL import Image
-
-from utils.file_utils import cleanup_directory
 
 
 class GifGenerator:
@@ -13,97 +11,63 @@ class GifGenerator:
         self.input_folder = input_folder
         self.output_gif = output_gif
         self.duration = duration
-
-    #def generate(self):
-    #    make_gif.create_gif(
-    #        input_folder=self.input_folder,
-    #        output_gif=self.output_gif,
-    #        duration=self.duration
-    #    )
-    #    print(f"GIF saved to {self.output_gif}")
-
-    def cleanup_temp(self, verbose: bool = False):
-        cleanup_directory(self.input_folder, verbose=verbose)
-        print(f"Cleaned up temporary files in {self.input_folder}")
-
     
     def create_gif(self):
-        """
-        Creates an animated GIF from a folder of image files.
+        """Generate a GIF from ordered PNG frames."""
 
-        Parameters:
-        -----------
-        input_folder : str
-            Path to the folder containing image files (JPG, JPEG, PNG).
-        output_gif : str
-            File path (including .gif extension) for the output animated GIF.
-        duration : int, optional
-            Duration between frames in milliseconds. Default is 200ms.
+        folder = Path(self.input_folder)
 
-        Raises:
-        -------
-        ValueError:
-            If no valid image files are found in the input folder.
-        """
+        image_files = sorted(folder.glob("*.png"))
 
-        #input_folder=self.input_folder,
-        #output_gif=self.output_gif,
-        #duration=self.duration
-
-        #input_folder=self.input_folder,
-        #output_gif=self.output_gif,
-        #duration=self.duration
-
-        image_files = sorted(os.listdir(self.input_folder))
-        # Get First and Last Images
-        first_file, last_file = image_files[0], image_files[-1]
-
-        # Make Image Copies
-        for i in range(5):
-            shutil.copy(os.path.join(self.input_folder, first_file), os.path.join(self.input_folder, first_file + f"_{i+1}"))
-            shutil.copy(os.path.join(self.input_folder, last_file), os.path.join(self.input_folder, last_file + f"_{i+1}"))
-
-        # List all files in the input folder and filter by valid image extensions
-        image_files = sorted([
-            f for f in os.listdir(self.input_folder)
-            if f.lower().endswith(('.png', '.jpg', '.jpeg'))
-        ])
-
-        print("Load images.")
-
-        # If no image files were found, raise an error
         if not image_files:
-            raise ValueError("No image files found in the folder.")
-
-        # Open each image and convert to RGB to ensure consistency
-        bg_color = (34, 34, 34)  # ← choose your background RGB
+            raise ValueError("No image files found.")
 
         images = []
+
         for file in image_files:
-            img = Image.open(os.path.join(self.input_folder, file)).convert("RGBA")
+            with Image.open(file) as source:
+                image = source.convert("RGBA")
 
-            # Create background image
-            background = Image.new("RGBA", img.size, bg_color + (255,))
-            # Composite image over background
-            composited = Image.alpha_composite(background, img)
+            background = Image.new(
+                "RGBA",
+                image.size,
+                (34, 34, 34, 255),
+            )
 
-            # Convert to RGB for GIF
-            images.append(composited.convert("RGB"))
+            composited = Image.alpha_composite(
+                background,
+                image,
+            )
 
-        # Get the size of the first image and resize all images to match
-        width, height = images[0].size
-        images = [img.resize((width, height)) for img in images]
+            images.append(
+                composited.convert("RGB")
+            )
 
-        print("Images resized.")
+        size = images[0].size
 
-        # Save the first image and append the rest to create the animated GIF
-        images[0].save(
-            self.output_gif,
-            save_all=True,
-            append_images=images[1:],
-            duration=self.duration,
-            loop=0,
-        )
+        images = [
+            image.resize(size)
+            if image.size != size
+            else image
+            for image in images
+        ]
+
+        durations = [self.duration] * len(images)
+
+        durations[0] = self.duration * 5
+        durations[-1] = self.duration * 5
+
+        try:
+            images[0].save(
+                self.output_gif,
+                save_all=True,
+                append_images=images[1:],
+                duration=durations,
+                loop=0,
+            )
+        finally:
+            for image in images:
+                image.close()
 
     def memory_used():
         import os

@@ -3,6 +3,7 @@ import math
 import os
 import random
 import re
+from pathlib import Path
 
 import arabic_reshaper
 import cairosvg
@@ -22,10 +23,6 @@ from PIL import Image
 from scipy.spatial.distance import pdist, squareform
 
 from colormap.cmap_maker import CustomCmap
-from utils.file_utils import (
-    crop_and_save_image,
-    get_image_dimensions,
-)
 
 random.seed(5)
 
@@ -59,18 +56,14 @@ class PlotManager:
         self.borders = meta_data["Borders"]
         self.expansion_props = meta_data["Expanion Properties"]
 
-        self.output_temp_path = "./plots/temp/"
-        self.output_final_path = "./plots/"
-
     def generate_plot(
         self,
         current_date,
+        output_path: Path,
         row=None,
-        copy=False,
-        output_name=None,
     ):
-        self.output_name = output_name
-        self.copy = copy
+        """Render a travel map to the specified PNG file."""
+
         if row is not None:
             print(f"{current_date.date()} - {row['name']}")
         else:
@@ -107,7 +100,11 @@ class PlotManager:
             self._plot_points(ax, current_date, points=self.points_working, zorder=70)
         self._plot_points(ax, current_date, points=points_main, zorder=70, a_type="clear")
         self._plot_flags(ax)
-        self._finalize_and_save_plot(fig, ax, current_date)
+        self._finalize_and_save_plot(
+            fig,
+            ax,
+            output_path,
+        )
 
     def _initialize_plot(self):
         fig, ax = plt.subplots(
@@ -481,49 +478,59 @@ class PlotManager:
             )
             ax.add_artist(imagebox_img)
 
-    def _finalize_and_save_plot(self, fig, ax, current_date):
-        ax.set_xlim(self.plotting["Plotting Area"]["xlims"])
-        ax.set_ylim(self.plotting["Plotting Area"]["ylims"])
-        plt.axis("off")
+    def _finalize_and_save_plot(
+        self,
+        fig,
+        ax,
+        output_path: Path,
+    ):
+        """Crop and save a rendered map directly to PNG."""
 
-        final_name = (
-            self.output_name
-            or f"{self.path}_{self.plot_scale}.png"
-        )
+        output_path = Path(output_path)
 
-        full_final_path = os.path.join(
-            self.output_final_path,
-            final_name,
-        )
+        try:
+            output_path.parent.mkdir(
+                parents=True,
+                exist_ok=True,
+            )
 
-        if self.copy:
-            for i in range(5):
-                filename = f"{self.path}_{current_date.strftime('%y%m%d')}_{i+1}.png"
-                full_temp_path = os.path.join(self.output_temp_path, filename)
-                full_final_path = os.path.join(self.output_final_path, f"{self.path}_{self.plot_scale}.png")
-                plt.savefig(full_temp_path)
-                self.trim_image(full_temp_path, full_final_path)
-        else:
-            filename = f"{self.path}_{current_date.strftime('%y%m%d')}.png"
-            full_temp_path = os.path.join(self.output_temp_path, filename)
-            full_final_path = os.path.join(self.output_final_path, f"{self.path}_{self.plot_scale}.png")
-            plt.savefig(full_temp_path)
-            self.trim_image(full_temp_path, full_final_path)
-        plt.close(fig)
+            ax.set_xlim(
+                self.plotting["Plotting Area"]["xlims"]
+            )
 
-    def trim_image(self, full_temp_path, full_final_path):
+            ax.set_ylim(
+                self.plotting["Plotting Area"]["ylims"]
+            )
 
-        width, height = get_image_dimensions(full_temp_path)
-        crop_box = (
-            width*self.plotting["Cropping"][0], 
-            height*self.plotting["Cropping"][1], 
-            width*self.plotting["Cropping"][2], 
-            height*self.plotting["Cropping"][3]
-        )
+            ax.set_axis_off()
 
-        # Crop for temp and final path
-        crop_and_save_image(full_temp_path, full_final_path, crop_box)
-        crop_and_save_image(full_temp_path, full_temp_path, crop_box)
+            with io.BytesIO() as buffer:
+                fig.savefig(
+                    buffer,
+                    format="png",
+                )
+
+                buffer.seek(0)
+
+                with Image.open(buffer) as image:
+                    width, height = image.size
+
+                    left, top, right, bottom = (
+                        self.plotting["Cropping"]
+                    )
+
+                    crop_box = (
+                        round(width * left),
+                        round(height * top),
+                        round(width * right),
+                        round(height * bottom),
+                    )
+
+                    with image.crop(crop_box) as cropped:
+                        cropped.save(output_path)
+
+        finally:
+            plt.close(fig)
 
     def _plot_labels(self, ax, locations_df, current_date, zorder):    
 

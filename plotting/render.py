@@ -1,4 +1,5 @@
-import datetime
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import pandas as pd
 
@@ -6,7 +7,6 @@ from analysis.map_filters import annual_destinations
 from metadata.meta_loader import MetaLoader
 from plotting.gif_generator import GifGenerator
 from plotting.plotting_manager import PlotManager
-from utils.file_utils import ensure_directory_exists
 
 
 def render_maps(points_gdf, args):
@@ -15,17 +15,7 @@ def render_maps(points_gdf, args):
     path = args.map
     scale = args.scale
 
-    ensure_directory_exists("plots/temp")
-    ensure_directory_exists("plots")
-    ensure_directory_exists("gifs")
-
-    generate_png = args.output in ("png", "both")
-    generate_gif = args.output in ("gif", "both")
-
     meta_data = MetaLoader(path).load()
-
-    submaps = meta_data["Submaps"]
-    expansions = meta_data["Expansions"]
 
     if args.year is not None:
         points_gdf = annual_destinations(
@@ -33,98 +23,129 @@ def render_maps(points_gdf, args):
             args.year,
         )
 
-    # Create a sorted values df
-    points_sorted = points_gdf.sort_values('date')
-
-    # Generate plots
-    plot_manager = PlotManager(
+    manager = PlotManager(
         points_gdf=points_gdf,
-        submaps=submaps,
-        expansions=expansions,
-        #bgmaps=bgmaps,
+        submaps=meta_data["Submaps"],
+        expansions=meta_data["Expansions"],
         meta_data=meta_data,
         path=path,
-        scale=scale
+        scale=scale,
     )
+
+    if args.output in ("png", "both"):
+        render_static(
+            manager,
+            points_gdf,
+            args,
+        )
+
+    if args.output in ("gif", "both"):
+        render_animation(
+            manager,
+            points_gdf,
+            args,
+        )
+
+
+def render_static(manager, points, args):
+    """Generate a single static travel map."""
+
+    stem = f"{args.map}_{args.scale}"
 
     if args.date:
         render_date = pd.Timestamp(args.date)
 
-        output_name = (
-            f"{path}_{scale}_"
-            f"{args.date.isoformat()}.png"
-        )
+        stem += f"_{args.date.isoformat()}"
 
-        plot_manager.generate_plot(
-            render_date,
-            output_name=output_name,
-        )
-
-        return
-
-    if args.year is not None:
+    elif args.year is not None:
         render_date = pd.Timestamp(
             year=args.year,
             month=12,
             day=31,
         )
 
-        output_name = (
-            f"{path}_{scale}_annual_{args.year}.png"
-        )
+        stem += f"_annual_{args.year}"
 
-        plot_manager.generate_plot(
-            render_date,
-            output_name=output_name,
-        )
+    else:
+        last_visit = points["date"].max()
 
-        return
+        if pd.isna(last_visit):
+            raise ValueError("No valid visit dates found.")
 
-    # Select unique visit dates
+        render_date = last_visit + pd.Timedelta(days=1)
+
+    output_path = Path("plots") / f"{stem}.png"
+
+    manager.generate_plot(
+        render_date,
+        output_path,
+    )
+
+    print(f"Map saved to {output_path}")
+
+
+def render_animation(manager, points, args):
+    """Generate an animated travel history."""
+
     visited = (
-        points_sorted
+        points
         .dropna(subset=["date"])
+        .sort_values("date")
         .drop_duplicates(subset=["date"])
     )
 
     if visited.empty:
         raise ValueError("No valid visit dates found.")
 
-    first_date = visited["date"].min() - datetime.timedelta(days=1)
-    last_date = visited["date"].max() + datetime.timedelta(days=1)
-
-    gif = GifGenerator(
-        input_folder="./plots/temp",
-        output_gif=f"./gifs/{path}_{scale}.gif",
-        duration=args.duration,
+    first_date = (
+        visited["date"].min()
+        - pd.Timedelta(days=1)
     )
 
-    # Generate animated travel history
-    if generate_gif:
-        plot_manager.generate_plot(
+    last_date = (
+        visited["date"].max()
+        + pd.Timedelta(days=1)
+    )
+
+    output_path = (
+        Path("gifs")
+        / f"{args.map}_{args.scale}.gif"
+    )
+
+    output_path.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    with TemporaryDirectory() as temp_dir:
+        folder = Path(temp_dir)
+
+        manager.generate_plot(
             first_date,
-            visited.iloc[0],
-            copy=True,
+            folder / "000000.png",
         )
 
-        for _, row in visited.iterrows():
-            plot_manager.generate_plot(row["date"], row)
+        for index, (_, row) in enumerate(
+            visited.iterrows(),
+            start=1,
+        ):
+            manager.generate_plot(
+                row["date"],
+                folder / f"{index:06d}.png",
+                row=row,
+            )
 
-        plot_manager.generate_plot(
+        manager.generate_plot(
             last_date,
-            visited.iloc[-1],
-            copy=True,
+            folder / f"{len(visited) + 1:06d}.png",
+        )
+
+        gif = GifGenerator(
+            input_folder=str(folder),
+            output_gif=str(output_path),
+            duration=args.duration,
         )
 
         gif.create_gif()
 
-    # Generate final static map
-    if generate_png and not generate_gif:
-        plot_manager.generate_plot(
-            last_date,
-            visited.iloc[-1],
-            copy=False,
-        )
-
-    # Remove temporary frames
-    gif.cleanup_temp()
+    print(f"GIF saved to {output_path}")
