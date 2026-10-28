@@ -7,6 +7,7 @@ from analysis.map_filters import annual_destinations
 from metadata.meta_loader import MetaLoader
 from plotting.gif_generator import GifGenerator
 from plotting.plotting_manager import PlotManager
+from utils.output_paths import build_output_path
 
 
 def render_maps(points_gdf, args):
@@ -50,12 +51,8 @@ def render_maps(points_gdf, args):
 def render_static(manager, points, args):
     """Generate a single static travel map."""
 
-    stem = f"{args.map}_{args.scale}"
-
     if args.date:
         render_date = pd.Timestamp(args.date)
-
-        stem += f"_{args.date.isoformat()}"
 
     elif args.year is not None:
         render_date = pd.Timestamp(
@@ -63,8 +60,6 @@ def render_static(manager, points, args):
             month=12,
             day=31,
         )
-
-        stem += f"_annual_{args.year}"
 
     else:
         last_visit = points["date"].max()
@@ -74,7 +69,7 @@ def render_static(manager, points, args):
 
         render_date = last_visit + pd.Timedelta(days=1)
 
-    output_path = Path("plots") / f"{stem}.png"
+    output_path = build_output_path(args, "png")
 
     manager.generate_plot(
         render_date,
@@ -107,10 +102,7 @@ def render_animation(manager, points, args):
         + pd.Timedelta(days=1)
     )
 
-    output_path = (
-        Path("gifs")
-        / f"{args.map}_{args.scale}.gif"
-    )
+    output_path = build_output_path(args, "gif")
 
     output_path.parent.mkdir(
         parents=True,

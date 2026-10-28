@@ -73,6 +73,18 @@ def parse_args():
         help="Save a cumulative completion chart as PNG.",
     )
 
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        help="Custom directory for generated maps.",
+    )
+
+    parser.add_argument(
+        "--name",
+        type=str,
+        help="Custom output filename without extension.",
+    )
+
     map_period = parser.add_mutually_exclusive_group()
 
     map_period.add_argument(
@@ -162,6 +174,31 @@ def parse_args():
                 "Historical maps cannot be combined "
                 "with travel reports."
             )
+
+    if args.name is not None and (
+        not args.name.strip()
+        or args.name in (".", "..")
+        or "/" in args.name
+        or "\\" in args.name
+        or args.name.lower().endswith((".png", ".gif"))
+    ):
+        parser.error(
+            "Provide a filename without a directory "
+            "or image extension."
+        )
+
+    if (args.output_dir or args.name) and (
+        args.stats
+        or args.remaining
+        or args.annual
+        or args.monthly
+        or args.submap
+        or args.csv
+        or args.chart
+    ):
+        parser.error(
+            "--output-dir and --name apply to maps only."
+        )
 
     return args
 
