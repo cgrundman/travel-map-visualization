@@ -1,3 +1,4 @@
+from argparse import Namespace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -11,12 +12,22 @@ from utils.output_paths import build_output_path
 
 
 def render_maps(points_gdf, args):
-    """Generate the requested travel maps."""
+    """Generate one or more travel maps."""
 
-    path = args.map
-    scale = args.scale
+    for request in expand_render_requests(args):
+        if request.year is not None:
+            print(f"Generating map for {request.year}")
 
-    meta_data = MetaLoader(path).load()
+        render_single_map(
+            points_gdf,
+            request,
+        )
+
+
+def render_single_map(points_gdf, args):
+    """Render an individual map request."""
+
+    meta_data = MetaLoader(args.map).load()
 
     if args.year is not None:
         points_gdf = annual_destinations(
@@ -29,8 +40,8 @@ def render_maps(points_gdf, args):
         submaps=meta_data["Submaps"],
         expansions=meta_data["Expansions"],
         meta_data=meta_data,
-        path=path,
-        scale=scale,
+        path=args.map,
+        scale=args.scale,
     )
 
     if args.output in ("png", "both"):
@@ -141,3 +152,23 @@ def render_animation(manager, points, args):
         gif.create_gif()
 
     print(f"GIF saved to {output_path}")
+
+def expand_render_requests(args):
+    """Expand annual batches into individual requests."""
+
+    if not args.years:
+        yield args
+        return
+
+    start, end = args.years
+
+    for year in range(start, end + 1):
+        request = Namespace(**vars(args))
+
+        request.year = year
+        request.years = None
+
+        if args.name:
+            request.name = f"{args.name}_{year}"
+
+        yield request

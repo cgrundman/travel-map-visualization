@@ -99,6 +99,14 @@ def parse_args():
         help="Render destinations first visited in a year.",
     )
 
+    map_period.add_argument(
+        "--years",
+        nargs=2,
+        type=int,
+        metavar=("START", "END"),
+        help="Generate annual maps for an inclusive year range.",
+    )
+
     reports = parser.add_mutually_exclusive_group()
 
     reports.add_argument(
@@ -153,10 +161,23 @@ def parse_args():
             "Frame duration must be at least 10 ms."
         )
 
+    if args.years:
+        start, end = args.years
+
+        if start > end:
+            parser.error(
+                "Start year must not exceed end year."
+            )
+
+        if not 1678 <= start <= end <= 2261:
+            parser.error(
+                "Years must be between 1678 and 2261."
+            )
+
     if args.year is not None and not 1678 <= args.year <= 2261:
         parser.error("Year must be between 1678 and 2261.")
 
-    if args.date or args.year is not None:
+    if args.date or args.year is not None or args.years:
         if args.output != "png":
             parser.error(
                 "Historical maps require PNG output."
