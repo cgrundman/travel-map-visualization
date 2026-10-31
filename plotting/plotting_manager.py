@@ -38,11 +38,20 @@ random.seed(5)
 #10. flags / legend / title
 
 class PlotManager:
-    def __init__(self, points_gdf, submaps, expansions, meta_data, path, scale):
+    def __init__(
+        self,
+        points_gdf,
+        submaps,
+        expansions,
+        meta_data,
+        path,
+        scale,
+        annual=False,
+    ):
         self.points_gdf = points_gdf
         self.submaps = submaps
         self.expansions = expansions
-        #self.bgmaps = bgmaps
+        self.annual = annual
         self.meta_data = meta_data
         self.path = path
         self.plot_scale = scale
@@ -69,7 +78,7 @@ class PlotManager:
         else:
             print(f"Rendering map for {current_date.date()}")
 
-        fig, ax = self._initialize_plot()
+        fig, ax = self._initialize_plot()  # noqa: RUF059
 
         #Establish point df's
         self.points_working = self.points_gdf.copy(deep=True)
@@ -83,27 +92,12 @@ class PlotManager:
         self._plot_expansions(ax, current_date, self.points_working, zorder=50)
         self._plot_text(ax, self.text, zorder=60)
 
-        if self.plot_scale >= 3:
-            self._plot_labels(
-                ax,
-                points_main,
-                current_date,
-                self.labels,
-                self.plot_scale,
-                self.colors["unvisited"],
-                self.colors["visited"],
-                self.colors["active"],
-                self.colors["label_bg"],
-                zorder=70
-            )
-        else:
-            self._plot_points(ax, current_date, points=self.points_working, zorder=70)
-        self._plot_points(ax, current_date, points=points_main, zorder=70, a_type="clear")
-        self._plot_flags(ax)
-        self._finalize_and_save_plot(
-            fig,
+        self._plot_destinations(
             ax,
-            output_path,
+            points_main if self.annual or self.plot_scale >= 3
+            else self.points_working,
+            current_date,
+            zorder=70,
         )
 
     def _initialize_plot(self):
@@ -178,23 +172,31 @@ class PlotManager:
                 bgmap_gdf.plot(ax=ax, facecolor="none", edgecolor=(self.colors["bg_water_border"], alpha), linewidth=lw, zorder=3)
 
     def _find_ratios(self, current_date):
+        """Calculate regional completion or annual visitation."""
+
         self.ratios = {}
 
         for submap in self.submaps:
-            # Copy points gdf
+            name = submap["Name"]
+
             submap_points = self.points_gdf.loc[
-                self.points_gdf['submap'] == submap["Name"]
-            ].copy()
+                self.points_gdf["submap"] == name
+            ]
 
-            # Establish time frame
-            num_past_dates = (submap_points['date'] <= current_date).sum()
+            visited = (
+                submap_points["date"] <= current_date
+            ).sum()
 
-            # Caöculate Ratio and save to dictionary
-            if len(submap_points) == 0:
-                ratio = 1
+            if self.annual:
+                ratio = float(visited > 0)
+
+            elif submap_points.empty:
+                ratio = 1.0
+
             else:
-                ratio = num_past_dates / len(submap_points)
-            self.ratios[submap["Name"]] = ratio
+                ratio = visited / len(submap_points)
+
+            self.ratios[name] = ratio
 
 
     def _plot_submaps(self, ax, submaps, zorder):
@@ -315,10 +317,12 @@ class PlotManager:
             # Find contained points
             points_in_expansion = points_gdf.cx[xmin:xmax, ymin:ymax].copy()
 
-            if self.plot_scale >= 3:
-                self._plot_labels(ax_inset, points_in_expansion, current_date, self.labels, self.plot_scale, self.colors["unvisited"], self.colors["visited"], self.colors["active"], self.colors["label_bg"], zorder=zorder)
-            else:
-                self._plot_points(ax_inset, current_date, points=points_in_expansion, zorder=zorder+2)
+            self._plot_destinations(
+                ax_inset,
+                points_in_expansion,
+                current_date,
+                zorder=zorder + 2,
+            )
             #self._plot_overlay(ax_inset, zorder=51)
             ax_inset.set_facecolor(self.colors["bg_water"])
 
@@ -360,8 +364,6 @@ class PlotManager:
                 expansion["outline"] = 0
                 expansion["outline_c"] = "black"
 
-            # TODO plot with text feature
-            #self._plot_text(ax_inset, expansion["Text"], zorder+2)
             ax_inset.text(
                 expansion["x"],
                 expansion["y"],
@@ -544,20 +546,12 @@ class PlotManager:
 
         for _, location in locations_df_sorted.iterrows():
 
-            #date = location['date']
-            lon = location["label_longitude"]
-            lat = location["label_latitude"]
-            #point_lon = location["geometry"].x
-            #point_lat = location["geometry"].y
+            lon = location.get("label_longitude")
+            lat = location.get("label_latitude")
 
-            # Shifts Plot
-            #ax.plot(
-            #    [point_lon, lon],
-            #    [point_lat, lat],
-            #    linewidth=0.5,
-            #    color="gray",
-            #    zorder=zorder
-            #)
+            if pd.isna(lon) or pd.isna(lat):
+                lon = location["geometry"].x
+                lat = location["geometry"].y
 
             txt = ax.text(
                 lon, lat, location["name"],
@@ -633,4 +627,54 @@ class PlotManager:
         loc_df.to_csv("locations_with_labels.csv", index=False, float_format="%.6f")
 
         return loc_df
+
+    def _plot_destinations(
+        self,
+        ax,
+        points,
+        current_date,
+        zorder,
+    ):
+        """Render destination markers and labels."""
+
+        if points.empty:
+            return
+
+        if self.annual:
+            visited = points["date"] <= current_date
+
+            visited_points = points.loc[visited]
+            unvisited_points = points.loc[~visited]
+
+            if not unvisited_points.empty:
+                self._plot_points(
+                    ax,
+                    current_date,
+                    points=unvisited_points,
+                    zorder=zorder,
+                )
+
+            if not visited_points.empty:
+                self._plot_labels(
+                    ax,
+                    visited_points,
+                    current_date,
+                    zorder=zorder + 1,
+                )
+
+        elif self.plot_scale >= 3:
+            self._plot_labels(
+                ax,
+                points,
+                current_date,
+                zorder=zorder,
+            )
+
+        else:
+            self._plot_points(
+                ax,
+                current_date,
+                points=points,
+                zorder=zorder,
+            )
 

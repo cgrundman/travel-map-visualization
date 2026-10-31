@@ -42,6 +42,7 @@ def render_single_map(points_gdf, args):
         meta_data=meta_data,
         path=args.map,
         scale=args.scale,
+        annual=args.year is not None,
     )
 
     if args.output in ("png", "both"):
