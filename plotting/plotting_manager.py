@@ -78,7 +78,7 @@ class PlotManager:
         else:
             print(f"Rendering map for {current_date.date()}")
 
-        fig, ax = self._initialize_plot()  # noqa: RUF059
+        fig, ax = self._initialize_plot()
 
         #Establish point df's
         self.points_working = self.points_gdf.copy(deep=True)
@@ -98,6 +98,22 @@ class PlotManager:
             else self.points_working,
             current_date,
             zorder=70,
+        )
+
+        self._plot_points(
+            ax,
+            current_date,
+            points=points_main,
+            zorder=70,
+            a_type="clear",
+        )
+
+        self._plot_flags(ax)
+
+        self._finalize_and_save_plot(
+            fig,
+            ax,
+            output_path,
         )
 
     def _initialize_plot(self):
