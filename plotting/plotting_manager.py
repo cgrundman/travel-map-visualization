@@ -12,17 +12,15 @@ import matplotlib.image as mpimg
 import matplotlib.patheffects as pe
 import matplotlib.pyplot as plt
 import numpy as np
-import pandas as pd
-from adjustText import adjust_text
 from bidi.algorithm import get_display
 from matplotlib import patches
 from matplotlib.offsetbox import AnnotationBbox, OffsetImage
 from matplotlib.patches import Rectangle
 from mpl_toolkits.axes_grid1.inset_locator import inset_axes
 from PIL import Image
-from scipy.spatial.distance import pdist, squareform
 
 from colormap.cmap_maker import CustomCmap
+from plotting.destinations import DestinationRenderer
 
 random.seed(5)
 
@@ -65,6 +63,13 @@ class PlotManager:
         self.borders = meta_data["Borders"]
         self.expansion_props = meta_data["Expanion Properties"]
 
+        self.destination_renderer = DestinationRenderer(
+            colors=self.colors,
+            labels=self.labels,
+            scale=self.plot_scale,
+            annual=self.annual,
+        )
+
     def generate_plot(
         self,
         current_date,
@@ -80,36 +85,70 @@ class PlotManager:
 
         fig, ax = self._initialize_plot()
 
-        #Establish point df's
+        # Prepare destination data
         self.points_working = self.points_gdf.copy(deep=True)
+
         self._find_ratios(current_date)
-        points_main = self._exclude_expansion_points(self.points_working)
-        #self._plot_background(ax, zorder=20)
-        self._plot_submaps(ax, self.submaps, zorder=30)
-        self._plot_overlay(ax, zorder=40)
 
-        # Inset still gets original/full points
-        self._plot_expansions(ax, current_date, self.points_working, zorder=50)
-        self._plot_text(ax, self.text, zorder=60)
+        points_main = self._exclude_expansion_points(
+            self.points_working
+        )
 
-        self._plot_destinations(
+        # Render geographic layers
+        self._plot_submaps(
             ax,
-            points_main if self.annual or self.plot_scale >= 3
-            else self.points_working,
+            self.submaps,
+            zorder=30,
+        )
+
+        self._plot_overlay(
+            ax,
+            zorder=40,
+        )
+
+        # Render expansion maps
+        self._plot_expansions(
+            ax,
+            current_date,
+            self.points_working,
+            zorder=50,
+        )
+
+        # Render decorative text
+        self._plot_text(
+            ax,
+            self.text,
+            zorder=60,
+        )
+
+        # Select destinations for the main map
+        if self.annual or self.plot_scale >= 3:
+            points = points_main
+        else:
+            points = self.points_working
+
+        # Render destination labels and markers
+        self.destination_renderer.render(
+            ax,
+            points,
             current_date,
             zorder=70,
         )
 
-        self._plot_points(
-            ax,
-            current_date,
-            points=points_main,
-            zorder=70,
-            a_type="clear",
-        )
+        # Preserve geographic extent
+        if not points_main.empty:
+            points_main["geometry"].plot(
+                ax=ax,
+                color="black",
+                linewidth=0,
+                markersize=self.labels["Marker Size"],
+                alpha=0,
+            )
 
+        # Render regional flags
         self._plot_flags(ax)
 
+        # Finalize and save the image
         self._finalize_and_save_plot(
             fig,
             ax,
@@ -333,7 +372,7 @@ class PlotManager:
             # Find contained points
             points_in_expansion = points_gdf.cx[xmin:xmax, ymin:ymax].copy()
 
-            self._plot_destinations(
+            self.destination_renderer.render(
                 ax_inset,
                 points_in_expansion,
                 current_date,
@@ -395,28 +434,7 @@ class PlotManager:
                 path_effects=[pe.withStroke(linewidth=expansion["outline"], foreground=expansion["outline_c"])]
             )
 
-    def _plot_points(self, ax, current_date, points, zorder, a_type="normal"):
-
-        # Invisible layer to force map scaling
-        if a_type=="clear":
-            points["geometry"].plot(ax=ax, color="black", linewidth=0, markersize=self.labels["Marker Size"], alpha=0)
-
-        else:
-            # Unvisited
-            unvisited = (points['date'] > current_date) | (points['date'].isna())
-            if unvisited.any():
-                points[unvisited].plot(ax=ax, color=self.colors["unvisited"], linewidth=self.labels["Marker Border"], edgecolors=self.colors["active"], markersize=self.labels["Marker Size"], alpha=1, zorder=zorder)
-
-            # Visited
-            visited = points['date'] < current_date
-            if visited.any():
-                points[visited].plot(ax=ax, color=self.colors["visited"], linewidth=self.labels["Marker Border"], edgecolors=self.colors["active"], markersize=self.labels["Marker Size"], alpha=1, zorder=zorder)
-
-            # Active
-            active = points['date'] == current_date
-            if active.any():
-                points[active].plot(ax=ax, color=self.colors["active"], linewidth=self.labels["Marker Border"], edgecolors=self.colors["active"], markersize=self.labels["Marker Size"], alpha=1, zorder=zorder)
-
+    
     def _plot_flags(self, ax):
         flag_scale = self.meta_data["Flags"]["Scale"]
         flag_radius = self.meta_data["Flags"]["Radius"]
@@ -549,39 +567,6 @@ class PlotManager:
 
         finally:
             plt.close(fig)
-
-    def _plot_labels(self, ax, locations_df, current_date, zorder):    
-
-        # Sort Locations
-        locations_df_sorted = (locations_df.sort_values("latitude", ascending=False).reset_index(drop=True))
-
-        # Filter for locations visited
-        locations_df_sorted = locations_df_sorted[locations_df_sorted["date"] <= current_date].copy()
-
-        texts = []
-
-        for _, location in locations_df_sorted.iterrows():
-
-            lon = location.get("label_longitude")
-            lat = location.get("label_latitude")
-
-            if pd.isna(lon) or pd.isna(lat):
-                lon = location["geometry"].x
-                lat = location["geometry"].y
-
-            txt = ax.text(
-                lon, lat, location["name"],
-                fontsize=5.5,
-                color='black',
-                ha="center",
-                va="center",
-                path_effects=[pe.withStroke(linewidth=1, foreground=self.colors["bg_land"])],
-                zorder=zorder
-            )
-
-            texts.append(txt)
-
-        #compute_adjusted_label_positions(ax=ax, texts=texts, loc_df=locations_df_sorted)
         
     def _exclude_expansion_points(self, points_gdf):
         points_filtered = points_gdf.copy()
@@ -591,106 +576,3 @@ class PlotManager:
             points_filtered = points_filtered.drop(index=inside_expansion)
         
         return points_filtered
-    
-    def compute_adjusted_label_positions(ax, texts, loc_df):
-        """
-        Run adjust_text and extract adjusted label positions.
-        """
-
-        coords = np.array([(t.get_position()) for t in texts])
-        dist_matrix = squareform(pdist(coords))
-
-        threshold = 0.1
-        cluster_indices = np.where((dist_matrix < threshold) & (dist_matrix > 0))
-        cluster_indices = np.unique(cluster_indices[0])
-
-        clustered_texts = [texts[i] for i in cluster_indices]
-
-        adjust_text(
-            clustered_texts,
-            ax=ax,
-            force_text=1.0,
-            force_points=0.05,
-            expand_text=(0.0, 10.0),
-            expand_points=(1.5, 1.5),
-            arrowprops={"arrowstyle": "-", "color": "gray", "lw": 0.5},
-            lim=1000
-        )
-
-        # Extract adjusted positions
-        adjusted_positions = []
-
-        for text, (_, row) in zip(texts, loc_df.iterrows()):
-            new_lon, new_lat = text.get_position()
-
-            adjusted_positions.append({
-                "name": row["name"],
-                "label_longitude": new_lon,
-                "label_latitude": new_lat
-            })
-
-        adjusted_loc_df = pd.DataFrame(adjusted_positions)
-
-        loc_df["label_latitude"] = adjusted_loc_df["label_latitude"].apply(lambda x: f"{x:6.6f}")
-        loc_df["label_longitude"] = adjusted_loc_df["label_longitude"].apply(lambda x: f"{x:6.6f}")
-
-        loc_df = loc_df[['submap','latitude','longitude', 'label_latitude', 'label_longitude','date','name']]
-
-        loc_df["date"] = pd.to_datetime(loc_df["date"], errors="coerce")
-        loc_df["date"] = loc_df["date"].dt.strftime("%Y%m%d")
-        loc_df["date"] = loc_df["date"].astype("Int64")  # nullable integer type
-        
-        loc_df.to_csv("locations_with_labels.csv", index=False, float_format="%.6f")
-
-        return loc_df
-
-    def _plot_destinations(
-        self,
-        ax,
-        points,
-        current_date,
-        zorder,
-    ):
-        """Render destination markers and labels."""
-
-        if points.empty:
-            return
-
-        if self.annual:
-            visited = points["date"] <= current_date
-
-            visited_points = points.loc[visited]
-            unvisited_points = points.loc[~visited]
-
-            if not unvisited_points.empty:
-                self._plot_points(
-                    ax,
-                    current_date,
-                    points=unvisited_points,
-                    zorder=zorder,
-                )
-
-            if not visited_points.empty:
-                self._plot_labels(
-                    ax,
-                    visited_points,
-                    current_date,
-                    zorder=zorder + 1,
-                )
-
-        elif self.plot_scale >= 3:
-            self._plot_labels(
-                ax,
-                points,
-                current_date,
-                zorder=zorder,
-            )
-
-        else:
-            self._plot_points(
-                ax,
-                current_date,
-                points=points,
-                zorder=zorder,
-            )
-

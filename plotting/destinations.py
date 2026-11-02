@@ -1,0 +1,140 @@
+"""Destination classification, map markers and text labels."""
+
+import matplotlib.patheffects as pe
+import numpy as np
+import pandas as pd
+
+
+def classify_destinations(points, current_date):
+    """Classify destinations by visit status."""
+
+    dates = points["date"]
+
+    return {
+        "unvisited": dates.isna() | (dates > current_date),
+        "visited": dates < current_date,
+        "active": dates == current_date,
+    }
+
+
+class DestinationRenderer:
+
+    def __init__(
+        self,
+        colors,
+        labels,
+        scale,
+        annual=False,
+    ):
+        self.colors = colors
+        self.labels = labels
+        self.scale = scale
+        self.annual = annual
+
+    def render(self, ax, points, current_date, zorder):
+        """Draw destinations on either the main axes or an inset."""
+        if points.empty:
+            return
+
+        masks = classify_destinations(points, current_date)
+        if self.annual:
+            self._plot_points(ax, points.loc[masks["unvisited"]], "unvisited", zorder)
+            labelled = points.loc[masks["visited"] | masks["active"]]
+            self._plot_labels(ax, labelled, zorder + 1)
+        elif self.scale >= 3:
+            labelled = points.loc[masks["visited"] | masks["active"]]
+            self._plot_labels(ax, labelled, zorder)
+        else:
+            for status, mask in masks.items():
+                self._plot_points(ax, points.loc[mask], status, zorder)
+
+    def _plot_points(self, ax, points, status, zorder):
+        if points.empty:
+            return
+
+        points.plot(
+            ax=ax,
+            color=self.colors[status],
+            linewidth=self.labels["Marker Border"],
+            edgecolors=self.colors["active"],
+            markersize=self.labels["Marker Size"],
+            alpha=1,
+            zorder=zorder,
+        )
+
+    def _plot_labels(self, ax, points, zorder):
+        for _, location in points.sort_values("latitude", ascending=False).iterrows():
+            lon = location.get("label_longitude")
+            lat = location.get("label_latitude")
+
+            if pd.isna(lon) or pd.isna(lat):
+                lon = location["geometry"].x
+                lat = location["geometry"].y
+
+            ax.text(
+                lon, lat, location["name"],
+                fontsize=5.5,
+                color="black",
+                ha="center",
+                va="center",
+                path_effects=[
+                    pe.withStroke(linewidth=1, foreground=self.colors.get("bg_land", self.colors["active"]))
+                ],
+                zorder=zorder,
+            )
+
+
+def compute_adjusted_label_positions(ax, texts, loc_df):
+    """
+    Run adjust_text and extract adjusted label positions.
+    """
+
+    from adjustText import adjust_text
+    from scipy.spatial.distance import pdist, squareform
+
+    coords = np.array([(t.get_position()) for t in texts])
+    dist_matrix = squareform(pdist(coords))
+
+    threshold = 0.1
+    cluster_indices = np.where((dist_matrix < threshold) & (dist_matrix > 0))
+    cluster_indices = np.unique(cluster_indices[0])
+
+    clustered_texts = [texts[i] for i in cluster_indices]
+
+    adjust_text(
+        clustered_texts,
+        ax=ax,
+        force_text=1.0,
+        force_points=0.05,
+        expand_text=(0.0, 10.0),
+        expand_points=(1.5, 1.5),
+        arrowprops={"arrowstyle": "-", "color": "gray", "lw": 0.5},
+        lim=1000
+    )
+
+    # Extract adjusted positions
+    adjusted_positions = []
+
+    for text, (_, row) in zip(texts, loc_df.iterrows()):
+        new_lon, new_lat = text.get_position()
+
+        adjusted_positions.append({
+            "name": row["name"],
+            "label_longitude": new_lon,
+            "label_latitude": new_lat
+        })
+
+    adjusted_loc_df = pd.DataFrame(adjusted_positions)
+
+    loc_df["label_latitude"] = adjusted_loc_df["label_latitude"].apply(lambda x: f"{x:6.6f}")
+    loc_df["label_longitude"] = adjusted_loc_df["label_longitude"].apply(lambda x: f"{x:6.6f}")
+
+    loc_df = loc_df[['submap','latitude','longitude', 'label_latitude', 'label_longitude','date','name']]
+
+    loc_df["date"] = pd.to_datetime(loc_df["date"], errors="coerce")
+    loc_df["date"] = loc_df["date"].dt.strftime("%Y%m%d")
+    loc_df["date"] = loc_df["date"].astype("Int64")  # nullable integer type
+
+    loc_df.to_csv("locations_with_labels.csv", index=False, float_format="%.6f")
+
+    return loc_df
