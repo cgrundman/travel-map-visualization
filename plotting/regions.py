@@ -1,0 +1,57 @@
+COLOR_MODES = (
+    "progressive",
+    "binary",
+    "full",
+)
+
+
+def resolve_color_mode(mode, annual=False):
+    """Select the regional coloration mode."""
+
+    if mode is None:
+        return "binary" if annual else "progressive"
+
+    if mode not in COLOR_MODES:
+        raise ValueError(f"Unknown color mode: {mode}")
+
+    return mode
+
+
+def calculate_regional_ratios(
+    points,
+    submaps,
+    current_date,
+    mode="progressive",
+):
+    """Calculate coloration ratios for all submaps."""
+
+    mode = resolve_color_mode(mode)
+
+    ratios = {}
+
+    for submap in submaps:
+        name = submap["Name"]
+
+        region_points = points.loc[
+            points["submap"] == name
+        ]
+
+        visited = (
+            region_points["date"] <= current_date
+        ).sum()
+
+        if mode == "full":
+            ratio = 1.0
+
+        elif mode == "binary":
+            ratio = float(visited > 0)
+
+        elif region_points.empty:
+            ratio = 1.0
+
+        else:
+            ratio = visited / len(region_points)
+
+        ratios[name] = ratio
+
+    return ratios

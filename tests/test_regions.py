@@ -1,0 +1,85 @@
+import pandas as pd
+import pytest
+
+from plotting.regions import (
+    calculate_regional_ratios,
+    resolve_color_mode,
+)
+
+
+@pytest.fixture
+def points():
+    return pd.DataFrame({
+        "submap": ["A", "A", "B", "C", "D"],
+        "date": pd.to_datetime([
+            "2026-01-01",
+            None,
+            None,
+            "2027-01-01",
+            "2026-06-15",
+        ]),
+    })
+
+
+@pytest.fixture
+def submaps():
+    return [
+        {"Name": name}
+        for name in ["A", "B", "C", "D", "E"]
+    ]
+
+
+@pytest.mark.parametrize(
+    "mode, expected",
+    [
+        (
+            "progressive",
+            {"A": 0.5, "B": 0, "C": 0, "D": 1, "E": 1},
+        ),
+        (
+            "binary",
+            {"A": 1, "B": 0, "C": 0, "D": 1, "E": 0},
+        ),
+        (
+            "full",
+            {"A": 1, "B": 1, "C": 1, "D": 1, "E": 1},
+        ),
+    ],
+)
+def test_regional_ratios(
+    points,
+    submaps,
+    mode,
+    expected,
+):
+    result = calculate_regional_ratios(
+        points,
+        submaps,
+        pd.Timestamp("2026-06-15"),
+        mode,
+    )
+
+    assert result == expected
+
+
+def test_standard_default():
+    assert resolve_color_mode(None) == "progressive"
+
+
+def test_annual_default():
+    assert resolve_color_mode(
+        None,
+        annual=True,
+    ) == "binary"
+
+
+def test_explicit_mode_override():
+    assert resolve_color_mode(
+        "full",
+        annual=True,
+    ) == "full"
+
+
+def test_invalid_mode():
+    with pytest.raises(ValueError):
+        resolve_color_mode("invalid")

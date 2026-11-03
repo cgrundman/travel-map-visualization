@@ -21,6 +21,10 @@ from PIL import Image
 
 from colormap.cmap_maker import CustomCmap
 from plotting.destinations import DestinationRenderer
+from plotting.regions import (
+    calculate_regional_ratios,
+    resolve_color_mode,
+)
 
 random.seed(5)
 
@@ -45,11 +49,16 @@ class PlotManager:
         path,
         scale,
         annual=False,
+        color_mode=None,
     ):
         self.points_gdf = points_gdf
         self.submaps = submaps
         self.expansions = expansions
         self.annual = annual
+        self.color_mode = resolve_color_mode(
+            color_mode,
+            annual=self.annual,
+        )
         self.meta_data = meta_data
         self.path = path
         self.plot_scale = scale
@@ -227,9 +236,14 @@ class PlotManager:
                 bgmap_gdf.plot(ax=ax, facecolor="none", edgecolor=(self.colors["bg_water_border"], alpha), linewidth=lw, zorder=3)
 
     def _find_ratios(self, current_date):
-        """Calculate regional completion or annual visitation."""
+        """Calculate regional coloration."""
 
-        self.ratios = {}
+        self.ratios = calculate_regional_ratios(
+            points=self.points_gdf,
+            submaps=self.submaps,
+            current_date=current_date,
+            mode=self.color_mode,
+        )
 
         for submap in self.submaps:
             name = submap["Name"]

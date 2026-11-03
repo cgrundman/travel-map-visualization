@@ -4,6 +4,7 @@ from pathlib import Path
 
 from analysis.reports import handle_reports
 from data.points_loader import PointsLoader
+from plotting.regions import COLOR_MODES
 from plotting.render import render_maps
 
 
@@ -30,6 +31,13 @@ def parse_args():
         choices=range(1, 6),
         default=1,
         help="Set rendering scale from 1 to 5 (default: 1).",
+    )
+
+    parser.add_argument(
+        "--color-mode",
+        choices=COLOR_MODES,
+        default=None,
+        help="Control regional and flag coloration.",
     )
 
     parser.add_argument(
@@ -219,6 +227,19 @@ def parse_args():
     ):
         parser.error(
             "--output-dir and --name apply to maps only."
+        )
+
+    if args.color_mode and (
+        args.stats
+        or args.remaining
+        or args.annual
+        or args.monthly
+        or args.submap
+        or args.csv
+        or args.chart
+    ):
+        parser.error(
+            "--color-mode applies to map rendering only."
         )
 
     return args
