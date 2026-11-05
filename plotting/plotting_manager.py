@@ -180,14 +180,14 @@ class PlotManager:
 
         for label in text:
 
-            label["text"] = self.prepare_text(text=label["text"])
+            prepared_text = self.prepare_text(text=label["text"])
 
             style = self.text_styles[label["type"]]
                 
             ax.text(
                 label["x"],
                 label["y"],
-                label["text"],
+                prepared_text,
                 transform=ax.transAxes,
                 #path_effects=[pe.withStroke(linewidth=text_itm["outline"], foreground=text_itm["outline_c"])],
                 ha="center",
@@ -433,20 +433,38 @@ class PlotManager:
                 expansion["outline"] = 0
                 expansion["outline_c"] = "black"
 
-            ax_inset.text(
-                expansion["x"],
-                expansion["y"],
-                expansion["Text"],
-                transform=ax_inset.transAxes,
-                color=self.expansion_props["Text"].get("color", self.expansion_props["Text"]["color"]),
-                fontsize=self.expansion_props["Text"].get("size", self.expansion_props["Text"]["size"]),
-                fontfamily=self.expansion_props["Text"].get("font", "DejaVu Sans"),
-                fontweight=self.expansion_props["Text"].get("weight", 600),
-                ha=self.expansion_props["Text"].get("ha", "center"),
-                va=self.expansion_props["Text"].get("va", "center"),
-                zorder=zorder+2,
-                path_effects=[pe.withStroke(linewidth=expansion["outline"], foreground=expansion["outline_c"])]
-            )
+            if isinstance(expansion["Text"], list):
+                self._plot_text(
+                    ax_inset,
+                    expansion["Text"],
+                    zorder=zorder + 2,
+                )
+
+            else:
+                style = self.expansion_props["Text"]
+
+                ax_inset.text(
+                    expansion["x"],
+                    expansion["y"],
+                    self.prepare_text(expansion["Text"]),
+                    transform=ax_inset.transAxes,
+                    color=style["color"],
+                    fontsize=style["size"],
+                    fontfamily=style.get("font", "DejaVu Sans"),
+                    fontweight=style.get("weight", 600),
+                    ha=style.get("ha", "center"),
+                    va=style.get("va", "center"),
+                    zorder=zorder + 2,
+                    path_effects=[
+                        pe.withStroke(
+                            linewidth=expansion.get("outline", 0),
+                            foreground=expansion.get(
+                                "outline_c",
+                                "black",
+                            ),
+                        )
+                    ],
+                )
 
     
     def _plot_flags(self, ax):

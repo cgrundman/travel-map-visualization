@@ -30,6 +30,23 @@ class DestinationRenderer:
         self.labels = labels
         self.scale = scale
         self.annual = annual
+        self.typography = {
+            "Font Size": 5.5,
+            "Font Family": "DejaVu Sans",
+            "Font Weight": "normal",
+            "Font Color": "black",
+            "Outline Width": 1,
+            "Outline Color": self.colors.get(
+                "bg_land",
+                self.colors["active"],
+            ),
+            "Horizontal Alignment": "center",
+            "Vertical Alignment": "center",
+        }
+
+        self.typography.update(
+            labels.get("Typography", {})
+        )
 
     def render(self, ax, points, current_date, zorder):
         """Draw destinations on either the main axes or an inset."""
@@ -63,7 +80,15 @@ class DestinationRenderer:
         )
 
     def _plot_labels(self, ax, points, zorder):
-        for _, location in points.sort_values("latitude", ascending=False).iterrows():
+        """Render destination labels using map typography."""
+
+        style = self.typography
+
+        for _, location in points.sort_values(
+            "latitude",
+            ascending=False,
+        ).iterrows():
+
             lon = location.get("label_longitude")
             lat = location.get("label_latitude")
 
@@ -72,13 +97,20 @@ class DestinationRenderer:
                 lat = location["geometry"].y
 
             ax.text(
-                lon, lat, location["name"],
-                fontsize=5.5,
-                color="black",
-                ha="center",
-                va="center",
+                lon,
+                lat,
+                location["name"],
+                fontsize=style["Font Size"],
+                fontfamily=style["Font Family"],
+                fontweight=style["Font Weight"],
+                color=style["Font Color"],
+                ha=style["Horizontal Alignment"],
+                va=style["Vertical Alignment"],
                 path_effects=[
-                    pe.withStroke(linewidth=1, foreground=self.colors.get("bg_land", self.colors["active"]))
+                    pe.withStroke(
+                        linewidth=style["Outline Width"],
+                        foreground=style["Outline Color"],
+                    )
                 ],
                 zorder=zorder,
             )

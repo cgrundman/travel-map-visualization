@@ -285,5 +285,15 @@
             "y_spacing": 0.080,
             "num_in_row": 17
         }
+    },
+    "Typography": {
+        "Font Size": 3.5,
+        "Font Family": "DejaVu Sans",
+        "Font Weight": "normal",
+        "Font Color": "#000000",
+        "Outline Width": 1,
+        "Outline Color": "#d4c7a7",
+        "Horizontal Alignment": "center",
+        "Vertical Alignment": "center"
     }
 }

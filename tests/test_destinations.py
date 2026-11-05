@@ -241,3 +241,52 @@ def test_missing_label_coordinates(
 
     finally:
         plt.close(fig)
+
+def test_default_typography(make_renderer):
+    renderer = make_renderer()
+
+    assert renderer.typography["Font Size"] == 5.5
+    assert renderer.typography["Font Color"] == "black"
+    assert renderer.typography["Outline Width"] == 1
+
+
+def test_custom_typography(points):
+    renderer = DestinationRenderer(
+        colors={
+            "active": "#ffffff",
+            "bg_land": "#dddddd",
+        },
+        labels={
+            "Marker Size": 10,
+            "Marker Border": 1,
+            "Typography": {
+                "Font Size": 8,
+                "Font Family": "DejaVu Serif",
+                "Font Color": "#334455",
+                "Font Weight": "bold",
+            },
+        },
+        scale=3,
+    )
+
+    fig, ax = plt.subplots()
+
+    try:
+        renderer._plot_labels(
+            ax,
+            points.iloc[[1]],
+            zorder=70,
+        )
+
+        label = ax.texts[0]
+
+        assert label.get_fontsize() == 8
+        assert label.get_color() == "#334455"
+        assert label.get_fontweight() == "bold"
+        assert label.get_fontfamily() == ["DejaVu Serif"]
+
+        # Unspecified values retain their defaults
+        assert renderer.typography["Outline Width"] == 1
+
+    finally:
+        plt.close(fig)
