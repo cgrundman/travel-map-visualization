@@ -1,151 +1,512 @@
 {
     "Plotting": {
-        "Figure Size": [12, 14.5],
-        "Cropping": [0.020, 0.120, 0.855, 0.890],
+        "Figure Size": [
+            12,
+            14.5
+        ],
+        "Cropping": [
+            0.02,
+            0.12,
+            0.855,
+            0.89
+        ],
         "Plotting Area": {
-            "xlims": [5.7, 15.3],
-            "ylims": [47.1, 55.2],
-            "grids": [15, 15]
+            "xlims": [
+                5.7,
+                15.3
+            ],
+            "ylims": [
+                47.1,
+                55.2
+            ],
+            "grids": [
+                15,
+                15
+            ]
         }
     },
     "Text": [
-        {"text": "DEUTSCHLAND", 
-            "x": 0.130, "y": 0.980, "type": "Title"},
-        {"text": "Bundesländer & Reiseziele", 
-            "x": 0.130, "y": 0.960, "type": "Subtitle"},
-        {"text": "NORDSEE", 
-            "x": 0.120, "y": 0.880, "type": "Water Label"},
-        {"text": "OSTSEE", 
-            "x": 0.820, "y": 0.970, "type": "Water Label"},
-        {"text": "AUT.", 
-            "x": 0.880, "y": 0.070, "type": "BG Map Label"},    
-        {"text": "BEL.", 
-            "x": 0.035, "y": 0.405, "type": "BG Map Label"},    
-        {"text": "CHE.", 
-            "x": 0.255, "y": 0.015, "type": "BG Map Label"},    
-        {"text": "CZE.", 
-            "x": 0.885, "y": 0.235, "type": "BG Map Label"},    
-        {"text": "DNK.", 
-            "x": 0.350, "y": 0.975, "type": "BG Map Label"},    
-        {"text": "FRA.", 
-            "x": 0.095, "y": 0.065, "type": "BG Map Label"},    
-        {"text": "LIE.", 
-            "x": 0.435, "y": 0.015, "type": "BG Map Label"},    
-        {"text": "LUX.", 
-            "x": 0.035, "y": 0.325, "type": "BG Map Label"},    
-        {"text": "NLD.", 
-            "x": 0.055, "y": 0.635, "type": "BG Map Label"},    
-        {"text": "POL.", 
-            "x": 0.945, "y": 0.705, "type": "BG Map Label"},
-        {"text": "BRANDENBURG", 
-            "x": 0.810, "y": 0.630, "type": "Submap Label"},
-        {"text": "BADEN-", 
-            "x": 0.350, "y": 0.200, "type": "Submap Label"},
-        {"text": "WÜRTTEMBURG", 
-            "x": 0.350, "y": 0.185, "type": "Submap Label"},
-        {"text": "BAYERN", 
-            "x": 0.590, "y": 0.260, "type": "Submap Label"},        
-        {"text": "BREMEN", 
-            "x": 0.315, "y": 0.765, "type": "Submap Label"},        
-        {"text": "HAMBURG", 
-            "x": 0.080, "y": 0.145, "type": "Submap Label"},        
-        {"text": "HESSEN", 
-            "x": 0.340, "y": 0.420, "type": "Submap Label"},        
-        {"text": "MECKLENBURG-", 
-            "x": 0.720, "y": 0.830, "type": "Submap Label"},        
-        {"text": "VORPOMMERN", 
-            "x": 0.720, "y": 0.815, "type": "Submap Label"},
-        {"text": "NIEDERSACHSEN", 
-            "x": 0.330, "y": 0.700, "type": "Submap Label"},
-        {"text": "NORDRHEIN-", 
-            "x": 0.190, "y": 0.540, "type": "Submap Label"}, 
-        {"text": "WESTFALIA", 
-            "x": 0.190, "y": 0.525, "type": "Submap Label"},
-        {"text": "RHEINLAND-", 
-            "x": 0.130, "y": 0.370, "type": "Submap Label"}, 
-        {"text": "PFALZ", 
-            "x": 0.130, "y": 0.355, "type": "Submap Label"},
-        {"text": "SCHLESWIG-", 
-            "x": 0.430, "y": 0.870, "type": "Submap Label"}, 
-        {"text": "HOLSTEIN", 
-            "x": 0.430, "y": 0.855, "type": "Submap Label"}, 
-        {"text": "SAAR-", 
-            "x": 0.125, "y": 0.290, "type": "Submap Label"}, 
-        {"text": "LAND", 
-            "x": 0.125, "y": 0.275, "type": "Submap Label"},
-        {"text": "SACHSEN", 
-            "x": 0.820, "y": 0.480, "type": "Submap Label"},
-        {"text": "SACHSEN-", 
-            "x": 0.620, "y": 0.595, "type": "Submap Label"},
-        {"text": "ANHALT", 
-            "x": 0.620, "y": 0.580, "type": "Submap Label"},
-        {"text": "THÜRINGEN", 
-            "x": 0.560, "y": 0.460, "type": "Submap Label"}
+        {
+            "text": "DEUTSCHLAND",
+            "x": 0.135,
+            "y": 0.98,
+            "type": "Title"
+        },
+        {
+            "text": "Bundesländer & Reiseziele",
+            "x": 0.135,
+            "y": 0.96,
+            "type": "Subtitle"
+        },
+        {
+            "text": "NORDSEE",
+            "x": 0.12,
+            "y": 0.88,
+            "type": "Water Label"
+        },
+        {
+            "text": "OSTSEE",
+            "x": 0.82,
+            "y": 0.97,
+            "type": "Water Label"
+        },
+        {
+            "text": "AUT.",
+            "x": 0.88,
+            "y": 0.07,
+            "type": "BG Map Label"
+        },
+        {
+            "text": "BEL.",
+            "x": 0.035,
+            "y": 0.405,
+            "type": "BG Map Label"
+        },
+        {
+            "text": "CHE.",
+            "x": 0.255,
+            "y": 0.015,
+            "type": "BG Map Label"
+        },
+        {
+            "text": "CZE.",
+            "x": 0.885,
+            "y": 0.235,
+            "type": "BG Map Label"
+        },
+        {
+            "text": "DNK.",
+            "x": 0.35,
+            "y": 0.975,
+            "type": "BG Map Label"
+        },
+        {
+            "text": "FRA.",
+            "x": 0.095,
+            "y": 0.065,
+            "type": "BG Map Label"
+        },
+        {
+            "text": "LIE.",
+            "x": 0.435,
+            "y": 0.015,
+            "type": "BG Map Label"
+        },
+        {
+            "text": "LUX.",
+            "x": 0.035,
+            "y": 0.325,
+            "type": "BG Map Label"
+        },
+        {
+            "text": "NLD.",
+            "x": 0.055,
+            "y": 0.635,
+            "type": "BG Map Label"
+        },
+        {
+            "text": "POL.",
+            "x": 0.945,
+            "y": 0.705,
+            "type": "BG Map Label"
+        },
+        {
+            "text": "BRANDENBURG",
+            "x": 0.81,
+            "y": 0.63,
+            "type": "Submap Label"
+        },
+        {
+            "text": "BADEN-",
+            "x": 0.35,
+            "y": 0.2,
+            "type": "Submap Label"
+        },
+        {
+            "text": "WÜRTTEMBERG",
+            "x": 0.35,
+            "y": 0.185,
+            "type": "Submap Label"
+        },
+        {
+            "text": "BAYERN",
+            "x": 0.59,
+            "y": 0.26,
+            "type": "Submap Label"
+        },
+        {
+            "text": "BREMEN",
+            "x": 0.315,
+            "y": 0.765,
+            "type": "Submap Label"
+        },
+        {
+            "text": "HAMBURG",
+            "x": 0.08,
+            "y": 0.145,
+            "type": "Submap Label"
+        },
+        {
+            "text": "HESSEN",
+            "x": 0.34,
+            "y": 0.42,
+            "type": "Submap Label"
+        },
+        {
+            "text": "MECKLENBURG-",
+            "x": 0.72,
+            "y": 0.83,
+            "type": "Submap Label"
+        },
+        {
+            "text": "VORPOMMERN",
+            "x": 0.72,
+            "y": 0.815,
+            "type": "Submap Label"
+        },
+        {
+            "text": "NIEDERSACHSEN",
+            "x": 0.33,
+            "y": 0.7,
+            "type": "Submap Label"
+        },
+        {
+            "text": "NORDRHEIN-",
+            "x": 0.19,
+            "y": 0.54,
+            "type": "Submap Label"
+        },
+        {
+            "text": "WESTFALEN",
+            "x": 0.19,
+            "y": 0.525,
+            "type": "Submap Label"
+        },
+        {
+            "text": "RHEINLAND-",
+            "x": 0.13,
+            "y": 0.37,
+            "type": "Submap Label"
+        },
+        {
+            "text": "PFALZ",
+            "x": 0.13,
+            "y": 0.355,
+            "type": "Submap Label"
+        },
+        {
+            "text": "SCHLESWIG-",
+            "x": 0.43,
+            "y": 0.87,
+            "type": "Submap Label"
+        },
+        {
+            "text": "HOLSTEIN",
+            "x": 0.43,
+            "y": 0.855,
+            "type": "Submap Label"
+        },
+        {
+            "text": "SAAR-",
+            "x": 0.125,
+            "y": 0.29,
+            "type": "Submap Label"
+        },
+        {
+            "text": "LAND",
+            "x": 0.125,
+            "y": 0.275,
+            "type": "Submap Label"
+        },
+        {
+            "text": "SACHSEN",
+            "x": 0.82,
+            "y": 0.48,
+            "type": "Submap Label"
+        },
+        {
+            "text": "SACHSEN-",
+            "x": 0.62,
+            "y": 0.595,
+            "type": "Submap Label"
+        },
+        {
+            "text": "ANHALT",
+            "x": 0.62,
+            "y": 0.58,
+            "type": "Submap Label"
+        },
+        {
+            "text": "THÜRINGEN",
+            "x": 0.56,
+            "y": 0.46,
+            "type": "Submap Label"
+        }
     ],
     "Text Styles": {
         "Submap Label": {
-            "color": "#1E1F1C", "fontsize": 10, "fontfamily": "DejaVu Sans", "fontweight": 600
+            "color": "#30271e",
+            "fontsize": 8.5,
+            "fontfamily": "DejaVu Sans",
+            "fontweight": 600,
+            "outline": 0.7,
+            "outline_c": "#d8c8a6"
         },
         "Title": {
-            "color": "#E6D6B4", "fontsize": 18, "fontfamily": "DejaVu Sans", "fontweight": 600
+            "color": "#30271e",
+            "fontsize": 16,
+            "fontfamily": "DejaVu Serif",
+            "fontweight": "bold"
         },
         "Subtitle": {
-            "color": "#E6D6B4", "fontsize": 11, "fontfamily": "DejaVu Sans", "fontweight": 400
+            "color": "#514735",
+            "fontsize": 10,
+            "fontfamily": "DejaVu Serif",
+            "fontweight": "normal"
         },
         "Water Label": {
-            "color": "#33576b", "fontsize": 16, "fontfamily": "DejaVu Sans", "fontweight": 600
+            "color": "#355c70",
+            "fontsize": 13,
+            "fontfamily": "DejaVu Serif",
+            "fontweight": "normal",
+            "fontstyle": "italic"
         },
         "BG Map Label": {
-            "color": "#706853", "fontsize": 16, "fontfamily": "DejaVu Sans", "fontweight": 800
+            "color": "#756c59",
+            "fontsize": 12,
+            "fontfamily": "DejaVu Sans",
+            "fontweight": 400
         }
     },
     "Submaps": [
-        {"Name": "BB", "Color": "#9A8061"},
-        {"Name": "BE", "Color": "#6F4A4A"},
-        {"Name": "BW", "Color": "#59646A"},
-        {"Name": "BY", "Color": "#6F4A4A"},
-        {"Name": "HB", "Color": "#A89368"},
-        {"Name": "HE", "Color": "#556B4F"},
-        {"Name": "HH", "Color": "#59646A"},
-        {"Name": "MV", "Color": "#556B4F"},
-        {"Name": "NI", "Color": "#6F4A4A"},
-        {"Name": "NW", "Color": "#59646A"},
-        {"Name": "RP", "Color": "#9A8061"},
-        {"Name": "SH", "Color": "#9A8061"},
-        {"Name": "SL", "Color": "#556B4F"},
-        {"Name": "SN", "Color": "#556B4F"},
-        {"Name": "ST", "Color": "#59646A"},
-        {"Name": "TH", "Color": "#9A8061"},
-        {"Name": "AUT", "Color": "#d4c7a7"},
-        {"Name": "BEL", "Color": "#d4c7a7"},
-        {"Name": "CHE", "Color": "#d4c7a7"},
-        {"Name": "CZE", "Color": "#d4c7a7"},
-        {"Name": "DNK", "Color": "#d4c7a7"},
-        {"Name": "FRA", "Color": "#d4c7a7"},
-        {"Name": "LIE", "Color": "#d4c7a7"},
-        {"Name": "LUX", "Color": "#d4c7a7"},
-        {"Name": "NED", "Color": "#d4c7a7"},
-        {"Name": "POL", "Color": "#d4c7a7"}
+        {
+            "Name": "BB",
+            "Color": "#9A8061"
+        },
+        {
+            "Name": "BE",
+            "Color": "#6F4A4A"
+        },
+        {
+            "Name": "BW",
+            "Color": "#59646A"
+        },
+        {
+            "Name": "BY",
+            "Color": "#6F4A4A"
+        },
+        {
+            "Name": "HB",
+            "Color": "#A89368"
+        },
+        {
+            "Name": "HE",
+            "Color": "#556B4F"
+        },
+        {
+            "Name": "HH",
+            "Color": "#59646A"
+        },
+        {
+            "Name": "MV",
+            "Color": "#556B4F"
+        },
+        {
+            "Name": "NI",
+            "Color": "#6F4A4A"
+        },
+        {
+            "Name": "NW",
+            "Color": "#59646A"
+        },
+        {
+            "Name": "RP",
+            "Color": "#9A8061"
+        },
+        {
+            "Name": "SH",
+            "Color": "#9A8061"
+        },
+        {
+            "Name": "SL",
+            "Color": "#556B4F"
+        },
+        {
+            "Name": "SN",
+            "Color": "#556B4F"
+        },
+        {
+            "Name": "ST",
+            "Color": "#59646A"
+        },
+        {
+            "Name": "TH",
+            "Color": "#9A8061"
+        },
+        {
+            "Name": "AUT",
+            "Color": "#d4c7a7"
+        },
+        {
+            "Name": "BEL",
+            "Color": "#d4c7a7"
+        },
+        {
+            "Name": "CHE",
+            "Color": "#d4c7a7"
+        },
+        {
+            "Name": "CZE",
+            "Color": "#d4c7a7"
+        },
+        {
+            "Name": "DNK",
+            "Color": "#d4c7a7"
+        },
+        {
+            "Name": "FRA",
+            "Color": "#d4c7a7"
+        },
+        {
+            "Name": "LIE",
+            "Color": "#d4c7a7"
+        },
+        {
+            "Name": "LUX",
+            "Color": "#d4c7a7"
+        },
+        {
+            "Name": "NED",
+            "Color": "#d4c7a7"
+        },
+        {
+            "Name": "POL",
+            "Color": "#d4c7a7"
+        }
     ],
     "Borders": {
-        "Water": 
-            [[16, 0.08], [12, 0.13], [8, 0.18], [4, 0.35], [2, 1.0]],
-        "Background Map": 
-            [[10, 0.04], [8, 0.07], [6, 0.11], [4, 0.14], [2, 0.22]],
-        "Submap":
-            [[3, 0.08], [2, 0.18], [1.2, 1]]
+        "Water": [
+            [
+                16,
+                0.08
+            ],
+            [
+                12,
+                0.13
+            ],
+            [
+                8,
+                0.18
+            ],
+            [
+                4,
+                0.35
+            ],
+            [
+                2,
+                1.0
+            ]
+        ],
+        "Background Map": [
+            [
+                10,
+                0.04
+            ],
+            [
+                8,
+                0.07
+            ],
+            [
+                6,
+                0.11
+            ],
+            [
+                4,
+                0.14
+            ],
+            [
+                2,
+                0.22
+            ]
+        ],
+        "Submap": [
+            [
+                3,
+                0.08
+            ],
+            [
+                2,
+                0.18
+            ],
+            [
+                1.2,
+                1
+            ]
+        ]
     },
-    "Expansions" : [        
-        {"Coords": [9.7, 10.4, 53.35, 53.75], "bbox_to_anchor": [0.001, 0.08, 1, 1], "height/width": ["17%", "17%"],
-        "Submaps": ["HH", "NI", "SH"],
-        "Text": "HAMBURG", "x": 0.45, "y": 0.35},
-        {"Coords": [13.01, 13.81, 52.31, 52.71], "bbox_to_anchor": [0.76, 0.23, 1, 1], "height/width": ["22%", "22%"],
-        "Submaps": ["BE", "BB"],
-        "Text": "BERLIN", "x": 0.5, "y": 0.330}
+    "Expansions": [
+        {
+            "Coords": [
+                9.7,
+                10.4,
+                53.35,
+                53.75
+            ],
+            "bbox_to_anchor": [
+                0.001,
+                0.08,
+                1,
+                1
+            ],
+            "height/width": [
+                "17%",
+                "17%"
+            ],
+            "Submaps": [
+                "HH",
+                "NI",
+                "SH"
+            ],
+            "Text": "HAMBURG",
+            "x": 0.45,
+            "y": 0.35
+        },
+        {
+            "Coords": [
+                13.01,
+                13.81,
+                52.31,
+                52.71
+            ],
+            "bbox_to_anchor": [
+                0.76,
+                0.23,
+                1,
+                1
+            ],
+            "height/width": [
+                "22%",
+                "22%"
+            ],
+            "Submaps": [
+                "BE",
+                "BB"
+            ],
+            "Text": "BERLIN",
+            "x": 0.5,
+            "y": 0.33
+        }
     ],
-    "Expanion Properties" : {
-        "Text": {"color": "#1E1F1C", "size": 10, "font": "DejaVu Sans", "weight": 600},
-        "Borders": {"width": 1}
+    "Expanion Properties": {
+        "Text": {
+            "color": "#30271e",
+            "size": 8.5,
+            "font": "DejaVu Sans",
+            "weight": 600
+        },
+        "Borders": {
+            "width": 1
+        }
     },
     "Colors": {
         "bg": "#2B3134",
@@ -162,7 +523,7 @@
         "grid_lines": "#2a4142"
     },
     "Labels": {
-        "Start Longitude": 4.7, 
+        "Start Longitude": 4.7,
         "Start Latitude": 47.2,
         "Vertical Spacing": 0.069,
         "Horizontal Spacing": 1.45,
@@ -172,7 +533,17 @@
         "Latitude Threshold": 0.08,
         "Shift Step": 0.06,
         "Marker Size": 50,
-        "Marker Border": 1
+        "Marker Border": 1,
+        "Typography": {
+            "Font Size": 6,
+            "Font Family": "DejaVu Sans",
+            "Font Weight": "normal",
+            "Font Color": "#30271e",
+            "Outline Width": 1.1,
+            "Outline Color": "#f3e5c4",
+            "Horizontal Alignment": "center",
+            "Vertical Alignment": "center"
+        }
     },
     "Flags": {
         "Scale": 0.123,
@@ -186,15 +557,5 @@
             "y_spacing": 0.0625,
             "num_in_row": 1
         }
-    },
-    "Typography": {
-        "Font Size": 5.5,
-        "Font Family": "DejaVu Sans",
-        "Font Weight": "normal",
-        "Font Color": "#000000",
-        "Outline Width": 1,
-        "Outline Color": "#d4c7a7",
-        "Horizontal Alignment": "center",
-        "Vertical Alignment": "center"
     }
 }

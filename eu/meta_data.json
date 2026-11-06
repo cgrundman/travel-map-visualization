@@ -1,251 +1,1043 @@
 {
     "Plotting": {
-        "Figure Size": [12, 17],
-        "Cropping": [0.120, 0.087, 0.905, 0.780],
+        "Figure Size": [
+            12,
+            17
+        ],
+        "Cropping": [
+            0.12,
+            0.087,
+            0.905,
+            0.78
+        ],
         "Plotting Area": {
-            "xlims": [-13, 52],
-            "ylims": [33.5, 72],
-            "grids": [10, 15]
+            "xlims": [
+                -13,
+                52
+            ],
+            "ylims": [
+                33.5,
+                72
+            ],
+            "grids": [
+                10,
+                15
+            ]
         }
     },
     "Text": [
-        {"text": "EUROPE", 
-            "x": 0.360, "y": 0.975, "type": "Title"},
-        {"text": "History and Nature", 
-            "x": 0.360, "y": 0.945, "type": "Subtitle"},
-        {"text": "NORTH SEA", 
-            "x": 0.250, "y": 0.580, "type": "Water Label"},
-        {"text": "BLACK SEA", 
-            "x": 0.725, "y": 0.260, "type": "Water Label"},
-        {"text": "MEDITERRANEAN SEA", 
-            "x": 0.650, "y": 0.010, "type": "Water Label"},
-        {"text": "MEDITERRANEAN SEA", 
-            "x": 0.295, "y": 0.120, "type": "Water Label"},
-        {"text": "CASPIAN", 
-            "x": 0.965, "y": 0.260, "type": "Water Label"},
-        {"text": "SEA", 
-            "x": 0.965, "y": 0.240, "type": "Water Label"},
-        {"text": "IRAN", 
-            "x": 0.950, "y": 0.040, "type": "BG Map Label"},
-        {"text": "SYRIA", 
-            "x": 0.790, "y": 0.040, "type": "BG Map Label"},
-        {"text": "IRAQ", 
-            "x": 0.865, "y": 0.020, "type": "BG Map Label"},
-        {"text": "GERMANY", 
-            "x": 0.360, "y": 0.465, "type": "Submap Label"},
-        {"text": "FRANCE", 
-            "x": 0.240, "y": 0.330, "type": "Submap Label"},
-        {"text": "ITALY", 
-            "x": 0.420, "y": 0.210, "type": "Submap Label"},
-        {"text": "POLAND", 
-            "x": 0.500, "y": 0.485, "type": "Submap Label"},
-        {"text": "CZECHIA", 
-            "x": 0.440, "y": 0.420, "type": "Submap Label"},
-        {"text": "AUSTRIA", 
-            "x": 0.427, "y": 0.374, "type": "Submap Label"},
-        {"text": "UNITED", 
-            "x": 0.170, "y": 0.500, "type": "Submap Label"},
-        {"text": "KINGDON", 
-            "x": 0.170, "y": 0.490, "type": "Submap Label"},
-        {"text": "IRELAND", 
-            "x": 0.080, "y": 0.500, "type": "Submap Label"},
-        {"text": "SLOVAKIA", 
-            "x": 0.500, "y": 0.395, "type": "Submap Label"},
-        {"text": "HUNGARY", 
-            "x": 0.495, "y": 0.350, "type": "Submap Label"},
-        {"text": "UKRAINE", 
-            "x": 0.670, "y": 0.410, "type": "Submap Label"},
-        {"text": "ROMANIA", 
-            "x": 0.580, "y": 0.320, "type": "Submap Label"},
-        {"text": "BULGARIA", 
-            "x": 0.590, "y": 0.240, "type": "Submap Label"},
-        {"text": "SERBIA", 
-            "x": 0.522, "y": 0.275, "type": "Submap Label"},
-        {"text": "CROATIA", 
-            "x": 0.465, "y": 0.310, "type": "Submap Label"},
-        {"text": "GREECE", 
-            "x": 0.535, "y": 0.160, "type": "Submap Label"},
-        {"text": "TURKEY", 
-            "x": 0.730, "y": 0.150, "type": "Submap Label"},
-        {"text": "SWEDEN", 
-            "x": 0.430, "y": 0.680, "type": "Submap Label"},
-        {"text": "NORWAY", 
-            "x": 0.340, "y": 0.700, "type": "Submap Label"},
-        {"text": "FINLAND", 
-            "x": 0.600, "y": 0.750, "type": "Submap Label"},
-        {"text": "BELARUS", 
-            "x": 0.625, "y": 0.520, "type": "Submap Label"},
-        {"text": "RUSSIA", 
-            "x": 0.750, "y": 0.650, "type": "Submap Label"},
-        {"text": "ESTONIA", 
-            "x": 0.595, "y": 0.655, "type": "Submap Label"},
-        {"text": "LATVIA", 
-            "x": 0.580, "y": 0.600, "type": "Submap Label"},
-        {"text": "LITHUANIA", 
-            "x": 0.565, "y": 0.570, "type": "Submap Label"},
-        {"text": "GEORGIA", 
-            "x": 0.875, "y": 0.220, "type": "Submap Label"},
-        {"text": "BA", 
-            "x": 0.470, "y": 0.285, "type": "Submap Label"},
-        {"text": "XV", 
-            "x": 0.522, "y": 0.235, "type": "Submap Label"},
-        {"text": "MK", 
-            "x": 0.535, "y": 0.210, "type": "Submap Label"},
-        {"text": "PT", 
-            "x": 0.075, "y": 0.150, "type": "Submap Label"},
-        {"text": "SI", 
-            "x": 0.425, "y": 0.325, "type": "Submap Label"},
-        {"text": "AL", 
-            "x": 0.510, "y": 0.190, "type": "Submap Label"},
-        {"text": "ME", 
-            "x": 0.495, "y": 0.242, "type": "Submap Label"},
-        {"text": "MD", 
-            "x": 0.633, "y": 0.370, "type": "Submap Label"},
-        {"text": "DK", 
-            "x": 0.340, "y": 0.590, "type": "Submap Label"},
-        {"text": "NL", 
-            "x": 0.278, "y": 0.480, "type": "Submap Label"},
-        {"text": "BE", 
-            "x": 0.270, "y": 0.445, "type": "Submap Label"},
-        {"text": "AZ", 
-            "x": 0.930, "y": 0.180, "type": "Submap Label"},
-        {"text": "AM", 
-            "x": 0.887, "y": 0.180, "type": "Submap Label"},
-        {"text": "SPAIN", 
-            "x": 0.130, "y": 0.160, "type": "Submap Label"}
+        {
+            "text": "EUROPE",
+            "x": 0.38,
+            "y": 0.975,
+            "type": "Title"
+        },
+        {
+            "text": "History and Nature",
+            "x": 0.38,
+            "y": 0.945,
+            "type": "Subtitle"
+        },
+        {
+            "text": "NORTH SEA",
+            "x": 0.25,
+            "y": 0.58,
+            "type": "Water Label"
+        },
+        {
+            "text": "BLACK SEA",
+            "x": 0.725,
+            "y": 0.26,
+            "type": "Water Label"
+        },
+        {
+            "text": "MEDITERRANEAN SEA",
+            "x": 0.65,
+            "y": 0.01,
+            "type": "Water Label"
+        },
+        {
+            "text": "MEDITERRANEAN SEA",
+            "x": 0.295,
+            "y": 0.12,
+            "type": "Water Label"
+        },
+        {
+            "text": "CASPIAN",
+            "x": 0.965,
+            "y": 0.26,
+            "type": "Water Label"
+        },
+        {
+            "text": "SEA",
+            "x": 0.965,
+            "y": 0.24,
+            "type": "Water Label"
+        },
+        {
+            "text": "IRAN",
+            "x": 0.95,
+            "y": 0.04,
+            "type": "BG Map Label"
+        },
+        {
+            "text": "SYRIA",
+            "x": 0.79,
+            "y": 0.04,
+            "type": "BG Map Label"
+        },
+        {
+            "text": "IRAQ",
+            "x": 0.865,
+            "y": 0.02,
+            "type": "BG Map Label"
+        },
+        {
+            "text": "GERMANY",
+            "x": 0.36,
+            "y": 0.465,
+            "type": "Submap Label"
+        },
+        {
+            "text": "FRANCE",
+            "x": 0.24,
+            "y": 0.33,
+            "type": "Submap Label"
+        },
+        {
+            "text": "ITALY",
+            "x": 0.42,
+            "y": 0.21,
+            "type": "Submap Label"
+        },
+        {
+            "text": "POLAND",
+            "x": 0.5,
+            "y": 0.485,
+            "type": "Submap Label"
+        },
+        {
+            "text": "CZECHIA",
+            "x": 0.44,
+            "y": 0.42,
+            "type": "Submap Label"
+        },
+        {
+            "text": "AUSTRIA",
+            "x": 0.427,
+            "y": 0.374,
+            "type": "Submap Label"
+        },
+        {
+            "text": "UNITED",
+            "x": 0.17,
+            "y": 0.5,
+            "type": "Submap Label"
+        },
+        {
+            "text": "KINGDOM",
+            "x": 0.17,
+            "y": 0.49,
+            "type": "Submap Label"
+        },
+        {
+            "text": "IRELAND",
+            "x": 0.08,
+            "y": 0.5,
+            "type": "Submap Label"
+        },
+        {
+            "text": "SLOVAKIA",
+            "x": 0.5,
+            "y": 0.395,
+            "type": "Submap Label"
+        },
+        {
+            "text": "HUNGARY",
+            "x": 0.495,
+            "y": 0.35,
+            "type": "Submap Label"
+        },
+        {
+            "text": "UKRAINE",
+            "x": 0.67,
+            "y": 0.41,
+            "type": "Submap Label"
+        },
+        {
+            "text": "ROMANIA",
+            "x": 0.58,
+            "y": 0.32,
+            "type": "Submap Label"
+        },
+        {
+            "text": "BULGARIA",
+            "x": 0.59,
+            "y": 0.24,
+            "type": "Submap Label"
+        },
+        {
+            "text": "SERBIA",
+            "x": 0.522,
+            "y": 0.275,
+            "type": "Submap Label"
+        },
+        {
+            "text": "CROATIA",
+            "x": 0.465,
+            "y": 0.31,
+            "type": "Submap Label"
+        },
+        {
+            "text": "GREECE",
+            "x": 0.535,
+            "y": 0.16,
+            "type": "Submap Label"
+        },
+        {
+            "text": "TURKEY",
+            "x": 0.73,
+            "y": 0.15,
+            "type": "Submap Label"
+        },
+        {
+            "text": "SWEDEN",
+            "x": 0.43,
+            "y": 0.68,
+            "type": "Submap Label"
+        },
+        {
+            "text": "NORWAY",
+            "x": 0.34,
+            "y": 0.7,
+            "type": "Submap Label"
+        },
+        {
+            "text": "FINLAND",
+            "x": 0.6,
+            "y": 0.75,
+            "type": "Submap Label"
+        },
+        {
+            "text": "BELARUS",
+            "x": 0.625,
+            "y": 0.52,
+            "type": "Submap Label"
+        },
+        {
+            "text": "RUSSIA",
+            "x": 0.75,
+            "y": 0.65,
+            "type": "Submap Label"
+        },
+        {
+            "text": "ESTONIA",
+            "x": 0.595,
+            "y": 0.655,
+            "type": "Submap Label"
+        },
+        {
+            "text": "LATVIA",
+            "x": 0.58,
+            "y": 0.6,
+            "type": "Submap Label"
+        },
+        {
+            "text": "LITHUANIA",
+            "x": 0.565,
+            "y": 0.57,
+            "type": "Submap Label"
+        },
+        {
+            "text": "GEORGIA",
+            "x": 0.875,
+            "y": 0.22,
+            "type": "Submap Label"
+        },
+        {
+            "text": "BA",
+            "x": 0.47,
+            "y": 0.285,
+            "type": "Submap Label"
+        },
+        {
+            "text": "XV",
+            "x": 0.522,
+            "y": 0.235,
+            "type": "Submap Label"
+        },
+        {
+            "text": "MK",
+            "x": 0.535,
+            "y": 0.21,
+            "type": "Submap Label"
+        },
+        {
+            "text": "PT",
+            "x": 0.075,
+            "y": 0.15,
+            "type": "Submap Label"
+        },
+        {
+            "text": "SI",
+            "x": 0.425,
+            "y": 0.325,
+            "type": "Submap Label"
+        },
+        {
+            "text": "AL",
+            "x": 0.51,
+            "y": 0.19,
+            "type": "Submap Label"
+        },
+        {
+            "text": "ME",
+            "x": 0.495,
+            "y": 0.242,
+            "type": "Submap Label"
+        },
+        {
+            "text": "MD",
+            "x": 0.633,
+            "y": 0.37,
+            "type": "Submap Label"
+        },
+        {
+            "text": "DK",
+            "x": 0.34,
+            "y": 0.59,
+            "type": "Submap Label"
+        },
+        {
+            "text": "NL",
+            "x": 0.278,
+            "y": 0.48,
+            "type": "Submap Label"
+        },
+        {
+            "text": "BE",
+            "x": 0.27,
+            "y": 0.445,
+            "type": "Submap Label"
+        },
+        {
+            "text": "AZ",
+            "x": 0.93,
+            "y": 0.18,
+            "type": "Submap Label"
+        },
+        {
+            "text": "AM",
+            "x": 0.887,
+            "y": 0.18,
+            "type": "Submap Label"
+        },
+        {
+            "text": "SPAIN",
+            "x": 0.13,
+            "y": 0.16,
+            "type": "Submap Label"
+        }
     ],
     "Text Styles": {
         "Submap Label": {
-            "color": "#1E1F1C", "fontsize": 6, "fontfamily": "DejaVu Sans", "fontweight": 600
+            "color": "#c9c0ad",
+            "fontsize": 6,
+            "fontfamily": "DejaVu Sans",
+            "fontweight": 500,
+            "outline": 1,
+            "outline_c": "#282826"
         },
         "Submap Label Correct": {
-            "color": "#1E1F1C", "fontsize": 6, "fontfamily": "DejaVu Sans", "fontweight": 600, "outline": 2, "outline_c": "#5e574d"
+            "color": "#1E1F1C",
+            "fontsize": 6,
+            "fontfamily": "DejaVu Sans",
+            "fontweight": 600,
+            "outline": 2,
+            "outline_c": "#5e574d"
         },
         "Title": {
-            "color": "#bfbfbf", "fontsize": 20, "fontfamily": "DejaVu Sans", "fontweight": 600
+            "color": "#e0cba5",
+            "fontsize": 21,
+            "fontfamily": "DejaVu Serif",
+            "fontweight": "bold"
         },
         "Subtitle": {
-            "color": "#bfbfbf", "fontsize": 10, "fontfamily": "DejaVu Sans", "fontweight": 400
+            "color": "#c4b79e",
+            "fontsize": 10,
+            "fontfamily": "DejaVu Serif",
+            "fontweight": "normal"
         },
         "Water Label": {
-            "color": "#33576b", "fontsize": 8, "fontfamily": "DejaVu Sans", "fontweight": 600
+            "color": "#819daa",
+            "fontsize": 8,
+            "fontfamily": "DejaVu Serif",
+            "fontweight": "normal",
+            "fontstyle": "italic"
         },
         "BG Map Label": {
-            "color": "#706853", "fontsize": 10, "fontfamily": "DejaVu Sans", "fontweight": 400
+            "color": "#a49a85",
+            "fontsize": 9,
+            "fontfamily": "DejaVu Sans",
+            "fontweight": 400
         }
     },
     "Submaps": [
-        {"Name": "AD", "Color": "#71443a"},
-        {"Name": "AL", "Color": "#243140"},
-        {"Name": "AM", "Color": "#71443a"},
-        {"Name": "AT", "Color": "#243140"},
-        {"Name": "AZ", "Color": "#515747"},
-        {"Name": "BA", "Color": "#946839"},
-        {"Name": "BE", "Color": "#946839"},
-        {"Name": "BG", "Color": "#515747"},
-        {"Name": "BY", "Color": "#243140"},
-        {"Name": "CH", "Color": "#946839"},
-        {"Name": "CY", "Color": "#515747"},
-        {"Name": "CZ", "Color": "#946839"},
-        {"Name": "DE", "Color": "#71443a"},
-        {"Name": "DK", "Color": "#946839"},
-        {"Name": "EE", "Color": "#243140"},
-        {"Name": "ES", "Color": "#946839"},
-        {"Name": "FI", "Color": "#946839"},
-        {"Name": "FR", "Color": "#243140"},
-        {"Name": "GE", "Color": "#946839"},
-        {"Name": "GR", "Color": "#71443a"},
-        {"Name": "HR", "Color": "#71443a"},
-        {"Name": "HU", "Color": "#515747"},
-        {"Name": "IR", "Color": "#946839"},
-        {"Name": "IS", "Color": "#243140"},
-        {"Name": "IT", "Color": "#515747"},
-        {"Name": "LI", "Color": "#515747"},
-        {"Name": "LT", "Color": "#946839"},
-        {"Name": "LU", "Color": "#515747"},
-        {"Name": "LV", "Color": "#515747"},
-        {"Name": "MC", "Color": "#946839"},
-        {"Name": "MD", "Color": "#515747"},
-        {"Name": "ME", "Color": "#515747"},
-        {"Name": "MK", "Color": "#946839"},
-        {"Name": "MT", "Color": "#946839"},
-        {"Name": "NL", "Color": "#515747"},
-        {"Name": "NO", "Color": "#515747"},
-        {"Name": "PL", "Color": "#515747"},
-        {"Name": "PT", "Color": "#515747"},
-        {"Name": "RO", "Color": "#71443a"},
-        {"Name": "RS", "Color": "#243140"},
-        {"Name": "RU", "Color": "#71443a"},
-        {"Name": "SE", "Color": "#243140"},
-        {"Name": "SI", "Color": "#946839"},
-        {"Name": "SK", "Color": "#71443a"},
-        {"Name": "SM", "Color": "#243140"},
-        {"Name": "TR", "Color": "#243140"},
-        {"Name": "UA", "Color": "#946839"},
-        {"Name": "UK", "Color": "#71443a"},
-        {"Name": "VA", "Color": "#71443a"},
-        {"Name": "XK", "Color": "#71443a"},
-        {"Name": "DZA", "Color": "#212121"},
-        {"Name": "IRN", "Color": "#212121"},
-        {"Name": "IRQ", "Color": "#212121"},
-        {"Name": "KAZ", "Color": "#212121"},
-        {"Name": "LBN", "Color": "#212121"},
-        {"Name": "MAR", "Color": "#212121"},
-        {"Name": "SYR", "Color": "#212121"},
-        {"Name": "TUN", "Color": "#212121"}
+        {
+            "Name": "AD",
+            "Color": "#71443a"
+        },
+        {
+            "Name": "AL",
+            "Color": "#243140"
+        },
+        {
+            "Name": "AM",
+            "Color": "#71443a"
+        },
+        {
+            "Name": "AT",
+            "Color": "#243140"
+        },
+        {
+            "Name": "AZ",
+            "Color": "#515747"
+        },
+        {
+            "Name": "BA",
+            "Color": "#946839"
+        },
+        {
+            "Name": "BE",
+            "Color": "#946839"
+        },
+        {
+            "Name": "BG",
+            "Color": "#515747"
+        },
+        {
+            "Name": "BY",
+            "Color": "#243140"
+        },
+        {
+            "Name": "CH",
+            "Color": "#946839"
+        },
+        {
+            "Name": "CY",
+            "Color": "#515747"
+        },
+        {
+            "Name": "CZ",
+            "Color": "#946839"
+        },
+        {
+            "Name": "DE",
+            "Color": "#71443a"
+        },
+        {
+            "Name": "DK",
+            "Color": "#946839"
+        },
+        {
+            "Name": "EE",
+            "Color": "#243140"
+        },
+        {
+            "Name": "ES",
+            "Color": "#946839"
+        },
+        {
+            "Name": "FI",
+            "Color": "#946839"
+        },
+        {
+            "Name": "FR",
+            "Color": "#243140"
+        },
+        {
+            "Name": "GE",
+            "Color": "#946839"
+        },
+        {
+            "Name": "GR",
+            "Color": "#71443a"
+        },
+        {
+            "Name": "HR",
+            "Color": "#71443a"
+        },
+        {
+            "Name": "HU",
+            "Color": "#515747"
+        },
+        {
+            "Name": "IR",
+            "Color": "#946839"
+        },
+        {
+            "Name": "IS",
+            "Color": "#243140"
+        },
+        {
+            "Name": "IT",
+            "Color": "#515747"
+        },
+        {
+            "Name": "LI",
+            "Color": "#515747"
+        },
+        {
+            "Name": "LT",
+            "Color": "#946839"
+        },
+        {
+            "Name": "LU",
+            "Color": "#515747"
+        },
+        {
+            "Name": "LV",
+            "Color": "#515747"
+        },
+        {
+            "Name": "MC",
+            "Color": "#946839"
+        },
+        {
+            "Name": "MD",
+            "Color": "#515747"
+        },
+        {
+            "Name": "ME",
+            "Color": "#515747"
+        },
+        {
+            "Name": "MK",
+            "Color": "#946839"
+        },
+        {
+            "Name": "MT",
+            "Color": "#946839"
+        },
+        {
+            "Name": "NL",
+            "Color": "#515747"
+        },
+        {
+            "Name": "NO",
+            "Color": "#515747"
+        },
+        {
+            "Name": "PL",
+            "Color": "#515747"
+        },
+        {
+            "Name": "PT",
+            "Color": "#515747"
+        },
+        {
+            "Name": "RO",
+            "Color": "#71443a"
+        },
+        {
+            "Name": "RS",
+            "Color": "#243140"
+        },
+        {
+            "Name": "RU",
+            "Color": "#71443a"
+        },
+        {
+            "Name": "SE",
+            "Color": "#243140"
+        },
+        {
+            "Name": "SI",
+            "Color": "#946839"
+        },
+        {
+            "Name": "SK",
+            "Color": "#71443a"
+        },
+        {
+            "Name": "SM",
+            "Color": "#243140"
+        },
+        {
+            "Name": "TR",
+            "Color": "#243140"
+        },
+        {
+            "Name": "UA",
+            "Color": "#946839"
+        },
+        {
+            "Name": "UK",
+            "Color": "#71443a"
+        },
+        {
+            "Name": "VA",
+            "Color": "#71443a"
+        },
+        {
+            "Name": "XK",
+            "Color": "#71443a"
+        },
+        {
+            "Name": "DZA",
+            "Color": "#212121"
+        },
+        {
+            "Name": "IRN",
+            "Color": "#212121"
+        },
+        {
+            "Name": "IRQ",
+            "Color": "#212121"
+        },
+        {
+            "Name": "KAZ",
+            "Color": "#212121"
+        },
+        {
+            "Name": "LBN",
+            "Color": "#212121"
+        },
+        {
+            "Name": "MAR",
+            "Color": "#212121"
+        },
+        {
+            "Name": "SYR",
+            "Color": "#212121"
+        },
+        {
+            "Name": "TUN",
+            "Color": "#212121"
+        }
     ],
     "Borders": {
-        "Water": 
-            [[16, 0.08], [12, 0.13], [8, 0.18], [4, 0.35], [2, 1.0]],
-        "Background Map": 
-            [[5, 0.08], [3, 0.14], [1, 0.22]],
-        "Submap":
-            [[1.5, 0.08], [1, 0.18], [0.6, 1]]
+        "Water": [
+            [
+                16,
+                0.08
+            ],
+            [
+                12,
+                0.13
+            ],
+            [
+                8,
+                0.18
+            ],
+            [
+                4,
+                0.35
+            ],
+            [
+                2,
+                1.0
+            ]
+        ],
+        "Background Map": [
+            [
+                5,
+                0.08
+            ],
+            [
+                3,
+                0.14
+            ],
+            [
+                1,
+                0.22
+            ]
+        ],
+        "Submap": [
+            [
+                1.5,
+                0.08
+            ],
+            [
+                1,
+                0.18
+            ],
+            [
+                0.6,
+                1
+            ]
+        ]
     },
-    "Expansions" : [      
-        {"Coords": [-25.07, -12.59, 63.19, 66.75], "bbox_to_anchor": [-0.005, 0.870, 1, 1], "height/width": ["14.5%", "14.5%"],
-        "Submaps": ["IS"], 
-        "Text": "ICELAND", "x": 0.55, "y": 0.45, "outline": 2, "outline_c": "#5e574d"},
-        {"Coords": [5.44, 10.74, 45.47, 48.02], "bbox_to_anchor": [-0.005, 0.768, 1, 1], "height/width": ["14.5%", "14.5%"],
-        "Submaps": ["AT", "CH", "DE", "FR", "IT", "LI"], 
-        "Text": "SWITZERLAND", "x": 0.5, "y": 0.5, "outline": 2, "outline_c": "#5e574d"},
-        {"Coords": [18.13, 20.61, 41.78, 43.59], "bbox_to_anchor": [0.143, 0.860, 1, 1], "height/width": ["13%", "13%"],
-        "Submaps": ["AL", "BA", "HR", "ME", "RS", "XK"], 
-        "Text": "MONTENERGRO", "x": 0.5, "y": 0.60, "outline": 2, "outline_c": "#5e574d"},
-        {"Coords": [9.26, 9.80, 47.00, 47.29], "bbox_to_anchor": [-0.005, -0.013, 1, 1], "height/width": ["7.5%", "7.5%"],
-        "Submaps": ["AT", "CH", "LI"], 
-        "Text": "LICHTENSTEIN", "x": 0.5, "y": 0.1, "outline": 2, "outline_c": "#5e574d"},
-        {"Coords": [14.12, 14.63, 35.73, 36.12], "bbox_to_anchor": [0.298, -0.008, 1, 1], "height/width": ["10%", "10%"],
-        "Submaps": ["MT"], 
-        "Text": "MALTA", "x": 0.5, "y": 0.1, "outline": 2, "outline_c": "#5e574d"},
-        {"Coords": [5.30, 7.05, 49.41, 50.21], "bbox_to_anchor": [0.072, -0.016, 1, 1], "height/width": ["7.5%", "7.5%"],
-        "Submaps": ["BE", "DE", "FR", "LU"], 
-        "Text": "LUXEMBOURG", "x": 0.5, "y": 0.8, "outline": 2, "outline_c": "#5e574d"},
-        {"Coords": [12.445, 12.46, 41.90, 41.908], "bbox_to_anchor": [0.477, -0.015, 1, 1], "height/width": ["7.5%", "7.5%"],
-        "Submaps": ["IT", "VA"], 
-        "Text": "VATICAN CITY", "x": 0.5, "y": 0.8, "outline": 2, "outline_c": "#5e574d"},
-        {"Coords": [12.37, 12.55, 43.88, 44.01], "bbox_to_anchor": [0.400, -0.005, 1, 1], "height/width": ["7.5%", "7.5%"],
-        "Submaps": ["IT", "SM"], 
-        "Text": "SAN MARINO", "x": 0.5, "y": 0.8, "outline": 2, "outline_c": "#5e574d"},
-        {"Coords": [7.40, 7.45, 43.72, 43.76], "bbox_to_anchor": [0.225, -0.005, 1, 1], "height/width": ["7.5%", "7.5%"],
-        "Submaps": ["FR", "MC"], 
-        "Text": "MONACO", "x": 0.5, "y": 0.85, "outline": 2, "outline_c": "#5e574d"},
-        {"Coords": [1.35, 1.85, 42.39, 42.68], "bbox_to_anchor": [0.151, -0.013, 1, 1], "height/width": ["7.5%", "7.5%"],
-        "Submaps": ["AD", "ES", "FR"], 
-        "Text": "ANDORRA", "x": 0.5, "y": 0.8, "outline": 2, "outline_c": "#5e574d"},
-        {"Coords": [-31.88, -23.64, 36.46, 39.73], "bbox_to_anchor": [-0.005, 0.296, 1, 1], "height/width": ["10%", "10%"],
-        "Submaps": ["PT"], 
-        "Text": "AZORES (PT)", "x": 0.5, "y": 0.8, "outline": 2, "outline_c": "#5e574d"},
-        {"Coords": [-17.56, -16.10, 32.27, 33.26], "bbox_to_anchor": [-0.005, 0.364, 1, 1], "height/width": ["10%", "10%"],
-        "Submaps": ["PT"], 
-        "Text": "MADIERA (PT)", "x": 0.5, "y": 0.85, "outline": 2, "outline_c": "#5e574d"},
-        {"Coords": [-18.56, -13.10, 27.48, 29.62], "bbox_to_anchor": [-0.005, 0.232, 1, 1], "height/width": ["12%", "12%"],
-        "Submaps": ["ES"], 
-        "Text": "CANARY ISLANDS (ES)", "x": 0.5, "y": 0.8, "outline": 2, "outline_c": "#5e574d"}
+    "Expansions": [
+        {
+            "Coords": [
+                -25.07,
+                -12.59,
+                63.19,
+                66.75
+            ],
+            "bbox_to_anchor": [
+                -0.005,
+                0.87,
+                1,
+                1
+            ],
+            "height/width": [
+                "14.5%",
+                "14.5%"
+            ],
+            "Submaps": [
+                "IS"
+            ],
+            "Text": "ICELAND",
+            "x": 0.55,
+            "y": 0.45,
+            "outline": 1.2,
+            "outline_c": "#282826"
+        },
+        {
+            "Coords": [
+                5.44,
+                10.74,
+                45.47,
+                48.02
+            ],
+            "bbox_to_anchor": [
+                -0.005,
+                0.768,
+                1,
+                1
+            ],
+            "height/width": [
+                "14.5%",
+                "14.5%"
+            ],
+            "Submaps": [
+                "AT",
+                "CH",
+                "DE",
+                "FR",
+                "IT",
+                "LI"
+            ],
+            "Text": "SWITZERLAND",
+            "x": 0.5,
+            "y": 0.5,
+            "outline": 1.2,
+            "outline_c": "#282826"
+        },
+        {
+            "Coords": [
+                18.13,
+                20.61,
+                41.78,
+                43.59
+            ],
+            "bbox_to_anchor": [
+                0.143,
+                0.86,
+                1,
+                1
+            ],
+            "height/width": [
+                "13%",
+                "13%"
+            ],
+            "Submaps": [
+                "AL",
+                "BA",
+                "HR",
+                "ME",
+                "RS",
+                "XK"
+            ],
+            "Text": "MONTENERGRO",
+            "x": 0.5,
+            "y": 0.6,
+            "outline": 1.2,
+            "outline_c": "#282826"
+        },
+        {
+            "Coords": [
+                9.26,
+                9.8,
+                47.0,
+                47.29
+            ],
+            "bbox_to_anchor": [
+                -0.005,
+                -0.013,
+                1,
+                1
+            ],
+            "height/width": [
+                "7.5%",
+                "7.5%"
+            ],
+            "Submaps": [
+                "AT",
+                "CH",
+                "LI"
+            ],
+            "Text": "LICHTENSTEIN",
+            "x": 0.5,
+            "y": 0.1,
+            "outline": 1.2,
+            "outline_c": "#282826"
+        },
+        {
+            "Coords": [
+                14.12,
+                14.63,
+                35.73,
+                36.12
+            ],
+            "bbox_to_anchor": [
+                0.298,
+                -0.008,
+                1,
+                1
+            ],
+            "height/width": [
+                "10%",
+                "10%"
+            ],
+            "Submaps": [
+                "MT"
+            ],
+            "Text": "MALTA",
+            "x": 0.5,
+            "y": 0.1,
+            "outline": 1.2,
+            "outline_c": "#282826"
+        },
+        {
+            "Coords": [
+                5.3,
+                7.05,
+                49.41,
+                50.21
+            ],
+            "bbox_to_anchor": [
+                0.072,
+                -0.016,
+                1,
+                1
+            ],
+            "height/width": [
+                "7.5%",
+                "7.5%"
+            ],
+            "Submaps": [
+                "BE",
+                "DE",
+                "FR",
+                "LU"
+            ],
+            "Text": "LUXEMBOURG",
+            "x": 0.5,
+            "y": 0.8,
+            "outline": 1.2,
+            "outline_c": "#282826"
+        },
+        {
+            "Coords": [
+                12.445,
+                12.46,
+                41.9,
+                41.908
+            ],
+            "bbox_to_anchor": [
+                0.477,
+                -0.015,
+                1,
+                1
+            ],
+            "height/width": [
+                "7.5%",
+                "7.5%"
+            ],
+            "Submaps": [
+                "IT",
+                "VA"
+            ],
+            "Text": "VATICAN CITY",
+            "x": 0.5,
+            "y": 0.8,
+            "outline": 1.2,
+            "outline_c": "#282826"
+        },
+        {
+            "Coords": [
+                12.37,
+                12.55,
+                43.88,
+                44.01
+            ],
+            "bbox_to_anchor": [
+                0.4,
+                -0.005,
+                1,
+                1
+            ],
+            "height/width": [
+                "7.5%",
+                "7.5%"
+            ],
+            "Submaps": [
+                "IT",
+                "SM"
+            ],
+            "Text": "SAN MARINO",
+            "x": 0.5,
+            "y": 0.8,
+            "outline": 1.2,
+            "outline_c": "#282826"
+        },
+        {
+            "Coords": [
+                7.4,
+                7.45,
+                43.72,
+                43.76
+            ],
+            "bbox_to_anchor": [
+                0.225,
+                -0.005,
+                1,
+                1
+            ],
+            "height/width": [
+                "7.5%",
+                "7.5%"
+            ],
+            "Submaps": [
+                "FR",
+                "MC"
+            ],
+            "Text": "MONACO",
+            "x": 0.5,
+            "y": 0.85,
+            "outline": 1.2,
+            "outline_c": "#282826"
+        },
+        {
+            "Coords": [
+                1.35,
+                1.85,
+                42.39,
+                42.68
+            ],
+            "bbox_to_anchor": [
+                0.151,
+                -0.013,
+                1,
+                1
+            ],
+            "height/width": [
+                "7.5%",
+                "7.5%"
+            ],
+            "Submaps": [
+                "AD",
+                "ES",
+                "FR"
+            ],
+            "Text": "ANDORRA",
+            "x": 0.5,
+            "y": 0.8,
+            "outline": 1.2,
+            "outline_c": "#282826"
+        },
+        {
+            "Coords": [
+                -31.88,
+                -23.64,
+                36.46,
+                39.73
+            ],
+            "bbox_to_anchor": [
+                -0.005,
+                0.296,
+                1,
+                1
+            ],
+            "height/width": [
+                "10%",
+                "10%"
+            ],
+            "Submaps": [
+                "PT"
+            ],
+            "Text": "AZORES (PT)",
+            "x": 0.5,
+            "y": 0.8,
+            "outline": 1.2,
+            "outline_c": "#282826"
+        },
+        {
+            "Coords": [
+                -17.56,
+                -16.1,
+                32.27,
+                33.26
+            ],
+            "bbox_to_anchor": [
+                -0.005,
+                0.364,
+                1,
+                1
+            ],
+            "height/width": [
+                "10%",
+                "10%"
+            ],
+            "Submaps": [
+                "PT"
+            ],
+            "Text": "MADIERA (PT)",
+            "x": 0.5,
+            "y": 0.85,
+            "outline": 1.2,
+            "outline_c": "#282826"
+        },
+        {
+            "Coords": [
+                -18.56,
+                -13.1,
+                27.48,
+                29.62
+            ],
+            "bbox_to_anchor": [
+                -0.005,
+                0.232,
+                1,
+                1
+            ],
+            "height/width": [
+                "12%",
+                "12%"
+            ],
+            "Submaps": [
+                "ES"
+            ],
+            "Text": "CANARY ISLANDS (ES)",
+            "x": 0.5,
+            "y": 0.8,
+            "outline": 1.2,
+            "outline_c": "#282826"
+        }
     ],
-    "Expanion Properties" : {
-        "Text": {"color": "#1E1F1C", "size": 6, "font": "DejaVu Sans", "weight": 600},
-        "Borders": {"width": 1}
+    "Expanion Properties": {
+        "Text": {
+            "color": "#c9c0ad",
+            "size": 6,
+            "font": "DejaVu Sans",
+            "weight": 600
+        },
+        "Borders": {
+            "width": 1
+        }
     },
     "Colors": {
         "bg": "#2B3134",
@@ -253,7 +1045,7 @@
         "bg_water": "#111e27",
         "bg_water_border": "#1e3542",
         "map_dark": "#3b3a38",
-        "map_border": "#5e574d",
+        "map_border": "#22292c",
         "unvisited": "#9A9B6A",
         "active": "#F2F6F3",
         "visited": "#1F2A24",
@@ -261,7 +1053,7 @@
         "grid_lines": "#444444"
     },
     "Labels": {
-        "Start Longitude": -13, 
+        "Start Longitude": -13,
         "Start Latitude": 34,
         "Vertical Spacing": 0.3,
         "Horizontal Spacing": 5,
@@ -271,7 +1063,17 @@
         "Latitude Threshold": 0.2,
         "Shift Step": 0.2,
         "Marker Size": 10,
-        "Marker Border": 0.01
+        "Marker Border": 0.01,
+        "Typography": {
+            "Font Size": 4.5,
+            "Font Family": "DejaVu Sans",
+            "Font Weight": "normal",
+            "Font Color": "#f0e5cc",
+            "Outline Width": 1.3,
+            "Outline Color": "#22292c",
+            "Horizontal Alignment": "center",
+            "Vertical Alignment": "center"
+        }
     },
     "Flags": {
         "Scale": 0.13,
@@ -279,21 +1081,11 @@
         "Linewidth": 1,
         "Linecolor": "#D4AF37",
         "Position": {
-            "x_start": 0.030,
-            "y_start": 1.210,
+            "x_start": 0.03,
+            "y_start": 1.21,
             "x_spacing": 0.059,
-            "y_spacing": 0.080,
+            "y_spacing": 0.08,
             "num_in_row": 17
         }
-    },
-    "Typography": {
-        "Font Size": 3.5,
-        "Font Family": "DejaVu Sans",
-        "Font Weight": "normal",
-        "Font Color": "#000000",
-        "Outline Width": 1,
-        "Outline Color": "#d4c7a7",
-        "Horizontal Alignment": "center",
-        "Vertical Alignment": "center"
     }
 }

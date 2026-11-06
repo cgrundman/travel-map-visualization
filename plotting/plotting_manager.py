@@ -180,16 +180,24 @@ class PlotManager:
 
         for label in text:
 
-            prepared_text = self.prepare_text(text=label["text"])
+            prepared_text = self.prepare_text(label["text"])
 
-            style = self.text_styles[label["type"]]
-                
+            style = self.text_styles[label["type"]].copy()
+
+            outline = style.pop("outline", 0)
+            outline_c = style.pop("outline_c", "black")
+
             ax.text(
                 label["x"],
                 label["y"],
                 prepared_text,
                 transform=ax.transAxes,
-                #path_effects=[pe.withStroke(linewidth=text_itm["outline"], foreground=text_itm["outline_c"])],
+                path_effects=[
+                    pe.withStroke(
+                        linewidth=outline,
+                        foreground=outline_c,
+                    )
+                ] if outline else [],
                 ha="center",
                 va="center",
                 zorder=zorder,
