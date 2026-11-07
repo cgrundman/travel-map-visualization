@@ -532,14 +532,14 @@
         "Longitude Threshold": 1.0,
         "Latitude Threshold": 0.08,
         "Shift Step": 0.06,
-        "Marker Size": 50,
-        "Marker Border": 1,
+        "Marker Size": 30,
+        "Marker Border": 0.6,
         "Typography": {
             "Font Size": 6,
             "Font Family": "DejaVu Sans",
             "Font Weight": "normal",
             "Font Color": "#30271e",
-            "Outline Width": 1.1,
+            "Outline Width": 0.8,
             "Outline Color": "#f3e5c4",
             "Horizontal Alignment": "center",
             "Vertical Alignment": "center"
