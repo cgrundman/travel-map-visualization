@@ -44,7 +44,7 @@ def parse_args():
         "--output",
         "-o",
         type=str.lower,
-        choices=["png", "gif", "both"],
+        choices=["png", "mp4", "both"],
         default="png",
         help="Select output format (default: png).",
     )
@@ -54,7 +54,7 @@ def parse_args():
         "-d",
         type=int,
         default=200,
-        help="GIF frame duration in milliseconds (default: 200).",
+        help="Video frame duration in milliseconds (default: 200).",
     )
 
     parser.add_argument(
@@ -209,7 +209,7 @@ def parse_args():
         or args.name in (".", "..")
         or "/" in args.name
         or "\\" in args.name
-        or args.name.lower().endswith((".png", ".gif"))
+        or args.name.lower().endswith((".png", ".gif", ".mp4"))
     ):
         parser.error(
             "Provide a filename without a directory "

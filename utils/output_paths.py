@@ -7,13 +7,13 @@ def build_output_path(
 ) -> Path:
     """Build the destination path for a map."""
 
-    if extension not in ("png", "gif"):
+    if extension not in ("png", "mp4"):
         raise ValueError(
             f"Unsupported output format: {extension}"
         )
 
     default_dir = (
-        "plots" if extension == "png" else "gifs"
+        "plots" if extension == "png" else "videos"
     )
 
     directory = (

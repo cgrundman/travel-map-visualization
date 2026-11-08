@@ -25,9 +25,9 @@ def test_default_png(args):
     )
 
 
-def test_default_gif(args):
-    assert build_output_path(args, "gif") == (
-        Path("gifs/de_2.gif")
+def test_default_mp4(args):
+    assert build_output_path(args, "mp4") == (
+        Path("videos/de_2.mp4")
     )
 
 

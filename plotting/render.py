@@ -6,7 +6,7 @@ import pandas as pd
 
 from analysis.map_filters import annual_destinations
 from metadata.meta_loader import MetaLoader
-from plotting.gif_generator import GifGenerator
+from plotting.video_generator import VideoGenerator, require_ffmpeg
 from plotting.plotting_manager import PlotManager
 from utils.output_paths import build_output_path
 
@@ -26,6 +26,9 @@ def render_maps(points_gdf, args):
 
 def render_single_map(points_gdf, args):
     """Render an individual map request."""
+
+    if args.output in ("mp4", "both"):
+        require_ffmpeg()
 
     meta_data = MetaLoader(args.map).load()
 
@@ -53,7 +56,7 @@ def render_single_map(points_gdf, args):
             args,
         )
 
-    if args.output in ("gif", "both"):
+    if args.output in ("mp4", "both"):
         render_animation(
             manager,
             points_gdf,
@@ -115,7 +118,7 @@ def render_animation(manager, points, args):
         + pd.Timedelta(days=1)
     )
 
-    output_path = build_output_path(args, "gif")
+    output_path = build_output_path(args, "mp4")
 
     output_path.parent.mkdir(
         parents=True,
@@ -145,15 +148,15 @@ def render_animation(manager, points, args):
             folder / f"{len(visited) + 1:06d}.png",
         )
 
-        gif = GifGenerator(
+        video = VideoGenerator(
             input_folder=str(folder),
-            output_gif=str(output_path),
+            output_video=str(output_path),
             duration=args.duration,
         )
 
-        gif.create_gif()
+        video.create_video()
 
-    print(f"GIF saved to {output_path}")
+    print(f"Video saved to {output_path}")
 
 def expand_render_requests(args):
     """Expand annual batches into individual requests."""
