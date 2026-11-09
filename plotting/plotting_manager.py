@@ -6,9 +6,6 @@ import re
 from pathlib import Path
 
 import arabic_reshaper
-import cairosvg
-import geopandas as gpd
-import matplotlib.image as mpimg
 import matplotlib.patheffects as pe
 import matplotlib.pyplot as plt
 import numpy as np
@@ -20,6 +17,7 @@ from mpl_toolkits.axes_grid1.inset_locator import inset_axes
 from PIL import Image
 
 from colormap.cmap_maker import CustomCmap
+from plotting.assets import AssetCache
 from plotting.destinations import DestinationRenderer
 from plotting.regions import (
     calculate_regional_ratios,
@@ -50,7 +48,9 @@ class PlotManager:
         scale,
         annual=False,
         color_mode=None,
+        assets=None,
     ):
+        self.assets = assets if assets is not None else AssetCache()
         self.points_gdf = points_gdf
         self.submaps = submaps
         self.expansions = expansions
@@ -225,7 +225,7 @@ class PlotManager:
         for bgmap in self.bgmaps:
 
             shapefile_path = os.path.join(self.path, "bg_maps", f"{bgmap}.shp")
-            bgmap_gdf = gpd.read_file(shapefile_path)
+            bgmap_gdf = self.assets.geometry(shapefile_path)
 
             # Base fill
             bgmap_gdf.plot(
@@ -298,7 +298,7 @@ class PlotManager:
             name = submap["Name"]
 
             shapefile_path = os.path.join(self.path, "submaps", f"{name}.shp")
-            submap_gdf = gpd.read_file(shapefile_path)
+            submap_gdf = self.assets.geometry(shapefile_path)
 
             
             ratio = self.ratios[submap["Name"]]
@@ -345,13 +345,7 @@ class PlotManager:
 
         svg_path = f"{self.path}/overlay.svg"
 
-        png_bytes = cairosvg.svg2png(
-            url=svg_path,
-            output_width=4000,
-            output_height=3500
-        )
-
-        img = Image.open(io.BytesIO(png_bytes)).convert("RGBA")
+        img = self.assets.overlay(svg_path)
 
         xmin, xmax = self.plotting["Plotting Area"]["xlims"]
         ymin, ymax = self.plotting["Plotting Area"]["ylims"]
@@ -498,10 +492,8 @@ class PlotManager:
                 beta = 1
             else:
                 beta = 0
-            img = mpimg.imread(f"./{self.path}/submaps/{file}")
+            img = self.assets.flag(Path(self.path) / "submaps" / file)
             rounded_mask = img[:, :, 3].copy()
-            if img.shape[-1] == 3:
-                img = np.dstack([img, np.ones(img.shape[:2])])
             img[:,:,3] = img[:,:,3]*beta
 
             # Create grayscale image

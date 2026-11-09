@@ -6,6 +6,7 @@ import pandas as pd
 
 from analysis.map_filters import annual_destinations
 from metadata.meta_loader import MetaLoader
+from plotting.assets import AssetCache
 from plotting.video_generator import VideoGenerator, require_ffmpeg
 from plotting.plotting_manager import PlotManager
 from utils.output_paths import build_output_path
@@ -14,6 +15,7 @@ from utils.output_paths import build_output_path
 def render_maps(points_gdf, args):
     """Generate one or more travel maps."""
 
+    assets = AssetCache()
     for request in expand_render_requests(args):
         if request.year is not None:
             print(f"Generating map for {request.year}")
@@ -21,10 +23,11 @@ def render_maps(points_gdf, args):
         render_single_map(
             points_gdf,
             request,
+            assets=assets,
         )
 
 
-def render_single_map(points_gdf, args):
+def render_single_map(points_gdf, args, assets=None):
     """Render an individual map request."""
 
     if args.output in ("mp4", "both"):
@@ -47,6 +50,7 @@ def render_single_map(points_gdf, args):
         scale=args.scale,
         annual=args.year is not None,
         color_mode=args.color_mode,
+        assets=assets,
     )
 
     if args.output in ("png", "both"):
