@@ -152,6 +152,8 @@ def render_animation(manager, points, args):
             input_folder=str(folder),
             output_video=str(output_path),
             duration=args.duration,
+            fps=args.fps,
+            quality=18 if args.quality is None else args.quality,
         )
 
         video.create_video()

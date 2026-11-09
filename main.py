@@ -8,7 +8,7 @@ from plotting.regions import COLOR_MODES
 from plotting.render import render_maps
 
 
-def parse_args():
+def parse_args(argv=None):
     """Parse command-line arguments for map generation."""
 
     parser = argparse.ArgumentParser(
@@ -55,6 +55,18 @@ def parse_args():
         type=int,
         default=200,
         help="Video frame duration in milliseconds (default: 200).",
+    )
+
+    parser.add_argument(
+        "--fps",
+        type=int,
+        help="MP4 output frames per second (default: native frame rate).",
+    )
+
+    parser.add_argument(
+        "--quality",
+        type=int,
+        help="H.264 CRF quality, 0 to 51 (default: 18, lower is higher quality).",
     )
 
     parser.add_argument(
@@ -142,7 +154,7 @@ def parse_args():
         help="Display newly visited destinations per month.",
     )
 
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     if args.chart:
         args.cumulative = True
@@ -168,6 +180,19 @@ def parse_args():
         parser.error(
             "Frame duration must be at least 10 ms."
         )
+
+    if args.fps is not None or args.quality is not None:
+        if args.output not in ("mp4", "both"):
+            parser.error("--fps and --quality require MP4 output.")
+
+    if args.fps is not None:
+        if not 1 <= args.fps <= 120:
+            parser.error("FPS must be between 1 and 120.")
+        if args.fps * args.duration < 1000:
+            parser.error("FPS must preserve every visit frame. Increase FPS or duration.")
+
+    if args.quality is not None and not 0 <= args.quality <= 51:
+        parser.error("Quality must be between 0 and 51.")
 
     if args.years:
         start, end = args.years

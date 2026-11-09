@@ -17,10 +17,12 @@ def require_ffmpeg():
 
 
 class VideoGenerator:
-    def __init__(self, input_folder, output_video, duration=200):
+    def __init__(self, input_folder, output_video, duration=200, fps=None, quality=18):
         self.input_folder = Path(input_folder)
         self.output_video = Path(output_video)
         self.duration = duration
+        self.fps = fps
+        self.quality = quality
 
     def create_video(self):
         frames = sorted(self.input_folder.glob("*.png"))
@@ -31,6 +33,13 @@ class VideoGenerator:
             raise ValueError("Frames must be consecutively numbered from 000000.")
         if self.duration < 10:
             raise ValueError("Frame duration must be at least 10 ms.")
+
+        if self.fps is not None and (
+            not 1 <= self.fps <= 120 or self.fps * self.duration < 1000
+        ):
+            raise ValueError("FPS must be 1–120 and preserve every visit frame.")
+        if not 0 <= self.quality <= 51:
+            raise ValueError("Quality must be between 0 and 51.")
 
         executable = require_ffmpeg()
         self.output_video.parent.mkdir(parents=True, exist_ok=True)
@@ -52,7 +61,8 @@ class VideoGenerator:
                     "-i", str(self.input_folder / "%06d.png"),
                     "-vf", filters,
                     "-an", "-c:v", "libx264",
-                    "-preset", "fast", "-crf", "18",
+                    "-preset", "fast", "-crf", str(self.quality),
+                    *(["-r", str(self.fps)] if self.fps is not None else []),
                     "-pix_fmt", "yuv420p",
                     "-movflags", "+faststart",
                     str(target),
