@@ -24,3 +24,19 @@ def annual_destinations(
     )
 
     return result
+
+def date_range_destinations(points, start, end):
+    """Retain first visits within an inclusive calendar date range."""
+    start = pd.Timestamp(start)
+    end = pd.Timestamp(end)
+    if start > end:
+        raise ValueError("Start date must not exceed end date.")
+
+    result = points.copy()
+    first_dates = result.groupby(
+        SITE_KEYS, dropna=False
+    )["date"].transform("min")
+    result["date"] = first_dates.where(
+        first_dates.between(start, end)
+    )
+    return result

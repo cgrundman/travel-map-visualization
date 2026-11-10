@@ -127,6 +127,19 @@ def parse_args(argv=None):
         help="Generate annual maps for an inclusive year range.",
     )
 
+    parser.add_argument(
+        "--from", dest="start_date", type=datetime.date.fromisoformat,
+        help="First day of an inclusive trip date range.",
+    )
+    parser.add_argument(
+        "--to", dest="end_date", type=datetime.date.fromisoformat,
+        help="Last day of an inclusive trip date range.",
+    )
+    parser.add_argument(
+        "--title",
+        help="Optional custom title for a date-range map.",
+    )
+
     reports = parser.add_mutually_exclusive_group()
 
     reports.add_argument(
@@ -210,7 +223,26 @@ def parse_args(argv=None):
     if args.year is not None and not 1678 <= args.year <= 2261:
         parser.error("Year must be between 1678 and 2261.")
 
-    if args.date or args.year is not None or args.years:
+    if (args.start_date is None) != (args.end_date is None):
+        parser.error("--from and --to must be provided together.")
+
+    if args.start_date is not None:
+        if args.start_date > args.end_date:
+            parser.error("Start date must not exceed end date.")
+        if not (
+            datetime.date(1678, 1, 1) <= args.start_date <= args.end_date
+            <= datetime.date(2261, 12, 31)
+        ):
+            parser.error("Trip dates must be between 1678 and 2261.")
+        if args.date or args.year is not None or args.years:
+            parser.error("Trip ranges cannot be combined with --date, --year or --years.")
+
+    if args.title is not None and (
+        args.start_date is None or not args.title.strip()
+    ):
+        parser.error("--title requires a date range and a non-empty title.")
+
+    if args.date or args.year is not None or args.years or args.start_date is not None:
         if args.output != "png":
             parser.error(
                 "Historical maps require PNG output."

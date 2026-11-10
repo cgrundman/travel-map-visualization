@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 
 import pandas as pd
 
-from analysis.map_filters import annual_destinations
+from analysis.map_filters import annual_destinations, date_range_destinations
 from metadata.meta_loader import MetaLoader
 from plotting.assets import AssetCache
 from plotting.video_generator import VideoGenerator, require_ffmpeg
@@ -41,6 +41,16 @@ def render_single_map(points_gdf, args, assets=None):
             args.year,
         )
 
+    elif args.start_date is not None:
+        points_gdf = date_range_destinations(
+            points_gdf, args.start_date, args.end_date
+        )
+        if args.title:
+            for label in meta_data["Text"]:
+                if label["type"] == "Title":
+                    label["text"] = args.title
+                    break
+
     manager = PlotManager(
         points_gdf=points_gdf,
         submaps=meta_data["Submaps"],
@@ -48,7 +58,7 @@ def render_single_map(points_gdf, args, assets=None):
         meta_data=meta_data,
         path=args.map,
         scale=args.scale,
-        annual=args.year is not None,
+        annual=args.year is not None or args.start_date is not None,
         color_mode=args.color_mode,
         assets=assets,
     )
@@ -80,6 +90,9 @@ def render_static(manager, points, args):
             month=12,
             day=31,
         )
+
+    elif args.start_date is not None:
+        render_date = pd.Timestamp(args.end_date)
 
     else:
         last_visit = points["date"].max()

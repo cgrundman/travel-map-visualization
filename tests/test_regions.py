@@ -83,3 +83,14 @@ def test_explicit_mode_override():
 def test_invalid_mode():
     with pytest.raises(ValueError):
         resolve_color_mode("invalid")
+
+def test_manager_respects_full_mode(points, submaps):
+    from plotting.plotting_manager import PlotManager
+
+    manager = PlotManager.__new__(PlotManager)
+    manager.points_gdf = points
+    manager.submaps = submaps
+    manager.color_mode = "full"
+    manager.annual = False
+    manager._find_ratios(pd.Timestamp("2026-06-15"))
+    assert all(ratio == 1 for ratio in manager.ratios.values())

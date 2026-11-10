@@ -34,4 +34,7 @@ def build_output_path(
         elif args.year is not None:
             stem += f"_annual_{args.year}"
 
+        elif args.start_date is not None:
+            stem += f"_{args.start_date.isoformat()}_to_{args.end_date.isoformat()}"
+
     return Path(directory) / f"{stem}.{extension}"

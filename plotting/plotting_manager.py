@@ -253,29 +253,6 @@ class PlotManager:
             mode=self.color_mode,
         )
 
-        for submap in self.submaps:
-            name = submap["Name"]
-
-            submap_points = self.points_gdf.loc[
-                self.points_gdf["submap"] == name
-            ]
-
-            visited = (
-                submap_points["date"] <= current_date
-            ).sum()
-
-            if self.annual:
-                ratio = float(visited > 0)
-
-            elif submap_points.empty:
-                ratio = 1.0
-
-            else:
-                ratio = visited / len(submap_points)
-
-            self.ratios[name] = ratio
-
-
     def _plot_submaps(self, ax, submaps, zorder):
 
         # Plot Region for water

@@ -14,6 +14,8 @@ def args():
         scale=2,
         date=None,
         year=None,
+        start_date=None,
+        end_date=None,
         name=None,
         output_dir=None,
     )
@@ -66,3 +68,11 @@ def test_annual_map(args):
 def test_invalid_extension(args):
     with pytest.raises(ValueError):
         build_output_path(args, "pdf")
+
+
+def test_trip_map(args):
+    args.start_date = datetime.date(2026, 11, 21)
+    args.end_date = datetime.date(2026, 11, 22)
+    assert build_output_path(args, "png") == Path(
+        "plots/de_2_2026-11-21_to_2026-11-22.png"
+    )
