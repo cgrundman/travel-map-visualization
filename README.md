@@ -23,23 +23,10 @@ This repo features visualization code for travel. Using a collection of submaps 
       <br><b><a href="https://github.com/cgrundman/travel-map-visualization/blob/main/plots/ir_5.png">Full Image</a></b>
     </td>
   </tr>
-  <tr>
-    <td align="center">
-      <img src="https://github.com/cgrundman/travel-map-visualization/blob/main/gifs/us_1.gif" height="150"/>
-    </td>
-    <td align="center">
-      <img src="https://github.com/cgrundman/travel-map-visualization/blob/main/gifs/de_1.gif" height="150"/>
-    </td>
-    <td align="center">
-      <img src="https://github.com/cgrundman/travel-map-visualization/blob/main/gifs/eu_1.gif" height="150"/>
-    </td>
-    <td align="center">
-      <img src="https://github.com/cgrundman/travel-map-visualization/blob/main/gifs/ir_1.gif" height="150"/>
-    </td>
-  </tr>
+
 </table>
 
-All visited locations have date data included. For all dates present in the location files, an image is plotted. These images are then compiled into a GIF.
+Visited locations include dates. For an animated history, the renderer creates an image for each distinct visit date, including initial and final states, and encodes the numbered PNG frames into an MP4 video.
 
 ## Installation
 
@@ -63,6 +50,14 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
+### Install FFmpeg for video output (Ubuntu)
+
+~~~bash
+sudo apt install ffmpeg
+~~~
+
+Static PNG maps and statistical reports work without FFmpeg.
+
 ### Generate a map
 
 ```bash
@@ -75,11 +70,13 @@ python main.py
 |---|---|
 | `data/` | Geographic data and location loading |
 | `metadata/` | Map configuration and metadata loading |
-| `plotting/` | Map rendering and GIF generation |
+| `plotting/` | Map rendering, asset caching and MP4 encoding |
 | `colormap/` | Color palette generation |
 | `utils/` | File management and utility functions |
 | `plots/` | Generated static maps |
-| `gifs/` | Generated animated maps |
+| `videos/` | Generated H.264 MP4 animations (local outputs) |
+| `gifs/` | Legacy GIF animations |
+| `analysis/` | Travel statistics and period filters |
 | `eu/` | Europe map configuration and locations |
 | `de/` | Germany map configuration and locations |
 | `us/` | United States map configuration and locations |
@@ -92,19 +89,70 @@ python main.py
 3. Import location coordinates and visit dates.
 4. Calculate regional completion and location status.
 5. Render geographic layers, markers and decorative overlays.
-6. Export static maps and optional animated GIFs.
+6. Export static PNG maps and optional H.264 MP4 videos.
+
+Static geographic boundaries, SVG rasterizations and flag images are cached for each rendering run. Temporary animation frames are cleaned up automatically.
 
 ## Map Configuration
 
-Map selection and output settings are currently configured
-in `main.py`.
+Map selection and output settings are provided through the command line.
+Run `python main.py --help` for the full list.
 
-| Parameter | Description |
+| Option | Description |
 |---|---|
-| `PATH` | Map directory identifier |
-| `small_map` | Generate a standard-resolution map |
-| `small_gif` | Generate an animated travel history |
-| `large_map` | Generate a high-resolution map |
+| `-m, --map` | Map: de, eu, us, ir |
+| `-s, --scale` | Rendering scale (1 to 5) |
+| `-o, --output` | png, mp4, both |
+| `-d, --duration` | Milliseconds per original visit frame (default 200) |
+| `--fps` | Optional MP4 output frame rate (duplicates frames to preserve visit frames) |
+| `--quality` | H.264 CRF (0 to 51, default 18; lower means higher quality) |
+| `--date` | Historical snapshot |
+| `--year`, `--years` | Annual discoveries and annual batches |
+| `--from`, `--to` | Inclusive trip date range |
+| `--title` | Optional title for a trip map |
+| `--color-mode` | progressive, binary, full |
+| `--name`, `--output-dir` | Custom filename stem and output directory |
+
+## Usage examples
+
+```bash
+# High-resolution static map
+python main.py -m de -s 3
+
+# Animated travel history
+python main.py -m eu -o mp4
+
+# Static map and video
+python main.py -m de -o both --duration 300 --fps 15 --quality 18
+
+# Historical snapshot and annual maps
+python main.py -m de --date 2025-12-31
+python main.py -m eu --year 2026
+python main.py -m de --years 2021 2026
+
+# Trip map
+python main.py -m de --from 2026-11-21 --to 2026-11-22 --title "Weekend" --name weekend
+
+# Statistics and export
+python main.py -m eu --stats
+python main.py -m de --annual --csv reports/de.csv
+python main.py -m eu --chart reports/eu.png
+```
+
+`--duration` controls the time between travel events. By default, the video uses the corresponding native frame rate. A higher `--fps` duplicates frames for compatible playback without accelerating travel history. The start and end frames are held for five frame durations each. Odd image dimensions are padded by at most one pixel for H.264 compatibility.
+
+Trip and annual maps highlight destinations first visited during the selected period, retaining other destinations as unvisited markers. The underlying data does not represent a complete log of repeat visits or actual travel routes. Historical, annual and trip maps currently export PNG only.
+
+MP4 files are written to `videos/` by default and ignored by Git. Existing GIFs are retained as legacy outputs. For publishing videos, use a selected artifact or release attachment rather than adding every generated video to the repository.
+
+## Tests
+
+```bash
+python -m pip install -r requirements-dev.txt
+env -u PYTHONPATH python -m pytest
+```
+
+The test suite includes MP4 encoding with small synthetic frames when FFmpeg is installed. On machines with ROS sourced, removing the inherited PYTHONPATH prevents external ROS pytest plugins from leaking into the virtual environment.
 
 ## Acknowledgements
 
