@@ -360,17 +360,35 @@ class PlotManager:
                 if submap["Name"] in expansion["Submaps"]
             ]
 
-            self._plot_submaps(ax_inset, submaps_filtered, zorder)
+            self._plot_submaps(
+                ax_inset,
+                submaps_filtered,
+                zorder,
+            )
+
+            # Apply the same overlay as the main map
+            inset_aspect = ax_inset.get_aspect()
+
+            self._plot_overlay(
+                ax_inset,
+                zorder=zorder + 3,
+            )
+
+            ax_inset.set_aspect(inset_aspect)
 
             # Find contained points
-            points_in_expansion = points_gdf.cx[xmin:xmax, ymin:ymax].copy()
+            points_in_expansion = points_gdf.cx[
+                xmin:xmax,
+                ymin:ymax
+            ].copy()
 
             self.destination_renderer.render(
                 ax_inset,
                 points_in_expansion,
                 current_date,
-                zorder=zorder + 2,
+                zorder=zorder + 4,
             )
+
             #self._plot_overlay(ax_inset, zorder=51)
             ax_inset.set_facecolor(self.colors["bg_water"])
 

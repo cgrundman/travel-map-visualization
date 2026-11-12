@@ -32,6 +32,10 @@ def calculate_regional_ratios(
     for submap in submaps:
         name = submap["Name"]
 
+        if submap.get("Background", False):
+            ratios[name] = 1.0
+            continue
+
         region_points = points.loc[
             points["submap"] == name
         ]

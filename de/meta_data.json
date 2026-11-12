@@ -54,61 +54,71 @@
             "text": "AUT.",
             "x": 0.88,
             "y": 0.07,
-            "type": "BG Map Label"
+            "type": "BG Map Label",
+            "Background": true
         },
         {
             "text": "BEL.",
             "x": 0.035,
             "y": 0.405,
-            "type": "BG Map Label"
+            "type": "BG Map Label",
+            "Background": true
         },
         {
             "text": "CHE.",
             "x": 0.255,
             "y": 0.015,
-            "type": "BG Map Label"
+            "type": "BG Map Label",
+            "Background": true
         },
         {
             "text": "CZE.",
             "x": 0.885,
             "y": 0.235,
-            "type": "BG Map Label"
+            "type": "BG Map Label",
+            "Background": true
         },
         {
             "text": "DNK.",
             "x": 0.35,
             "y": 0.975,
-            "type": "BG Map Label"
+            "type": "BG Map Label",
+            "Background": true
         },
         {
             "text": "FRA.",
             "x": 0.095,
             "y": 0.065,
-            "type": "BG Map Label"
+            "type": "BG Map Label",
+            "Background": true
         },
         {
             "text": "LIE.",
             "x": 0.435,
             "y": 0.015,
-            "type": "BG Map Label"
+            "type": "BG Map Label",
+            "Background": true
         },
         {
             "text": "LUX.",
             "x": 0.035,
             "y": 0.325,
-            "type": "BG Map Label"
+            "type": "BG Map Label",
+            "Background": true
         },
         {
             "text": "NLD.",
             "x": 0.055,
             "y": 0.635,
-            "type": "BG Map Label"
+            "type": "BG Map Label",
+            "Background": true
         },
         {
             "text": "POL.",
             "x": 0.945,
             "y": 0.705,
-            "type": "BG Map Label"
+            "type": "BG Map Label",
+            "Background": true
         },
         {
             "text": "BRANDENBURG",
