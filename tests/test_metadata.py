@@ -59,3 +59,11 @@ def test_location_submap_consistency(code):
     unknown = location_submaps - valid_submaps
 
     assert not unknown, f"Unknown submaps: {unknown}"
+
+def test_germany_background_submaps():
+    meta = MetaLoader(str(ROOT / "de")).load()
+    assert {
+        item["Name"] for item in meta["Submaps"]
+        if item.get("Background", False)
+    } == {"AUT", "BEL", "CHE", "CZE", "DNK", "FRA", "LIE", "LUX", "NED", "POL"}
+    assert all("Background" not in label for label in meta["Text"])

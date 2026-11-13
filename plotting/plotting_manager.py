@@ -389,7 +389,6 @@ class PlotManager:
                 zorder=zorder + 4,
             )
 
-            #self._plot_overlay(ax_inset, zorder=51)
             ax_inset.set_facecolor(self.colors["bg_water"])
 
             for spine in ax_inset.spines.values():
@@ -408,7 +407,7 @@ class PlotManager:
                 edgecolor=self.colors["map_border"],
                 linewidth=self.expansion_props["Borders"]["width"],
                 clip_on=False,
-                zorder=zorder+3
+                zorder=zorder + 6
             )
 
             ax_inset.add_patch(frame)
@@ -434,7 +433,7 @@ class PlotManager:
                 self._plot_text(
                     ax_inset,
                     expansion["Text"],
-                    zorder=zorder + 2,
+                    zorder=zorder + 4,
                 )
 
             else:
@@ -451,7 +450,7 @@ class PlotManager:
                     fontweight=style.get("weight", 600),
                     ha=style.get("ha", "center"),
                     va=style.get("va", "center"),
-                    zorder=zorder + 2,
+                    zorder=zorder + 4,
                     path_effects=[
                         pe.withStroke(
                             linewidth=expansion.get("outline", 0),

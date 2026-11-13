@@ -94,3 +94,17 @@ def test_manager_respects_full_mode(points, submaps):
     manager.annual = False
     manager._find_ratios(pd.Timestamp("2026-06-15"))
     assert all(ratio == 1 for ratio in manager.ratios.values())
+
+
+@pytest.mark.parametrize("mode", ["progressive", "binary", "full"])
+def test_background_regions_keep_full_color(points, mode):
+    regions = [
+        {"Name": "B", "Background": True},
+        {"Name": "E", "Background": True},
+        {"Name": "UNVISITED"},
+    ]
+    ratios = calculate_regional_ratios(
+        points, regions, pd.Timestamp("2026-06-15"), mode
+    )
+    assert ratios["B"] == ratios["E"] == 1.0
+    assert ratios["UNVISITED"] == (0.0 if mode == "binary" else 1.0)
