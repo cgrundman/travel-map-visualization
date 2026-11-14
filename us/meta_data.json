@@ -106,12 +106,12 @@
         {"Name": "WI", "Color": "#B96327"},
         {"Name": "WV", "Color": "#657895"},
         {"Name": "WY", "Color": "#D3A52E"},
-        {"Name": "BHS", "Color": "#47423d"},
-        {"Name": "CAN", "Color": "#47423d"},
-        {"Name": "CUB", "Color": "#47423d"},
-        {"Name": "HTI", "Color": "#47423d"},
-        {"Name": "MEX", "Color": "#47423d"},
-        {"Name": "TCA", "Color": "#47423d"}
+        {"Name": "BHS", "Color": "#47423d", "Background": true},
+        {"Name": "CAN", "Color": "#47423d", "Background": true},
+        {"Name": "CUB", "Color": "#47423d", "Background": true},
+        {"Name": "HTI", "Color": "#47423d", "Background": true},
+        {"Name": "MEX", "Color": "#47423d", "Background": true},
+        {"Name": "TCA", "Color": "#47423d", "Background": true}
     ],
     "Borders": {
         "Water": 

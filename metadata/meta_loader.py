@@ -1,6 +1,8 @@
 import json
 import os
 
+from metadata.validation import validate_metadata
+
 
 class MetaLoader:
     def __init__(self, path: str):
@@ -21,5 +23,7 @@ class MetaLoader:
         """
         with open(self.meta_path, 'r') as f:
             meta_data = json.load(f)
+
+        validate_metadata(meta_data)
 
         return meta_data

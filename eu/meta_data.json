@@ -585,35 +585,35 @@
         },
         {
             "Name": "DZA",
-            "Color": "#212121"
+            "Color": "#212121", "Background": true
         },
         {
             "Name": "IRN",
-            "Color": "#212121"
+            "Color": "#212121", "Background": true
         },
         {
             "Name": "IRQ",
-            "Color": "#212121"
+            "Color": "#212121", "Background": true
         },
         {
             "Name": "KAZ",
-            "Color": "#212121"
+            "Color": "#212121", "Background": true
         },
         {
             "Name": "LBN",
-            "Color": "#212121"
+            "Color": "#212121", "Background": true
         },
         {
             "Name": "MAR",
-            "Color": "#212121"
+            "Color": "#212121", "Background": true
         },
         {
             "Name": "SYR",
-            "Color": "#212121"
+            "Color": "#212121", "Background": true
         },
         {
             "Name": "TUN",
-            "Color": "#212121"
+            "Color": "#212121", "Background": true
         }
     ],
     "Borders": {

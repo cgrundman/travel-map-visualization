@@ -67,3 +67,32 @@ def test_germany_background_submaps():
         if item.get("Background", False)
     } == {"AUT", "BEL", "CHE", "CZE", "DNK", "FRA", "LIE", "LUX", "NED", "POL"}
     assert all("Background" not in label for label in meta["Text"])
+
+
+@pytest.mark.parametrize("code, expected", [
+    ("eu", "DZA IRN IRQ KAZ LBN MAR SYR TUN"),
+    ("us", "BHS CAN CUB HTI MEX TCA"),
+    ("ir", "AFG ARE ARM AZE BHR IRQ KWT OMN PAK QAT SAU TKM TUR UZB"),
+])
+def test_other_map_background_submaps(code, expected):
+    meta = MetaLoader(str(ROOT / code)).load()
+    assert {s["Name"] for s in meta["Submaps"] if s.get("Background")} == set(expected.split())
+
+
+@pytest.mark.parametrize("modify, field", [
+    (lambda m: m["Text"][0].update(Background=True), "Text"),
+    (lambda m: m["Submaps"][0].update(Background="true"), "Submaps"),
+    (lambda m: m["Submaps"][0].update(Color="not-a-color"), "Submaps"),
+    (lambda m: m["Expansions"][0].update(Coords=[1, 0, 0, 1]), "Expansions"),
+    (lambda m: m["Expansions"][0].update(Submaps=["UNKNOWN"]), "Expansions"),
+    (lambda m: m["Expansions"][0].pop("x"), "Expansions"),
+    (lambda m: m["Text Styles"]["Title"].update(fontsize=-1), "Text Styles"),
+    (lambda m: m["Labels"]["Typography"].update(**{"Font Color": "not-a-color"}), "Labels.Typography"),
+])
+def test_invalid_metadata_reports_field(modify, field):
+    from metadata.validation import validate_metadata
+
+    meta = MetaLoader(str(ROOT / "de")).load()
+    modify(meta)
+    with pytest.raises(ValueError, match=field):
+        validate_metadata(meta)
