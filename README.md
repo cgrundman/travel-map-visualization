@@ -152,6 +152,13 @@ python -m pip install -r requirements-dev.txt
 env -u PYTHONPATH python -m pytest
 ```
 
+The full suite also renders static maps using real geographic assets. To run only fast tests or only rendering integration tests, respectively:
+
+```bash
+env -u PYTHONPATH MPLBACKEND=Agg python -m pytest -m "not render"
+env -u PYTHONPATH MPLBACKEND=Agg python -m pytest -m render
+```
+
 The test suite includes MP4 encoding with small synthetic frames when FFmpeg is installed. On machines with ROS sourced, removing the inherited PYTHONPATH prevents external ROS pytest plugins from leaking into the virtual environment.
 
 ## Acknowledgements

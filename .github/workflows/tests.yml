@@ -15,6 +15,8 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      MPLBACKEND: Agg
 
     steps:
       - name: Checkout repository
@@ -39,4 +41,8 @@ jobs:
 
       - name: Run unit tests
         run: |
-          python -m pytest -v
+          python -m pytest -v -m "not render"
+
+      - name: Run rendering integration tests
+        run: |
+          python -m pytest -v -m render
