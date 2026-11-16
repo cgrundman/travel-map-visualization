@@ -1,0 +1,10 @@
+{
+    "harz_elbe": {
+        "title": "Harz & Elbe",
+        "map": "de",
+        "start": "2026-11-21",
+        "end": "2026-11-22",
+        "scale": 3,
+        "color_mode": "binary"
+    }
+}

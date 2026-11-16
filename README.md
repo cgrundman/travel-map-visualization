@@ -109,6 +109,8 @@ Run `python main.py --help` for the full list.
 | `--date` | Historical snapshot |
 | `--year`, `--years` | Annual discoveries and annual batches |
 | `--from`, `--to` | Inclusive trip date range |
+| `--trip` | Render a named trip from the saved configuration |
+| `--trip-file` | Use an alternative trip JSON file |
 | `--title` | Optional title for a trip map |
 | `--color-mode` | progressive, binary, full |
 | `--name`, `--output-dir` | Custom filename stem and output directory |
@@ -133,6 +135,9 @@ python main.py -m de --years 2021 2026
 # Trip map
 python main.py -m de --from 2026-11-21 --to 2026-11-22 --title "Weekend" --name weekend
 
+# Named trip map
+python main.py --trip harz_elbe
+
 # Statistics and export
 python main.py -m eu --stats
 python main.py -m de --annual --csv reports/de.csv
@@ -142,6 +147,42 @@ python main.py -m eu --chart reports/eu.png
 `--duration` controls the time between travel events. By default, the video uses the corresponding native frame rate. A higher `--fps` duplicates frames for compatible playback without accelerating travel history. The start and end frames are held for five frame durations each. Odd image dimensions are padded by at most one pixel for H.264 compatibility.
 
 Trip and annual maps highlight destinations first visited during the selected period, retaining other destinations as unvisited markers. The underlying data does not represent a complete log of repeat visits or actual travel routes. Historical, annual and trip maps currently export PNG only.
+
+### Named trips
+
+Save reusable trip configurations in the root `trips.json`:
+
+```json
+{
+    "harz_elbe": {
+        "title": "Harz & Elbe",
+        "map": "de",
+        "start": "2026-11-21",
+        "end": "2026-11-22",
+        "scale": 3,
+        "color_mode": "binary"
+    }
+}
+```
+
+Generate that map with `python main.py --trip harz_elbe`. The output is
+`plots/harz_elbe.png` by default. Trip IDs contain letters, digits, hyphens
+or underscores, and start with a letter or digit. Dates are inclusive,
+and scale and color mode are optional (defaults: 1 and binary).
+
+You can override the saved map, scale, title and color mode on the command
+line without editing the saved trip, or change the output filename and
+directory:
+
+```bash
+python main.py --trip harz_elbe -s 1 --name harz_preview
+python main.py --trip harz_elbe --trip-file my_trips.json --output-dir exports
+```
+
+Named trips use the existing date-range map renderer. Do not combine
+`--trip` with manual dates, annual/historical selectors, MP4 output or
+travel reports. The configuration stores a date range, not a separate
+log of destinations or repeat visits.
 
 MP4 files are written to `videos/` by default and ignored by Git. Existing GIFs are retained as legacy outputs. For publishing videos, use a selected artifact or release attachment rather than adding every generated video to the repository.
 

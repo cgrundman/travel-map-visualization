@@ -4,6 +4,7 @@ from pathlib import Path
 
 from analysis.reports import handle_reports
 from data.points_loader import PointsLoader
+from data.trips_loader import DEFAULT_TRIP_FILE, MAP_CODES, get_trip
 from plotting.regions import COLOR_MODES
 from plotting.render import render_maps
 
@@ -19,8 +20,7 @@ def parse_args(argv=None):
         "--map",
         "-m",
         type=str.lower,
-        choices=["us", "de", "eu", "ir"],
-        default="eu",
+        choices=MAP_CODES,
         help="Select the map to generate (default: eu).",
     )
 
@@ -29,7 +29,6 @@ def parse_args(argv=None):
         "-s",
         type=int,
         choices=range(1, 6),
-        default=1,
         help="Set rendering scale from 1 to 5 (default: 1).",
     )
 
@@ -128,6 +127,17 @@ def parse_args(argv=None):
     )
 
     parser.add_argument(
+        "--trip",
+        help="Render a named trip from trips.json.",
+    )
+
+    parser.add_argument(
+        "--trip-file",
+        type=Path,
+        help="Alternative JSON trip configuration file.",
+    )
+
+    parser.add_argument(
         "--from", dest="start_date", type=datetime.date.fromisoformat,
         help="First day of an inclusive trip date range.",
     )
@@ -168,6 +178,34 @@ def parse_args(argv=None):
     )
 
     args = parser.parse_args(argv)
+
+    if args.trip_file is not None and args.trip is None:
+        parser.error("--trip-file requires --trip.")
+
+    if args.trip is not None:
+        if any(value is not None for value in (
+            args.start_date, args.end_date, args.date, args.year, args.years
+        )):
+            parser.error("--trip cannot be combined with --from, --to, --date, --year or --years.")
+
+        try:
+            trip = get_trip(args.trip, args.trip_file or DEFAULT_TRIP_FILE)
+        except ValueError as exc:
+            parser.error(str(exc))
+
+        args.start_date = trip.start
+        args.end_date = trip.end
+        for field in ("map", "scale", "color_mode", "title"):
+            if getattr(args, field) is None:
+                setattr(args, field, getattr(trip, field))
+        if args.name is None:
+            args.name = trip.key
+
+    # Preserve the existing defaults for commands without a trip preset.
+    if args.map is None:
+        args.map = "eu"
+    if args.scale is None:
+        args.scale = 1
 
     if args.chart:
         args.cumulative = True

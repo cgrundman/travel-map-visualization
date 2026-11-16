@@ -62,3 +62,44 @@ def test_render_real_map(code, mode, monkeypatch, tmp_path):
     finally:
         for figure in set(plt.get_fignums()) - set(figures_before):
             plt.close(figure)
+
+
+@pytest.mark.render
+def test_render_named_trip(monkeypatch, tmp_path):
+    """Render a saved trip using the real entry point and map assets."""
+    import json
+    import sys
+
+    from main import main
+
+    monkeypatch.chdir(ROOT)
+    monkeypatch.setattr(FigureCanvasAgg, "draw_idle", lambda self: None)
+    preset = tmp_path / "trips.json"
+    preset.write_text(json.dumps({
+        "weekend": {
+            "title": "Test named trip",
+            "map": "de",
+            "start": "2026-11-21",
+            "end": "2026-11-22",
+            "scale": 1,
+            "color_mode": "binary",
+        }
+    }), encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", [
+        "main.py", "--trip", "weekend", "--trip-file", str(preset),
+        "--output-dir", str(tmp_path),
+    ])
+
+    figures_before = plt.get_fignums()
+    try:
+        main()
+        output = tmp_path / "weekend.png"
+        assert output.is_file()
+        with Image.open(output) as image:
+            assert image.format == "PNG"
+            image.load()
+            assert len(image.convert("RGB").resize((64, 64)).getcolors(4096)) > 20
+        assert plt.get_fignums() == figures_before
+    finally:
+        for figure in set(plt.get_fignums()) - set(figures_before):
+            plt.close(figure)
