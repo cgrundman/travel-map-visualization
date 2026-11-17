@@ -111,6 +111,9 @@ Run `python main.py --help` for the full list.
 | `--from`, `--to` | Inclusive trip date range |
 | `--trip` | Render a named trip from the saved configuration |
 | `--trip-file` | Use an alternative trip JSON file |
+| `--list-trips` | List saved trips |
+| `--all-trips` | Render every saved trip as a PNG |
+| `--summary` | Print statistics for a named trip; optionally export its destinations with `--csv` |
 | `--title` | Optional title for a trip map |
 | `--color-mode` | progressive, binary, full |
 | `--name`, `--output-dir` | Custom filename stem and output directory |
@@ -181,8 +184,42 @@ python main.py --trip harz_elbe --trip-file my_trips.json --output-dir exports
 
 Named trips use the existing date-range map renderer. Do not combine
 `--trip` with manual dates, annual/historical selectors, MP4 output or
-travel reports. The configuration stores a date range, not a separate
+regular travel reports (use the dedicated `--summary` instead). The
+configuration stores a date range, not a separate
 log of destinations or repeat visits.
+
+### Trip catalog, summaries and batch generation
+
+```bash
+# List saved trips (no geographic data is loaded)
+python main.py --list-trips
+
+# Print trip statistics without generating a map
+python main.py --trip harz_elbe --summary
+
+# Export the unique newly visited destinations
+python main.py --trip harz_elbe --summary --csv reports/harz_elbe.csv
+
+# Render every saved trip with its own map, title, dates and scale
+python main.py --all-trips
+
+# Preview all trips at scale 1 in a separate directory
+python main.py --all-trips -s 1 --output-dir exports/trip_previews
+```
+
+Summaries count unique first visits, regions containing new destinations,
+calendar days in the inclusive date range, and days with newly visited
+destinations. Repeat visits to a previously discovered destination are
+not counted. The optional CSV contains one row per new destination,
+including its submap, name, coordinates and first-visit date. Use
+`-m` with an individual summary if you want to examine a different map.
+
+Batch generation uses each trip ID as its filename and processes trips
+in chronological order. You can override scale, color mode and output
+directory for the whole batch. Map, title and name overrides are not
+allowed in batch mode, so each trip keeps its own settings and filename.
+Existing PNGs with the same trip ID in the output directory are replaced.
+The optional `--trip-file` works with all three trip commands.
 
 MP4 files are written to `videos/` by default and ignored by Git. Existing GIFs are retained as legacy outputs. For publishing videos, use a selected artifact or release attachment rather than adding every generated video to the repository.
 

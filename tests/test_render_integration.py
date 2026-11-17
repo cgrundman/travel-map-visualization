@@ -103,3 +103,46 @@ def test_render_named_trip(monkeypatch, tmp_path):
     finally:
         for figure in set(plt.get_fignums()) - set(figures_before):
             plt.close(figure)
+
+
+@pytest.mark.render
+def test_render_trip_batch(monkeypatch, tmp_path):
+    """Render two saved trips on different maps into distinct PNG files."""
+    import json
+    import sys
+
+    from main import main
+
+    monkeypatch.chdir(ROOT)
+    monkeypatch.setattr(FigureCanvasAgg, "draw_idle", lambda self: None)
+    preset = tmp_path / "trips.json"
+    preset.write_text(json.dumps({
+        "first": {
+            "title": "First trip", "map": "de",
+            "start": "2026-11-21", "end": "2026-11-22",
+        },
+        "second": {
+            "title": "Second trip", "map": "us",
+            "start": "2021-07-26", "end": "2021-07-26",
+        },
+    }), encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", [
+        "main.py", "--all-trips", "--trip-file", str(preset),
+        "-s", "1", "--output-dir", str(tmp_path),
+    ])
+
+    figures_before = plt.get_fignums()
+    try:
+        main()
+        assert {path.name for path in tmp_path.glob("*.png")} == {
+            "first.png", "second.png"
+        }
+        for path in tmp_path.glob("*.png"):
+            with Image.open(path) as image:
+                assert image.format == "PNG"
+                image.load()
+                assert len(image.convert("RGB").resize((64, 64)).getcolors(4096)) > 20
+        assert plt.get_fignums() == figures_before
+    finally:
+        for figure in set(plt.get_fignums()) - set(figures_before):
+            plt.close(figure)

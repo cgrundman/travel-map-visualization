@@ -3,10 +3,36 @@ import datetime
 from pathlib import Path
 
 from analysis.reports import handle_reports
+from analysis.trip_reports import ordered_trips, print_trip_catalog, print_trip_summary
 from data.points_loader import PointsLoader
-from data.trips_loader import DEFAULT_TRIP_FILE, MAP_CODES, get_trip
+from data.trips_loader import DEFAULT_TRIP_FILE, MAP_CODES, get_trip, load_trips
 from plotting.regions import COLOR_MODES
 from plotting.render import render_maps
+
+
+def apply_trip_config(args, trip):
+    """Apply a saved trip, keeping explicit CLI rendering overrides."""
+    args.trip = trip.key
+    args.start_date = trip.start
+    args.end_date = trip.end
+    for field in ("map", "scale", "color_mode", "title"):
+        if getattr(args, field) is None:
+            setattr(args, field, getattr(trip, field))
+    if args.name is None:
+        args.name = trip.key
+
+
+def require_only_options(parser, args, allowed, mode):
+    """Reject options that would otherwise be silently ignored in a mode."""
+    defaults = vars(parser.parse_args([]))
+    aliases = {"start_date": "from", "end_date": "to"}
+    invalid = [
+        "--" + aliases.get(field, field.replace("_", "-"))
+        for field, value in vars(args).items()
+        if field not in allowed and value != defaults[field]
+    ]
+    if invalid:
+        parser.error(f"{mode} cannot be combined with {', '.join(invalid)}.")
 
 
 def parse_args(argv=None):
@@ -126,9 +152,29 @@ def parse_args(argv=None):
         help="Generate annual maps for an inclusive year range.",
     )
 
-    parser.add_argument(
+    trip_mode = parser.add_mutually_exclusive_group()
+
+    trip_mode.add_argument(
         "--trip",
         help="Render a named trip from trips.json.",
+    )
+
+    trip_mode.add_argument(
+        "--list-trips",
+        action="store_true",
+        help="List saved trips without rendering a map.",
+    )
+
+    trip_mode.add_argument(
+        "--all-trips",
+        action="store_true",
+        help="Render all saved trip maps.",
+    )
+
+    parser.add_argument(
+        "--summary",
+        action="store_true",
+        help="Show first-visit statistics for a named trip, without rendering.",
     )
 
     parser.add_argument(
@@ -179,8 +225,33 @@ def parse_args(argv=None):
 
     args = parser.parse_args(argv)
 
-    if args.trip_file is not None and args.trip is None:
-        parser.error("--trip-file requires --trip.")
+    if args.trip_file is not None and not (
+        args.trip is not None or args.list_trips or args.all_trips
+    ):
+        parser.error("--trip-file requires --trip, --list-trips or --all-trips.")
+
+    if args.summary and args.trip is None:
+        parser.error("--summary requires --trip.")
+
+    if args.list_trips or args.all_trips:
+        allowed = {"trip_file", "list_trips"} if args.list_trips else {
+            "trip_file", "all_trips", "scale", "color_mode", "output_dir"
+        }
+        mode = "--list-trips" if args.list_trips else "--all-trips"
+        require_only_options(parser, args, allowed, mode)
+        try:
+            args.trip_catalog = load_trips(args.trip_file or DEFAULT_TRIP_FILE)
+        except ValueError as exc:
+            parser.error(str(exc))
+        return args
+
+    if args.summary:
+        require_only_options(
+            parser, args, {"trip", "trip_file", "summary", "map", "csv"},
+            "--summary",
+        )
+        if args.csv and args.csv.resolve() == (args.trip_file or DEFAULT_TRIP_FILE).resolve():
+            parser.error("Choose a CSV output path different from the trip configuration file.")
 
     if args.trip is not None:
         if any(value is not None for value in (
@@ -193,13 +264,10 @@ def parse_args(argv=None):
         except ValueError as exc:
             parser.error(str(exc))
 
-        args.start_date = trip.start
-        args.end_date = trip.end
-        for field in ("map", "scale", "color_mode", "title"):
-            if getattr(args, field) is None:
-                setattr(args, field, getattr(trip, field))
-        if args.name is None:
-            args.name = trip.key
+        apply_trip_config(args, trip)
+
+        if args.summary:
+            return args
 
     # Preserve the existing defaults for commands without a trip preset.
     if args.map is None:
@@ -339,12 +407,41 @@ def parse_args(argv=None):
 
     return args
 
+def render_trip_batch(args):
+    """Render every saved trip with an independent request and filename."""
+    if not args.trip_catalog:
+        print("No saved trips.")
+        return
+
+    points_by_map = {}
+    for trip in ordered_trips(args.trip_catalog):
+        request = argparse.Namespace(**vars(args))
+        request.all_trips = False
+        apply_trip_config(request, trip)
+        if request.map not in points_by_map:
+            points_by_map[request.map] = PointsLoader(request.map).load()
+        print(f"Generating trip {trip.key}: {trip.title}")
+        render_maps(points_by_map[request.map], request)
+
+
 def main():
     """Run the travel map application."""
 
     args = parse_args()
 
+    if args.list_trips:
+        print_trip_catalog(args.trip_catalog)
+        return
+
+    if args.all_trips:
+        render_trip_batch(args)
+        return
+
     points_gdf = PointsLoader(args.map).load()
+
+    if args.summary:
+        print_trip_summary(points_gdf, args)
+        return
 
     if handle_reports(points_gdf, args):
         return
