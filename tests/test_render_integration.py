@@ -3,7 +3,6 @@
 from pathlib import Path
 
 import matplotlib.pyplot as plt
-from matplotlib.backends.backend_agg import FigureCanvasAgg
 from PIL import Image
 import pytest
 
@@ -21,10 +20,6 @@ ROOT = Path(__file__).resolve().parents[1]
 @pytest.mark.parametrize("mode", ["standard", "historical", "annual", "trip"])
 def test_render_real_map(code, mode, monkeypatch, tmp_path):
     monkeypatch.chdir(ROOT)
-    # GeoPandas requests an idle draw after each layer. In headless tests
-    # defer these redundant intermediate draws; savefig still draws the
-    # complete figure using the real renderer and real geographic assets.
-    monkeypatch.setattr(FigureCanvasAgg, "draw_idle", lambda self: None)
     points = PointsLoader(code).load()
     last_visit = points["date"].max()
     day = last_visit.date().isoformat()
@@ -73,7 +68,6 @@ def test_render_named_trip(monkeypatch, tmp_path):
     from main import main
 
     monkeypatch.chdir(ROOT)
-    monkeypatch.setattr(FigureCanvasAgg, "draw_idle", lambda self: None)
     preset = tmp_path / "trips.json"
     preset.write_text(json.dumps({
         "weekend": {
@@ -114,7 +108,6 @@ def test_render_trip_batch(monkeypatch, tmp_path):
     from main import main
 
     monkeypatch.chdir(ROOT)
-    monkeypatch.setattr(FigureCanvasAgg, "draw_idle", lambda self: None)
     preset = tmp_path / "trips.json"
     preset.write_text(json.dumps({
         "first": {

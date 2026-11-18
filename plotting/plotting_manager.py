@@ -18,6 +18,7 @@ from PIL import Image
 
 from colormap.cmap_maker import CustomCmap
 from plotting.assets import AssetCache
+from plotting.canvas import defer_canvas_draws
 from plotting.destinations import DestinationRenderer
 from plotting.regions import (
     calculate_regional_ratios,
@@ -94,6 +95,13 @@ class PlotManager:
 
         fig, ax = self._initialize_plot()
 
+        try:
+            with defer_canvas_draws(fig.canvas):
+                self._render_figure(fig, ax, current_date, output_path)
+        finally:
+            plt.close(fig)
+
+    def _render_figure(self, fig, ax, current_date, output_path):
         # Prepare destination data
         self.points_working = self.points_gdf.copy(deep=True)
 
