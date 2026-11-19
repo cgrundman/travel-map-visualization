@@ -50,6 +50,7 @@ class PlotManager:
         annual=False,
         color_mode=None,
         assets=None,
+        label_mode=None,
     ):
         self.assets = assets if assets is not None else AssetCache()
         self.points_gdf = points_gdf
@@ -78,6 +79,7 @@ class PlotManager:
             labels=self.labels,
             scale=self.plot_scale,
             annual=self.annual,
+            label_mode=label_mode,
         )
 
     def generate_plot(
@@ -139,7 +141,7 @@ class PlotManager:
         )
 
         # Select destinations for the main map
-        if self.annual or self.plot_scale >= 3:
+        if self.destination_renderer.label_mode != "none":
             points = points_main
         else:
             points = self.points_working

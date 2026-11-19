@@ -5,6 +5,17 @@ import numpy as np
 import pandas as pd
 
 
+LABEL_MODES = ("none", "active", "period", "all")
+
+
+def resolve_label_mode(mode=None, *, annual=False, animation=False):
+    if mode is not None:
+        if mode not in LABEL_MODES:
+            raise ValueError(f"Unknown label mode: {mode}")
+        return mode
+    return "period" if annual else "active" if animation else "none"
+
+
 def classify_destinations(points, current_date):
     """Classify destinations by visit status."""
 
@@ -25,11 +36,13 @@ class DestinationRenderer:
         labels,
         scale,
         annual=False,
+        label_mode=None,
     ):
         self.colors = colors
         self.labels = labels
         self.scale = scale
         self.annual = annual
+        self.label_mode = resolve_label_mode(label_mode, annual=annual)
         self.typography = {
             "Font Size": 5.5,
             "Font Family": "DejaVu Sans",
@@ -54,16 +67,19 @@ class DestinationRenderer:
             return
 
         masks = classify_destinations(points, current_date)
-        if self.annual:
-            self._plot_points(ax, points.loc[masks["unvisited"]], "unvisited", zorder)
-            labelled = points.loc[masks["visited"] | masks["active"]]
-            self._plot_labels(ax, labelled, zorder + 1)
-        elif self.scale >= 3:
-            labelled = points.loc[masks["visited"] | masks["active"]]
-            self._plot_labels(ax, labelled, zorder)
+        if self.label_mode == "active":
+            labelled = masks["active"]
+        elif self.label_mode in ("period", "all"):
+            labelled = masks["visited"] | masks["active"]
         else:
-            for status, mask in masks.items():
-                self._plot_points(ax, points.loc[mask], status, zorder)
+            labelled = masks["active"] & False
+
+        for status, mask in masks.items():
+            markers = points.loc[mask & ~labelled]
+            if not markers.empty:
+                self._plot_points(ax, markers, status, zorder)
+        if labelled.any():
+            self._plot_labels(ax, points.loc[labelled], zorder + 1)
 
     def _plot_points(self, ax, points, status, zorder):
         if points.empty:

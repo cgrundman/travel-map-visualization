@@ -7,6 +7,7 @@ from analysis.trip_reports import ordered_trips, print_trip_catalog, print_trip_
 from data.points_loader import PointsLoader
 from data.trips_loader import DEFAULT_TRIP_FILE, MAP_CODES, get_trip, load_trips
 from plotting.regions import COLOR_MODES
+from plotting.destinations import LABEL_MODES
 from plotting.render import render_maps
 
 
@@ -63,6 +64,11 @@ def parse_args(argv=None):
         choices=COLOR_MODES,
         default=None,
         help="Control regional and flag coloration.",
+    )
+
+    parser.add_argument(
+        "--labels", choices=LABEL_MODES,
+        help="Destination labels: none, active day, selected period, or all visited.",
     )
 
     parser.add_argument(
@@ -235,7 +241,7 @@ def parse_args(argv=None):
 
     if args.list_trips or args.all_trips:
         allowed = {"trip_file", "list_trips"} if args.list_trips else {
-            "trip_file", "all_trips", "scale", "color_mode", "output_dir"
+            "trip_file", "all_trips", "scale", "color_mode", "output_dir", "labels"
         }
         mode = "--list-trips" if args.list_trips else "--all-trips"
         require_only_options(parser, args, allowed, mode)
@@ -391,6 +397,15 @@ def parse_args(argv=None):
         parser.error(
             "--output-dir and --name apply to maps only."
         )
+
+    if args.labels == "period" and not (
+        args.year is not None or args.years or args.start_date is not None
+    ):
+        parser.error("--labels period requires an annual or trip map.")
+
+    if args.labels is not None and any((args.stats, args.remaining, args.annual,
+            args.monthly, args.submap, args.csv, args.chart)):
+        parser.error("--labels applies to map rendering only.")
 
     if args.color_mode and (
         args.stats

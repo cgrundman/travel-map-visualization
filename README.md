@@ -115,6 +115,7 @@ Run `python main.py --help` for the full list.
 | `--all-trips` | Render every saved trip as a PNG |
 | `--summary` | Print statistics for a named trip; optionally export its destinations with `--csv` |
 | `--title` | Optional title for a trip map |
+| `--labels` | none, active, period, all |
 | `--color-mode` | progressive, binary, full |
 | `--name`, `--output-dir` | Custom filename stem and output directory |
 
@@ -148,6 +149,8 @@ python main.py -m eu --chart reports/eu.png
 ```
 
 `--duration` controls the time between travel events. By default, the video uses the corresponding native frame rate. A higher `--fps` duplicates frames for compatible playback without accelerating travel history. The start and end frames are held for five frame durations each. Odd image dimensions are padded by at most one pixel for H.264 compatibility.
+
+Destination labels are independent of scale. Standard and historical PNG maps default to markers only; annual and trip maps label their selected first visits; MP4 frames label the current visit day. Use `--labels none`, `active`, `period` (annual/trip only), or `all` (all visited within the selected map data) to override. Unlabelled destinations retain their markers. A single-day trip can use the same start and end date.
 
 Trip and annual maps highlight destinations first visited during the selected period, retaining other destinations as unvisited markers. The underlying data does not represent a complete log of repeat visits or actual travel routes. Historical, annual and trip maps currently export PNG only.
 

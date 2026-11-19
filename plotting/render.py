@@ -7,6 +7,7 @@ import pandas as pd
 from analysis.map_filters import annual_destinations, date_range_destinations
 from metadata.meta_loader import MetaLoader
 from plotting.assets import AssetCache
+from plotting.destinations import resolve_label_mode
 from plotting.video_generator import VideoGenerator, require_ffmpeg
 from plotting.plotting_manager import PlotManager
 from utils.output_paths import build_output_path
@@ -61,6 +62,7 @@ def render_single_map(points_gdf, args, assets=None):
         annual=args.year is not None or args.start_date is not None,
         color_mode=args.color_mode,
         assets=assets,
+        label_mode=getattr(args, "labels", None),
     )
 
     if args.output in ("png", "both"):
@@ -71,6 +73,9 @@ def render_single_map(points_gdf, args, assets=None):
         )
 
     if args.output in ("mp4", "both"):
+        manager.destination_renderer.label_mode = resolve_label_mode(
+            getattr(args, "labels", None), animation=True
+        )
         render_animation(
             manager,
             points_gdf,

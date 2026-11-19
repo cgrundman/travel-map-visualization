@@ -45,7 +45,7 @@ def points():
 
 @pytest.fixture
 def make_renderer():
-    def create(scale=1, annual=False):
+    def create(scale=1, annual=False, label_mode=None):
         return DestinationRenderer(
             colors={
                 "unvisited": "#aaaaaa",
@@ -59,6 +59,7 @@ def make_renderer():
             },
             scale=scale,
             annual=annual,
+            label_mode=label_mode,
         )
 
     return create
@@ -185,15 +186,27 @@ def test_standard_large_map(
         zorder=70,
     )
 
-    renderer._plot_points.assert_not_called()
-    renderer._plot_labels.assert_called_once()
+    assert renderer._plot_points.call_count == 3
+    renderer._plot_labels.assert_not_called()
 
-    labelled = renderer._plot_labels.call_args.args[1]
 
-    assert set(labelled["name"]) == {
-        "Visited",
-        "Active",
-    }
+@pytest.mark.parametrize("mode, expected", [
+    ("none", set()), ("active", {"Active"}),
+    ("period", {"Visited", "Active"}), ("all", {"Visited", "Active"}),
+])
+def test_label_modes_preserve_markers(points, current_date, make_renderer, mode, expected):
+    renderer = make_renderer(scale=5, annual=True, label_mode=mode)
+    renderer._plot_points = Mock()
+    renderer._plot_labels = Mock()
+    renderer.render(Mock(), points, current_date, zorder=70)
+    labels = set()
+    if renderer._plot_labels.called:
+        labels = set(renderer._plot_labels.call_args.args[1]["name"])
+    markers = {name for call in renderer._plot_points.call_args_list
+               for name in call.args[1]["name"]}
+    assert labels == expected
+    assert markers == set(points["name"]) - expected
+
 
 def test_empty_rendering(
     points,
