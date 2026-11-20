@@ -101,7 +101,8 @@ Run `python main.py --help` for the full list.
 | Option | Description |
 |---|---|
 | `-m, --map` | Map: de, eu, us, ir |
-| `-s, --scale` | Rendering scale (1 to 5) |
+| `-s, --scale` | Rendering scale (1 to 5; PNG 3, MP4 1) |
+| `--preview` | Scale-1 PNG in previews/ |
 | `-o, --output` | png, mp4, both |
 | `-d, --duration` | Milliseconds per original visit frame (default 200) |
 | `--fps` | Optional MP4 output frame rate (duplicates frames to preserve visit frames) |
@@ -122,8 +123,12 @@ Run `python main.py --help` for the full list.
 ## Usage examples
 
 ```bash
-# High-resolution static map
-python main.py -m de -s 3
+# Standard PNG (300 DPI)
+python main.py -m de
+
+# Preview (100 DPI) and high-resolution export (500 DPI)
+python main.py -m de --preview
+python main.py -m de -s 5
 
 # Animated travel history
 python main.py -m eu -o mp4
@@ -174,7 +179,7 @@ Save reusable trip configurations in the root `trips.json`:
 Generate that map with `python main.py --trip harz_elbe`. The output is
 `plots/harz_elbe.png` by default. Trip IDs contain letters, digits, hyphens
 or underscores, and start with a letter or digit. Dates are inclusive,
-and scale and color mode are optional (defaults: 1 and binary).
+and scale and color mode are optional (defaults: 3 and binary).
 
 You can override the saved map, scale, title and color mode on the command
 line without editing the saved trip, or change the output filename and
@@ -223,6 +228,8 @@ directory for the whole batch. Map, title and name overrides are not
 allowed in batch mode, so each trip keeps its own settings and filename.
 Existing PNGs with the same trip ID in the output directory are replaced.
 The optional `--trip-file` works with all three trip commands.
+
+PNG maps default to scale 3 (300 DPI), including named trips without an explicit scale. Use `--preview` for scale 1 in `previews/`. MP4 defaults to scale 1; `-o both` uses each format’s default unless `-s` explicitly sets both scales.
 
 MP4 files are written to `videos/` by default and ignored by Git. Existing GIFs are retained as legacy outputs. For publishing videos, use a selected artifact or release attachment rather than adding every generated video to the repository.
 

@@ -14,6 +14,8 @@ from plotting.render import render_maps
 def apply_trip_config(args, trip):
     """Apply a saved trip, keeping explicit CLI rendering overrides."""
     args.trip = trip.key
+    if args.preview:
+        args.scale = 1
     args.start_date = trip.start
     args.end_date = trip.end
     for field in ("map", "scale", "color_mode", "title"):
@@ -56,7 +58,12 @@ def parse_args(argv=None):
         "-s",
         type=int,
         choices=range(1, 6),
-        help="Set rendering scale from 1 to 5 (default: 1).",
+        help="Set rendering scale from 1 to 5 (default: PNG 3, MP4 1).",
+    )
+
+    parser.add_argument(
+        "--preview", action="store_true",
+        help="Render a scale-1 PNG in previews/ instead of plots/.",
     )
 
     parser.add_argument(
@@ -231,6 +238,9 @@ def parse_args(argv=None):
 
     args = parser.parse_args(argv)
 
+    if args.preview and (args.scale is not None or args.output != "png"):
+        parser.error("--preview requires PNG output and cannot be combined with --scale.")
+
     if args.trip_file is not None and not (
         args.trip is not None or args.list_trips or args.all_trips
     ):
@@ -241,7 +251,7 @@ def parse_args(argv=None):
 
     if args.list_trips or args.all_trips:
         allowed = {"trip_file", "list_trips"} if args.list_trips else {
-            "trip_file", "all_trips", "scale", "color_mode", "output_dir", "labels"
+            "trip_file", "all_trips", "scale", "color_mode", "output_dir", "labels", "preview"
         }
         mode = "--list-trips" if args.list_trips else "--all-trips"
         require_only_options(parser, args, allowed, mode)
@@ -278,8 +288,9 @@ def parse_args(argv=None):
     # Preserve the existing defaults for commands without a trip preset.
     if args.map is None:
         args.map = "eu"
+    args.video_scale = args.scale if args.scale is not None else 1
     if args.scale is None:
-        args.scale = 1
+        args.scale = 1 if args.preview or args.output == "mp4" else 3
 
     if args.chart:
         args.cumulative = True
@@ -402,6 +413,10 @@ def parse_args(argv=None):
         args.year is not None or args.years or args.start_date is not None
     ):
         parser.error("--labels period requires an annual or trip map.")
+
+    if args.preview and any((args.stats, args.remaining, args.annual,
+            args.monthly, args.submap, args.csv, args.chart)):
+        parser.error("--preview applies to map rendering only.")
 
     if args.labels is not None and any((args.stats, args.remaining, args.annual,
             args.monthly, args.submap, args.csv, args.chart)):

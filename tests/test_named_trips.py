@@ -35,7 +35,7 @@ def test_named_trip_defaults(trip_file):
     assert args.title == "Test weekend"
     assert args.start_date == datetime.date(2026, 11, 21)
     assert args.end_date == datetime.date(2026, 11, 22)
-    assert args.scale == 1
+    assert args.scale == 3
     assert args.color_mode == "binary"
     assert args.name == "weekend"
     assert build_output_path(args, "png") == Path("plots/weekend.png")
@@ -73,7 +73,7 @@ def test_repository_trip_catalog_is_valid():
 
 def test_legacy_defaults():
     args = parse_args([])
-    assert (args.map, args.scale, args.color_mode, args.name) == ("eu", 1, None, None)
+    assert (args.map, args.scale, args.color_mode, args.name) == ("eu", 3, None, None)
 
 
 @pytest.mark.parametrize("extra", [

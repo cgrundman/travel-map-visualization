@@ -20,7 +20,7 @@ class Trip:
     map: str
     start: date
     end: date
-    scale: int = 1
+    scale: int = 3
     color_mode: str = "binary"
 
 
@@ -74,7 +74,7 @@ def _parse_trip(key, config):
     if start > end:
         raise ValueError("Start date must not exceed end date.")
 
-    scale = config.get("scale", 1)
+    scale = config.get("scale", 3)
     if type(scale) is not int or not 1 <= scale <= 5:
         raise ValueError("scale must be an integer between 1 and 5.")
     color_mode = config.get("color_mode", "binary")

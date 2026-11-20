@@ -104,7 +104,7 @@ def test_trip_batch_reuses_data_and_preserves_presets(monkeypatch, catalog, poin
     requests = [call.args[1] for call in render.call_args_list]
     assert [r.name for r in requests] == ["earlier", "weekend", "later"]
     assert [r.map for r in requests] == ["de", "de", "eu"]
-    assert [r.scale for r in requests] == [1, 2, 3]
+    assert [r.scale for r in requests] == [3, 2, 3]
     assert [r.color_mode for r in requests] == ["binary", "full", "binary"]
     assert requests[1].start_date == datetime.date(2026, 11, 21)
     assert requests[1].end_date == datetime.date(2026, 11, 22)

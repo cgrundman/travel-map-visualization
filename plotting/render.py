@@ -76,10 +76,14 @@ def render_single_map(points_gdf, args, assets=None):
         manager.destination_renderer.label_mode = resolve_label_mode(
             getattr(args, "labels", None), animation=True
         )
+        video_args = Namespace(**vars(args))
+        video_args.scale = getattr(args, "video_scale", args.scale)
+        manager.plot_scale = video_args.scale
+        manager.destination_renderer.scale = video_args.scale
         render_animation(
             manager,
             points_gdf,
-            args,
+            video_args,
         )
 
 

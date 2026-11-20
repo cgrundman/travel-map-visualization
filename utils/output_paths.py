@@ -13,7 +13,8 @@ def build_output_path(
         )
 
     default_dir = (
-        "plots" if extension == "png" else "videos"
+        ("previews" if getattr(args, "preview", False) else "plots")
+        if extension == "png" else "videos"
     )
 
     directory = (
