@@ -163,7 +163,10 @@ cython_debug/
 
 .vscode/
 
-plots/temp/
+plots/
+previews/
+gifs/
+exports/
 masters/
 reports/
 

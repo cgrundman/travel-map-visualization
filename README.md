@@ -7,20 +7,20 @@ This repo features visualization code for travel. Using a collection of submaps 
 <table style="width:100%; table-layout:fixed;">
   <tr>
     <td align="center">
-      <img src="https://github.com/cgrundman/travel-map-visualization/blob/main/plots/us_1.png" height="150"/>
-      <br><b><a href="https://github.com/cgrundman/travel-map-visualization/blob/main/plots/us_5.png">Full Image</a></b>
+      <img src="docs/examples/us.webp" height="150"/>
+      <br><b><a href="docs/examples/us.webp">Example image</a></b>
     </td>
     <td align="center">
-      <img src="https://github.com/cgrundman/travel-map-visualization/blob/main/plots/de_1.png" height="150"/>
-      <br><b><a href="https://github.com/cgrundman/travel-map-visualization/blob/main/plots/de_5.png">Full Image</a></b>
+      <img src="docs/examples/de.webp" height="150"/>
+      <br><b><a href="docs/examples/de.webp">Example image</a></b>
     </td>
     <td align="center">
-      <img src="https://github.com/cgrundman/travel-map-visualization/blob/main/plots/eu_1.png" height="150"/>
-      <br><b><a href="https://github.com/cgrundman/travel-map-visualization/blob/main/plots/eu_5.png">Full Image</a></b>
+      <img src="docs/examples/eu.webp" height="150"/>
+      <br><b><a href="docs/examples/eu.webp">Example image</a></b>
     </td>
     <td align="center">
-      <img src="https://github.com/cgrundman/travel-map-visualization/blob/main/plots/ir_1.png" height="150"/>
-      <br><b><a href="https://github.com/cgrundman/travel-map-visualization/blob/main/plots/ir_5.png">Full Image</a></b>
+      <img src="docs/examples/ir.webp" height="150"/>
+      <br><b><a href="docs/examples/ir.webp">Example image</a></b>
     </td>
   </tr>
 
@@ -73,7 +73,9 @@ python main.py
 | `plotting/` | Map rendering, asset caching and MP4 encoding |
 | `colormap/` | Color palette generation |
 | `utils/` | File management and utility functions |
-| `plots/` | Generated static maps |
+| `docs/examples/` | Selected compressed README samples (tracked) |
+| `plots/` | Generated static maps (local output) |
+| `previews/` | Generated preview maps (local output) |
 | `videos/` | Generated H.264 MP4 animations (local outputs) |
 | `gifs/` | Legacy GIF animations |
 | `analysis/` | Travel statistics and period filters |
@@ -231,7 +233,11 @@ The optional `--trip-file` works with all three trip commands.
 
 PNG maps default to scale 3 (300 DPI), including named trips without an explicit scale. Use `--preview` for scale 1 in `previews/`. MP4 defaults to scale 1; `-o both` uses each format’s default unless `-s` explicitly sets both scales.
 
-MP4 files are written to `videos/` by default and ignored by Git. Existing GIFs are retained as legacy outputs. For publishing videos, use a selected artifact or release attachment rather than adding every generated video to the repository.
+MP4 files are written to `videos/` by default and ignored by Git. Legacy GIFs and generated PNGs remain local and should not be tracked. The README uses curated compressed examples. Regenerate full-resolution maps locally when needed. For publishing videos, use a selected artifact or release attachment rather than adding every generated video to the repository.
+
+## Generated outputs and Git
+
+The `plots/`, `previews/`, `videos/`, `gifs/`, `reports/`, and `exports/` directories are ignored. If updating from an older checkout with tracked generated outputs, run `git rm -r --cached --ignore-unmatch plots gifs videos` once; this removes only their index entries, leaving local files intact. Commit the change. Existing historical Git blobs are unaffected.
 
 ## Tests
 
