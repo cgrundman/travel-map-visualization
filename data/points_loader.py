@@ -3,6 +3,8 @@ import warnings
 import geopandas as gpd
 import pandas as pd
 
+from data.categories import normalize_categories
+
 
 class PointsLoader:
     def __init__(self, path):
@@ -27,6 +29,9 @@ class PointsLoader:
 
         # Normalize submap identifiers
         df["submap"] = df["submap"].str.zfill(2)
+
+        # Optional destination classification
+        normalize_categories(df)
 
         # Check for duplicate locations
         self.validate_duplicates(df)

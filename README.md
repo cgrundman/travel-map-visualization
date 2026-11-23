@@ -235,6 +235,15 @@ PNG maps default to scale 3 (300 DPI), including named trips without an explicit
 
 MP4 files are written to `videos/` by default and ignored by Git. Legacy GIFs and generated PNGs remain local and should not be tracked. The README uses curated compressed examples. Regenerate full-resolution maps locally when needed. For publishing videos, use a selected artifact or release attachment rather than adding every generated video to the repository.
 
+## Destination categories
+
+Each map's `locations.csv` may contain an optional `category` column.
+Allowed values are `city`, `town`, `castle`, `palace`, `museum`,
+`religious`, `nature`, `historic`, `other`, and `uncategorized`.
+Missing or blank categories default to `uncategorized`. Codes are
+case-insensitive; a destination must have a consistent category across
+its records. Existing CSV files do not need to be migrated all at once.
+
 ## Generated outputs and Git
 
 The `plots/`, `previews/`, `videos/`, `gifs/`, `reports/`, and `exports/` directories are ignored. If updating from an older checkout with tracked generated outputs, run `git rm -r --cached --ignore-unmatch plots gifs videos` once; this removes only their index entries, leaving local files intact. Commit the change. Existing historical Git blobs are unaffected.
