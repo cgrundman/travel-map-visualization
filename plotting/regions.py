@@ -22,6 +22,7 @@ def calculate_regional_ratios(
     submaps,
     current_date,
     mode="progressive",
+    empty_as_unvisited=False,
 ):
     """Calculate coloration ratios for all submaps."""
 
@@ -51,7 +52,7 @@ def calculate_regional_ratios(
             ratio = float(visited > 0)
 
         elif region_points.empty:
-            ratio = 1.0
+            ratio = 0.0 if empty_as_unvisited else 1.0
 
         else:
             ratio = visited / len(region_points)

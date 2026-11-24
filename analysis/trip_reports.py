@@ -2,7 +2,7 @@
 
 import pandas as pd
 
-from analysis.travel_stats import export_csv, first_visits
+from analysis.travel_stats import export_csv, first_visits, first_visits_with_categories
 
 
 def ordered_trips(trips):
@@ -32,6 +32,9 @@ def trip_destinations(points, start, end):
 
     dates = first_visits(points)
     selected = dates[dates.between(start, end)].reset_index()
+    if "category" in points:
+        sites = first_visits_with_categories(points)
+        selected = sites.loc[sites["date"].between(start, end)].copy()
     return selected.sort_values(
         ["date", "submap", "name", "latitude", "longitude"],
         kind="stable",
@@ -59,6 +62,10 @@ def print_trip_summary(points, args):
         print("\nNew destinations by region:")
         for region, count in regions.items():
             print(f"  {region}: {count}")
+        if "category" in destinations:
+            print("\nNew destinations by category:")
+            for category, count in destinations.groupby("category").size().items():
+                print(f"  {category}: {count}")
         print("\nNew destinations:")
         for row in destinations.itertuples(index=False):
             print(f"  {row.date.date()} | {row.submap} | {row.name}")

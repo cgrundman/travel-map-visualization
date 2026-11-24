@@ -47,6 +47,24 @@ def regional_completion(points: pd.DataFrame) -> pd.DataFrame:
 
     return result
 
+def first_visits_with_categories(points):
+    """Return one first-visit record per unique destination with its category."""
+    dates = first_visits(points).reset_index()
+    if "category" not in points:
+        return dates.assign(category="uncategorized")
+    categories = points[SITE_KEYS + ["category"]].drop_duplicates()
+    return dates.merge(categories, on=SITE_KEYS, how="left", validate="one_to_one")
+
+
+def category_completion(points):
+    """Calculate unique destination counts and completion by category."""
+    sites = first_visits_with_categories(points)
+    result = sites.groupby("category")["date"].agg(total="size", visited="count")
+    result["remaining"] = result["total"] - result["visited"]
+    result["percent"] = (100 * result["visited"] / result["total"]).round(1)
+    return result
+
+
 def print_completion(points: pd.DataFrame, path: str):
     """Print regional and overall travel completion."""
 
@@ -68,6 +86,9 @@ def print_completion(points: pd.DataFrame, path: str):
     print(f"Visited locations:   {visited}")
     print(f"Remaining locations: {remaining}")
     print(f"Completion:          {percentage:.1f}%")
+    if "category" in points:
+        print("\nCompletion by category:")
+        print(category_completion(points).to_string())
     print()
 
 def filter_submap(

@@ -119,6 +119,7 @@ Run `python main.py --help` for the full list.
 | `--summary` | Print statistics for a named trip; optionally export its destinations with `--csv` |
 | `--title` | Optional title for a trip map |
 | `--labels` | none, active, period, all |
+| `--category` | Limit maps or reports to one or more categories (repeatable) |
 | `--color-mode` | progressive, binary, full |
 | `--name`, `--output-dir` | Custom filename stem and output directory |
 
@@ -244,9 +245,25 @@ Missing or blank categories default to `uncategorized`. Codes are
 case-insensitive; a destination must have a consistent category across
 its records. Existing CSV files do not need to be migrated all at once.
 
+Examples:
+
+```bash
+python main.py -m de --category castle --category palace
+python main.py -m eu --category nature --stats
+python main.py --trip harz_elbe --summary --category museum
+```
+
+Category filters select the union of the specified categories. Map markers,
+regional completion ratios, flags and report totals use only the selected
+destinations. Empty foreground regions remain unvisited in progressive and
+binary modes; background polygons retain their usual colors. Full color
+mode keeps its explicit meaning. Unfiltered completion reports and trip
+summaries also show category breakdowns; trip CSV exports include the
+category. A batch skips maps with no destinations in the selected categories.
+
 ## Generated outputs and Git
 
-The `plots/`, `previews/`, `videos/`, `gifs/`, `reports/`, and `exports/` directories are ignored. If updating from an older checkout with tracked generated outputs, run `git rm -r --cached --ignore-unmatch plots gifs videos` once; this removes only their index entries, leaving local files intact. Commit the change. Existing historical Git blobs are unaffected.
+The `plots/`, `previews/`, `videos/`, `gifs/`, `reports/`, and `exports/` directories are ignored. If updating from an older checkout with tracked generated outputs, run `git rm -r --cached --ignore-unmatch plots gifs videos exports previews reports` once; this removes only their index entries, leaving local files intact. Commit the change. Existing historical Git blobs are unaffected.
 
 ## Tests
 

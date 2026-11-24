@@ -63,6 +63,7 @@ def render_single_map(points_gdf, args, assets=None):
         color_mode=args.color_mode,
         assets=assets,
         label_mode=getattr(args, "labels", None),
+        empty_as_unvisited=bool(getattr(args, "category", None)),
     )
 
     if args.output in ("png", "both"):
@@ -107,9 +108,12 @@ def render_static(manager, points, args):
         last_visit = points["date"].max()
 
         if pd.isna(last_visit):
-            raise ValueError("No valid visit dates found.")
-
-        render_date = last_visit + pd.Timedelta(days=1)
+            # A category may contain only unvisited destinations.
+            if not getattr(args, "category", None):
+                raise ValueError("No valid visit dates found.")
+            render_date = pd.Timestamp.today().normalize()
+        else:
+            render_date = last_visit + pd.Timedelta(days=1)
 
     output_path = build_output_path(args, "png")
 

@@ -51,12 +51,14 @@ class PlotManager:
         color_mode=None,
         assets=None,
         label_mode=None,
+        empty_as_unvisited=False,
     ):
         self.assets = assets if assets is not None else AssetCache()
         self.points_gdf = points_gdf
         self.submaps = submaps
         self.expansions = expansions
         self.annual = annual
+        self.empty_as_unvisited = empty_as_unvisited
         self.color_mode = resolve_color_mode(
             color_mode,
             annual=self.annual,
@@ -261,6 +263,7 @@ class PlotManager:
             submaps=self.submaps,
             current_date=current_date,
             mode=self.color_mode,
+            empty_as_unvisited=getattr(self, "empty_as_unvisited", False),
         )
 
     def _plot_submaps(self, ax, submaps, zorder):

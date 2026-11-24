@@ -4,6 +4,7 @@ from pathlib import Path
 
 from analysis.reports import handle_reports
 from analysis.trip_reports import ordered_trips, print_trip_catalog, print_trip_summary
+from data.categories import CATEGORY_CODES, filter_categories
 from data.points_loader import PointsLoader
 from data.trips_loader import DEFAULT_TRIP_FILE, MAP_CODES, get_trip, load_trips
 from plotting.regions import COLOR_MODES
@@ -105,6 +106,11 @@ def parse_args(argv=None):
         "--quality",
         type=int,
         help="H.264 CRF quality, 0 to 51 (default: 18, lower is higher quality).",
+    )
+
+    parser.add_argument(
+        "--category", choices=CATEGORY_CODES, action="append", type=str.lower,
+        help="Limit maps and reports to a category (repeat for multiple categories).",
     )
 
     parser.add_argument(
@@ -251,7 +257,7 @@ def parse_args(argv=None):
 
     if args.list_trips or args.all_trips:
         allowed = {"trip_file", "list_trips"} if args.list_trips else {
-            "trip_file", "all_trips", "scale", "color_mode", "output_dir", "labels", "preview"
+            "trip_file", "all_trips", "scale", "color_mode", "output_dir", "labels", "preview", "category"
         }
         mode = "--list-trips" if args.list_trips else "--all-trips"
         require_only_options(parser, args, allowed, mode)
@@ -263,7 +269,7 @@ def parse_args(argv=None):
 
     if args.summary:
         require_only_options(
-            parser, args, {"trip", "trip_file", "summary", "map", "csv"},
+            parser, args, {"trip", "trip_file", "summary", "map", "csv", "category"},
             "--summary",
         )
         if args.csv and args.csv.resolve() == (args.trip_file or DEFAULT_TRIP_FILE).resolve():
@@ -449,7 +455,12 @@ def render_trip_batch(args):
         request.all_trips = False
         apply_trip_config(request, trip)
         if request.map not in points_by_map:
-            points_by_map[request.map] = PointsLoader(request.map).load()
+            points_by_map[request.map] = filter_categories(
+                PointsLoader(request.map).load(), request.category
+            )
+        if request.category and points_by_map[request.map].empty:
+            print(f"Skipping {trip.key}: no destinations match the selected categories.")
+            continue
         print(f"Generating trip {trip.key}: {trip.title}")
         render_maps(points_by_map[request.map], request)
 
@@ -467,7 +478,7 @@ def main():
         render_trip_batch(args)
         return
 
-    points_gdf = PointsLoader(args.map).load()
+    points_gdf = filter_categories(PointsLoader(args.map).load(), args.category)
 
     if args.summary:
         print_trip_summary(points_gdf, args)
@@ -475,6 +486,9 @@ def main():
 
     if handle_reports(points_gdf, args):
         return
+
+    if args.category and points_gdf.empty:
+        raise SystemExit("No destinations match the selected categories.")
 
     render_maps(points_gdf, args)
 

@@ -28,3 +28,10 @@ def normalize_categories(points):
     if conflicts.any():
         names = ", ".join(sorted(points.loc[conflicts, "name"].unique()))
         raise ValueError(f"Conflicting destination categories: {names}.")
+
+
+def filter_categories(points, categories):
+    """Select the union of requested categories without modifying source data."""
+    if not categories:
+        return points
+    return points.loc[points["category"].isin(categories)].copy()
