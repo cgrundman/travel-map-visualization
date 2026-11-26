@@ -79,6 +79,11 @@ def parse_args(argv=None):
         help="Destination labels: none, active day, selected period, or all visited.",
     )
 
+    parser.add_argument("--label-placement", choices=("manual", "grid"),
+                        help="Override the map label placement strategy.")
+    parser.add_argument("--label-debug", action="store_true",
+                        help="Draw measured label footprints in PNG output.")
+
     parser.add_argument(
         "--output",
         "-o",
@@ -244,6 +249,9 @@ def parse_args(argv=None):
 
     args = parser.parse_args(argv)
 
+    if args.label_debug and args.output != "png":
+        parser.error("--label-debug requires PNG output.")
+
     if args.preview and (args.scale is not None or args.output != "png"):
         parser.error("--preview requires PNG output and cannot be combined with --scale.")
 
@@ -257,7 +265,7 @@ def parse_args(argv=None):
 
     if args.list_trips or args.all_trips:
         allowed = {"trip_file", "list_trips"} if args.list_trips else {
-            "trip_file", "all_trips", "scale", "color_mode", "output_dir", "labels", "preview", "category"
+            "trip_file", "all_trips", "scale", "color_mode", "output_dir", "labels", "preview", "category", "label_placement", "label_debug"
         }
         mode = "--list-trips" if args.list_trips else "--all-trips"
         require_only_options(parser, args, allowed, mode)
@@ -424,7 +432,7 @@ def parse_args(argv=None):
             args.monthly, args.submap, args.csv, args.chart)):
         parser.error("--preview applies to map rendering only.")
 
-    if args.labels is not None and any((args.stats, args.remaining, args.annual,
+    if (args.labels is not None or args.label_placement is not None or args.label_debug) and any((args.stats, args.remaining, args.annual,
             args.monthly, args.submap, args.csv, args.chart)):
         parser.error("--labels applies to map rendering only.")
 

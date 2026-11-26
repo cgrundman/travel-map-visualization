@@ -20,6 +20,7 @@ from colormap.cmap_maker import CustomCmap
 from plotting.assets import AssetCache
 from plotting.canvas import defer_canvas_draws
 from plotting.destinations import DestinationRenderer
+from plotting.label_layout import layout_labels
 from plotting.regions import (
     calculate_regional_ratios,
     resolve_color_mode,
@@ -52,6 +53,8 @@ class PlotManager:
         assets=None,
         label_mode=None,
         empty_as_unvisited=False,
+        label_placement=None,
+        label_debug=False,
     ):
         self.assets = assets if assets is not None else AssetCache()
         self.points_gdf = points_gdf
@@ -73,6 +76,10 @@ class PlotManager:
         self.plotting = meta_data["Plotting"]
         self.colors = meta_data["Colors"]
         self.labels = meta_data["Labels"]
+        self.grid_settings = self.labels.get("Grid", {}).copy()
+        self.label_placement = label_placement or ("grid" if self.grid_settings.get("Enabled", False) else "manual")
+        self.label_debug = label_debug
+        self.label_report = None
         self.borders = meta_data["Borders"]
         self.expansion_props = meta_data["Expanion Properties"]
 
@@ -106,6 +113,7 @@ class PlotManager:
             plt.close(fig)
 
     def _render_figure(self, fig, ax, current_date, output_path):
+        self.destination_renderer.begin_frame()
         # Prepare destination data
         self.points_working = self.points_gdf.copy(deep=True)
 
@@ -578,6 +586,22 @@ class PlotManager:
             )
 
             ax.set_axis_off()
+
+            if self.destination_renderer.frame_labels and (
+                self.label_placement == "grid" or self.label_debug
+            ):
+                settings = dict(self.grid_settings)
+                settings["Outline Width"] = self.destination_renderer.typography["Outline Width"]
+                self.label_report = layout_labels(
+                    fig, self.destination_renderer.frame_labels,
+                    self.destination_renderer.frame_markers, self.plotting["Cropping"],
+                    settings, automatic=self.label_placement == "grid", debug=self.label_debug,
+                )
+                print(f"Label layout: {self.label_report['placed']} labels, "
+                      f"{self.label_report['moved']} moved, "
+                      f"{len(self.label_report['unresolved'])} unresolved")
+                if self.label_report["unresolved"]:
+                    print("Review: " + ", ".join(self.label_report["unresolved"]))
 
             with io.BytesIO() as buffer:
                 fig.savefig(

@@ -64,6 +64,8 @@ def render_single_map(points_gdf, args, assets=None):
         assets=assets,
         label_mode=getattr(args, "labels", None),
         empty_as_unvisited=bool(getattr(args, "category", None)),
+        label_placement=getattr(args, "label_placement", None),
+        label_debug=getattr(args, "label_debug", False),
     )
 
     if args.output in ("png", "both"):

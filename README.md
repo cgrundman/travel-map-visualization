@@ -119,6 +119,8 @@ Run `python main.py --help` for the full list.
 | `--summary` | Print statistics for a named trip; optionally export its destinations with `--csv` |
 | `--title` | Optional title for a trip map |
 | `--labels` | none, active, period, all |
+| `--label-placement` | manual or grid |
+| `--label-debug` | Draw measured label bounds (PNG only) |
 | `--category` | Limit maps or reports to one or more categories (repeatable) |
 | `--color-mode` | progressive, binary, full |
 | `--name`, `--output-dir` | Custom filename stem and output directory |
@@ -294,3 +296,6 @@ Map Data and Shapefiles:
 ## License
 
 [MIT](https://choosealicense.com/licenses/mit/)
+### Grid-based labels
+
+Germany defaults to grid placement. Other maps can opt in using `--label-placement grid`. Existing label coordinates are preferred positions; add optional `label_locked=true` to a CSV row to prevent automatic movement. The algorithm preserves non-conflicting originals, tries nearest grid offsets for collisions, and prints unresolved names without hiding labels. Use `--label-placement manual` for the previous positions. `--label-debug` outlines label footprints in blue (original), green (moved) or red (unresolved).

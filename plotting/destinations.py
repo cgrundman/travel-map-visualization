@@ -4,6 +4,8 @@ import matplotlib.patheffects as pe
 import numpy as np
 import pandas as pd
 
+from plotting.label_layout import Label
+
 
 LABEL_MODES = ("none", "active", "period", "all")
 
@@ -42,6 +44,8 @@ class DestinationRenderer:
         self.labels = labels
         self.scale = scale
         self.annual = annual
+        self.frame_labels = []
+        self.frame_markers = []
         self.label_mode = resolve_label_mode(label_mode, annual=annual)
         self.typography = {
             "Font Size": 5.5,
@@ -60,6 +64,10 @@ class DestinationRenderer:
         self.typography.update(
             labels.get("Typography", {})
         )
+
+    def begin_frame(self):
+        self.frame_labels.clear()
+        self.frame_markers.clear()
 
     def render(self, ax, points, current_date, zorder):
         """Draw destinations on either the main axes or an inset."""
@@ -85,6 +93,9 @@ class DestinationRenderer:
         if points.empty:
             return
 
+        radius = self.labels["Marker Size"] ** .5 / 2 + self.labels["Marker Border"] / 2
+        self.frame_markers.extend((ax, geom.x, geom.y, radius) for geom in points.geometry)
+
         points.plot(
             ax=ax,
             color=self.colors[status],
@@ -108,11 +119,11 @@ class DestinationRenderer:
             lon = location.get("label_longitude")
             lat = location.get("label_latitude")
 
-            if pd.isna(lon) or pd.isna(lat):
+            if pd.isna(lon) or pd.isna(lat) or lon == "" or lat == "":
                 lon = location["geometry"].x
                 lat = location["geometry"].y
 
-            ax.text(
+            artist = ax.text(
                 lon,
                 lat,
                 location["name"],
@@ -130,6 +141,8 @@ class DestinationRenderer:
                 ],
                 zorder=zorder,
             )
+            self.frame_labels.append(Label(artist, location.geometry.x, location.geometry.y,
+                                           bool(location.get("label_locked", False))))
 
 
 def compute_adjusted_label_positions(ax, texts, loc_df):

@@ -35,3 +35,45 @@ def test_actual_text_width_and_padding(dpi):
         assert visible_axes_bounds(ax, (0, 0, 1, 1)).contains(a)
     finally:
         plt.close(fig)
+
+
+def test_nearest_placement_keeps_originals():
+    from plotting.label_layout import place_boxes
+
+    grid = OccupancyGrid(Box(0, 0, 100, 100), 4, 8)
+    original = [Box(20, 20, 30, 25), Box(22, 21, 32, 26), Box(32, 20, 42, 25)]
+    result = place_boxes(grid, original, set(), 16)
+    assert result[0] == result[2] == (0, 0, False)
+    assert result[1][:2] != (0, 0)
+    assert result[1][2] is False
+
+
+def test_locked_and_unresolved():
+    from plotting.label_layout import place_boxes
+
+    grid = OccupancyGrid(Box(0, 0, 10, 10), 4, 8)
+    box = Box(1, 1, 9, 9)
+    result = place_boxes(grid, [box, box], {1}, 4)
+    assert result == [(0, 0, True), (0, 0, False)]
+
+
+def test_real_axes_moves_only_conflict():
+    from plotting.label_layout import Label, layout_labels
+
+    fig, ax = plt.subplots(dpi=100)
+    try:
+        ax.set_xlim(0, 10)
+        ax.set_ylim(0, 10)
+        a = ax.text(5, 5, "Quedlinburg", ha="center", va="center")
+        b = ax.text(5, 5, "Falkenstein", ha="center", va="center")
+        c = ax.text(8, 8, "Berlin", ha="center", va="center")
+        report = layout_labels(fig, [Label(a, 5, 5, True), Label(b, 5, 5),
+                                     Label(c, 8, 8)], [], (0, 0, 1, 1),
+                               {"Maximum Displacement": 40})
+        assert report["moved"] == 1
+        assert report["unresolved"] == []
+        assert a.get_position() == (5, 5)
+        assert c.get_position() == (8, 8)
+        assert tuple(b.get_position()) != (5, 5)
+    finally:
+        plt.close(fig)

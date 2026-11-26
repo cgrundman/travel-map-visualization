@@ -98,6 +98,16 @@ def validate_metadata(meta):
         width = typography["Outline Width"]
         _require(_number(width) and width >= 0, "Labels.Typography", "Outline Width must be nonnegative")
 
+    grid = meta["Labels"].get("Grid", {})
+    _require(isinstance(grid, dict), "Labels.Grid", "must be an object")
+    if "Enabled" in grid:
+        _require(isinstance(grid["Enabled"], bool), "Labels.Grid.Enabled", "must be a boolean")
+    for field in ("Cell Width", "Cell Height", "Maximum Displacement", "Padding", "Leader Threshold"):
+        if field in grid:
+            value = grid[field]
+            _require(_number(value) and (value > 0 if field.startswith("Cell") else value >= 0),
+                     f"Labels.Grid.{field}", "invalid grid dimension")
+
     for index, expansion in enumerate(meta["Expansions"]):
         field = f"Expansions[{index}]"
         coords = expansion.get("Coords")

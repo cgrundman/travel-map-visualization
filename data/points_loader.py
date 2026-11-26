@@ -30,6 +30,22 @@ class PointsLoader:
         # Normalize submap identifiers
         df["submap"] = df["submap"].str.zfill(2)
 
+        # Optional label position lock; legacy coordinates remain preferred positions.
+        for column in ("label_latitude", "label_longitude"):
+            if column in df:
+                raw = df[column].astype("string").str.strip()
+                values = pd.to_numeric(raw, errors="coerce")
+                if (raw.ne("") & values.isna()).any():
+                    raise ValueError(f"Invalid {column} coordinates.")
+                df[column] = values
+        if "label_locked" in df:
+            raw = df["label_locked"].astype("string").str.strip().str.lower()
+            if not raw.isin(["", "true", "false", "1", "0"]).all():
+                raise ValueError("label_locked must be true or false.")
+            df["label_locked"] = raw.isin(["true", "1"])
+        else:
+            df["label_locked"] = False
+
         # Optional destination classification
         normalize_categories(df)
 
