@@ -103,8 +103,9 @@ Run `python main.py --help` for the full list.
 | Option | Description |
 |---|---|
 | `-m, --map` | Map: de, eu, us, ir |
-| `-s, --scale` | Rendering scale (1 to 5; PNG 3, MP4 1) |
+| `-s, --scale` | Rendering scale (1 to 5; automatic PNG DPI, MP4 1) |
 | `--preview` | Scale-1 PNG in previews/ |
+| `--dpi` | Explicit PNG DPI override (100–600) |
 | `-o, --output` | png, mp4, both |
 | `-d, --duration` | Milliseconds per original visit frame (default 200) |
 | `--fps` | Optional MP4 output frame rate (duplicates frames to preserve visit frames) |
@@ -128,7 +129,7 @@ Run `python main.py --help` for the full list.
 ## Usage examples
 
 ```bash
-# Standard PNG (300 DPI)
+# Standard PNG (map-specific DPI)
 python main.py -m de
 
 # Preview (100 DPI) and high-resolution export (500 DPI)
@@ -184,7 +185,7 @@ Save reusable trip configurations in the root `trips.json`:
 Generate that map with `python main.py --trip harz_elbe`. The output is
 `plots/harz_elbe.png` by default. Trip IDs contain letters, digits, hyphens
 or underscores, and start with a letter or digit. Dates are inclusive,
-and scale and color mode are optional (defaults: 3 and binary).
+and scale and color mode are optional (automatic PNG DPI and binary by default).
 
 You can override the saved map, scale, title and color mode on the command
 line without editing the saved trip, or change the output filename and
@@ -234,7 +235,7 @@ allowed in batch mode, so each trip keeps its own settings and filename.
 Existing PNGs with the same trip ID in the output directory are replaced.
 The optional `--trip-file` works with all three trip commands.
 
-PNG maps default to scale 3 (300 DPI), including named trips without an explicit scale. Use `--preview` for scale 1 in `previews/`. MP4 defaults to scale 1; `-o both` uses each format’s default unless `-s` explicitly sets both scales.
+PNG maps without an explicit scale use map-specific DPI calculated from a minimum glyph pixel height. Saved trip scales and explicit `-s` retain their meaning. Use `--dpi` to override PNG DPI directly. Use `--preview` for scale 1 in `previews/`. MP4 defaults to scale 1; `-o both` uses each format’s default unless `-s` explicitly sets both scales.
 
 MP4 files are written to `videos/` by default and ignored by Git. Legacy GIFs and generated PNGs remain local and should not be tracked. The README uses curated compressed examples. Regenerate full-resolution maps locally when needed. For publishing videos, use a selected artifact or release attachment rather than adding every generated video to the repository.
 
@@ -299,3 +300,5 @@ Map Data and Shapefiles:
 ### Grid-based labels
 
 Germany defaults to grid placement. Other maps can opt in using `--label-placement grid`. Existing label coordinates are preferred positions; add optional `label_locked=true` to a CSV row to prevent automatic movement. The algorithm preserves non-conflicting originals, tries nearest grid offsets for collisions, and prints unresolved names without hiding labels. Use `--label-placement manual` for the previous positions. `--label-debug` outlines label footprints in blue (original), green (moved) or red (unresolved).
+
+Automatic DPI uses the measured height of the configured font’s representative glyph (default `x`), a target pixel height, and rounded DPI steps within map-specific bounds. This improves native-resolution legibility; it does not enlarge labels relative to the map.

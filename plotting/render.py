@@ -8,6 +8,7 @@ from analysis.map_filters import annual_destinations, date_range_destinations
 from metadata.meta_loader import MetaLoader
 from plotting.assets import AssetCache
 from plotting.destinations import resolve_label_mode
+from plotting.resolution import resolve_png_dpi
 from plotting.video_generator import VideoGenerator, require_ffmpeg
 from plotting.plotting_manager import PlotManager
 from utils.output_paths import build_output_path
@@ -34,7 +35,13 @@ def render_single_map(points_gdf, args, assets=None):
     if args.output in ("mp4", "both"):
         require_ffmpeg()
 
+    args = Namespace(**vars(args))
     meta_data = MetaLoader(args.map).load()
+    if args.output in ("png", "both"):
+        args.dpi = resolve_png_dpi(meta_data, args)
+        print(f"PNG resolution: {args.dpi} DPI")
+    else:
+        args.dpi = 100 * args.scale
 
     if args.year is not None:
         points_gdf = annual_destinations(
@@ -66,6 +73,7 @@ def render_single_map(points_gdf, args, assets=None):
         empty_as_unvisited=bool(getattr(args, "category", None)),
         label_placement=getattr(args, "label_placement", None),
         label_debug=getattr(args, "label_debug", False),
+        dpi=args.dpi,
     )
 
     if args.output in ("png", "both"):
@@ -82,6 +90,7 @@ def render_single_map(points_gdf, args, assets=None):
         video_args = Namespace(**vars(args))
         video_args.scale = getattr(args, "video_scale", args.scale)
         manager.plot_scale = video_args.scale
+        manager.dpi = 100 * video_args.scale
         manager.destination_renderer.scale = video_args.scale
         render_animation(
             manager,

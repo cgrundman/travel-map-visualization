@@ -15,6 +15,7 @@ from plotting.render import render_maps
 def apply_trip_config(args, trip):
     """Apply a saved trip, keeping explicit CLI rendering overrides."""
     args.trip = trip.key
+    args.auto_dpi = args.scale is None and not trip.scale_explicit and not args.preview and args.dpi is None
     if args.preview:
         args.scale = 1
     args.start_date = trip.start
@@ -59,8 +60,11 @@ def parse_args(argv=None):
         "-s",
         type=int,
         choices=range(1, 6),
-        help="Set rendering scale from 1 to 5 (default: PNG 3, MP4 1).",
+        help="Set rendering scale from 1 to 5 (default: automatic PNG DPI, MP4 1).",
     )
+
+    parser.add_argument("--dpi", type=int, choices=range(100, 601), metavar="100-600",
+                        help="Override automatic static PNG DPI (100–600).")
 
     parser.add_argument(
         "--preview", action="store_true",
@@ -249,6 +253,9 @@ def parse_args(argv=None):
 
     args = parser.parse_args(argv)
 
+    if args.dpi is not None and (args.scale is not None or args.preview or args.output == "mp4"):
+        parser.error("--dpi applies to PNG output and cannot be combined with --scale or --preview.")
+
     if args.label_debug and args.output != "png":
         parser.error("--label-debug requires PNG output.")
 
@@ -265,7 +272,7 @@ def parse_args(argv=None):
 
     if args.list_trips or args.all_trips:
         allowed = {"trip_file", "list_trips"} if args.list_trips else {
-            "trip_file", "all_trips", "scale", "color_mode", "output_dir", "labels", "preview", "category", "label_placement", "label_debug"
+            "trip_file", "all_trips", "scale", "color_mode", "output_dir", "labels", "preview", "category", "label_placement", "label_debug", "dpi"
         }
         mode = "--list-trips" if args.list_trips else "--all-trips"
         require_only_options(parser, args, allowed, mode)
@@ -302,6 +309,8 @@ def parse_args(argv=None):
     # Preserve the existing defaults for commands without a trip preset.
     if args.map is None:
         args.map = "eu"
+    if not hasattr(args, "auto_dpi"):
+        args.auto_dpi = args.scale is None and args.dpi is None and not args.preview
     args.video_scale = args.scale if args.scale is not None else 1
     if args.scale is None:
         args.scale = 1 if args.preview or args.output == "mp4" else 3
@@ -428,9 +437,9 @@ def parse_args(argv=None):
     ):
         parser.error("--labels period requires an annual or trip map.")
 
-    if args.preview and any((args.stats, args.remaining, args.annual,
+    if (args.preview or args.dpi is not None) and any((args.stats, args.remaining, args.annual,
             args.monthly, args.submap, args.csv, args.chart)):
-        parser.error("--preview applies to map rendering only.")
+        parser.error("--preview and --dpi apply to map rendering only.")
 
     if (args.labels is not None or args.label_placement is not None or args.label_debug) and any((args.stats, args.remaining, args.annual,
             args.monthly, args.submap, args.csv, args.chart)):

@@ -55,6 +55,7 @@ class PlotManager:
         empty_as_unvisited=False,
         label_placement=None,
         label_debug=False,
+        dpi=None,
     ):
         self.assets = assets if assets is not None else AssetCache()
         self.points_gdf = points_gdf
@@ -69,6 +70,7 @@ class PlotManager:
         self.meta_data = meta_data
         self.path = path
         self.plot_scale = scale
+        self.dpi = dpi if dpi is not None else 100 * scale
 
         # Extract metadata fields for plotting
         self.text = meta_data["Text"]
@@ -190,7 +192,7 @@ class PlotManager:
                 self.plotting["Figure Size"][0],
                 self.plotting["Figure Size"][1],
             ), 
-            dpi=100*self.plot_scale
+            dpi=self.dpi
         )
         fig.patch.set_facecolor(self.colors["bg"])
         return fig, ax

@@ -1,4 +1,5 @@
 {
+    "Rendering": {"Minimum Label Pixel Height": 14, "Minimum DPI": 300, "Maximum DPI": 600, "DPI Step": 25},
     "Plotting": {
         "Figure Size": [12, 14],
         "Cropping": [0.120, 0.080, 0.905, 0.809],

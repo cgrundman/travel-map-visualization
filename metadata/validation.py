@@ -98,6 +98,18 @@ def validate_metadata(meta):
         width = typography["Outline Width"]
         _require(_number(width) and width >= 0, "Labels.Typography", "Outline Width must be nonnegative")
 
+    rendering = meta.get("Rendering", {})
+    _require(isinstance(rendering, dict), "Rendering", "must be an object")
+    for field in ("Minimum Label Pixel Height", "DPI Step", "Minimum DPI", "Maximum DPI"):
+        if field in rendering:
+            _require(_number(rendering[field]) and rendering[field] > 0,
+                     f"Rendering.{field}", "must be positive")
+    _require(100 <= rendering.get("Minimum DPI", 300) <= rendering.get("Maximum DPI", 600) <= 600,
+             "Rendering", "DPI bounds must be between 100 and 600")
+    if "Measurement Text" in rendering:
+        _require(isinstance(rendering["Measurement Text"], str) and bool(rendering["Measurement Text"].strip()),
+                 "Rendering.Measurement Text", "must be nonempty")
+
     grid = meta["Labels"].get("Grid", {})
     _require(isinstance(grid, dict), "Labels.Grid", "must be an object")
     if "Enabled" in grid:

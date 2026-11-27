@@ -22,6 +22,7 @@ class Trip:
     end: date
     scale: int = 3
     color_mode: str = "binary"
+    scale_explicit: bool = False
 
 
 def _unique_object(pairs):
@@ -81,7 +82,7 @@ def _parse_trip(key, config):
     if color_mode not in COLOR_MODES:
         raise ValueError(f"color_mode must be one of {', '.join(COLOR_MODES)}.")
 
-    return Trip(key, title, map_code, start, end, scale, color_mode)
+    return Trip(key, title, map_code, start, end, scale, color_mode, "scale" in config)
 
 
 def load_trips(path=DEFAULT_TRIP_FILE):

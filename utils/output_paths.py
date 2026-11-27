@@ -27,7 +27,9 @@ def build_output_path(
         stem = args.name
 
     else:
-        stem = f"{args.map}_{args.scale}"
+        dpi = getattr(args, "dpi", None) if extension == "png" else None
+        suffix = args.scale if dpi is None else dpi // 100 if dpi % 100 == 0 else f"{dpi}dpi"
+        stem = f"{args.map}_{suffix}"
 
         if args.date:
             stem += f"_{args.date.isoformat()}"

@@ -1,0 +1,37 @@
+from argparse import Namespace
+from pathlib import Path
+
+import pytest
+
+from main import parse_args
+from metadata.meta_loader import MetaLoader
+from plotting.resolution import required_dpi, resolve_png_dpi
+from utils.output_paths import build_output_path
+
+
+def test_map_specific_dpi():
+    root = Path(__file__).resolve().parents[1]
+    de = MetaLoader(str(root / "de")).load()
+    eu = MetaLoader(str(root / "eu")).load()
+    assert required_dpi(eu) > required_dpi(de) >= 300
+    assert required_dpi(eu) <= 600
+    args = parse_args(["-m", "eu"])
+    assert resolve_png_dpi(eu, args) == required_dpi(eu)
+    assert resolve_png_dpi(eu, parse_args(["--preview"])) == 100
+    assert resolve_png_dpi(eu, parse_args(["-s", "5"])) == 500
+    assert resolve_png_dpi(eu, parse_args(["--dpi", "375"])) == 375
+
+
+@pytest.mark.parametrize("argv", [
+    ["--dpi", "50"], ["--dpi", "601"], ["--dpi", "400", "-s", "3"],
+    ["--dpi", "400", "--preview"], ["--dpi", "400", "-o", "mp4"],
+    ["--dpi", "400", "--stats"],
+])
+def test_invalid_dpi(argv):
+    with pytest.raises(SystemExit):
+        parse_args(argv)
+
+
+def test_dpi_filename():
+    args = parse_args(["-m", "eu", "--dpi", "375"])
+    assert build_output_path(args, "png") == Path("plots/eu_375dpi.png")
