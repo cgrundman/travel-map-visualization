@@ -35,3 +35,12 @@ def test_invalid_dpi(argv):
 def test_dpi_filename():
     args = parse_args(["-m", "eu", "--dpi", "375"])
     assert build_output_path(args, "png") == Path("plots/eu_375dpi.png")
+
+
+@pytest.mark.parametrize("code, expected", [("de", 325), ("eu", 425), ("us", 350), ("ir", 350)])
+def test_final_map_label_configuration(code, expected):
+    root = Path(__file__).resolve().parents[1]
+    metadata = MetaLoader(str(root / code)).load()
+    assert metadata["Labels"]["Grid"]["Enabled"] is True
+    assert metadata["Labels"]["Typography"]["Font Size"] > 0
+    assert required_dpi(metadata) == expected

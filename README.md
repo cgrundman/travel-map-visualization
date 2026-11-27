@@ -299,6 +299,8 @@ Map Data and Shapefiles:
 [MIT](https://choosealicense.com/licenses/mit/)
 ### Grid-based labels
 
-Germany defaults to grid placement. Other maps can opt in using `--label-placement grid`. Existing label coordinates are preferred positions; add optional `label_locked=true` to a CSV row to prevent automatic movement. The algorithm preserves non-conflicting originals, tries nearest grid offsets for collisions, and prints unresolved names without hiding labels. Use `--label-placement manual` for the previous positions. `--label-debug` outlines label footprints in blue (original), green (moved) or red (unresolved).
+All four maps default to grid placement. Use `--label-placement grid` to select it explicitly. Existing label coordinates are preferred positions; add optional `label_locked=true` to a CSV row to prevent automatic movement. The algorithm preserves non-conflicting originals, tries nearest grid offsets for collisions, and prints unresolved names without hiding labels. Use `--label-placement manual` for the previous positions. `--label-debug` outlines label footprints in blue (original), green (moved) or red (unresolved).
 
 Automatic DPI uses the measured height of the configured font’s representative glyph (default `x`), a target pixel height, and rounded DPI steps within map-specific bounds. This improves native-resolution legibility; it does not enlarge labels relative to the map.
+
+See [the cartography review](docs/cartography-review.md) for map-specific settings and known dense-label limitations.
