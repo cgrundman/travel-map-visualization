@@ -5,6 +5,7 @@ import numpy as np
 import pandas as pd
 
 from plotting.label_layout import Label
+from plotting.typography import effective_typography
 
 
 LABEL_MODES = ("none", "active", "period", "all")
@@ -62,7 +63,7 @@ class DestinationRenderer:
         }
 
         self.typography.update(
-            labels.get("Typography", {})
+            effective_typography(labels)
         )
 
     def begin_frame(self):

@@ -304,3 +304,9 @@ All four maps default to grid placement. Use `--label-placement grid` to select 
 Automatic DPI uses the measured height of the configured font’s representative glyph (default `x`), a target pixel height, and rounded DPI steps within map-specific bounds. This improves native-resolution legibility; it does not enlarge labels relative to the map.
 
 See [the cartography review](docs/cartography-review.md) for map-specific settings and known dense-label limitations.
+
+Optional grid-derived typography: set `Labels.Grid.Glyph Height Ratio` (for
+example `0.8`) to derive font size from `Cell Height`. `Fit Text` defaults to
+`Hg` (ascenders and descenders); DPI uses its separate lowercase `x` sample.
+The collision footprint still includes the full text extent, outline and padding.
+Without a ratio, the existing explicit font size is retained.

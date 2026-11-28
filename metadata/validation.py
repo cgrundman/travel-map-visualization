@@ -120,6 +120,13 @@ def validate_metadata(meta):
             _require(_number(value) and (value > 0 if field.startswith("Cell") else value >= 0),
                      f"Labels.Grid.{field}", "invalid grid dimension")
 
+    if "Glyph Height Ratio" in grid:
+        ratio = grid["Glyph Height Ratio"]
+        _require(_number(ratio) and 0 < ratio <= 1, "Labels.Grid.Glyph Height Ratio", "must be in (0, 1]")
+    if "Fit Text" in grid:
+        _require(isinstance(grid["Fit Text"], str) and bool(grid["Fit Text"].strip()),
+                 "Labels.Grid.Fit Text", "must be nonempty")
+
     for index, expansion in enumerate(meta["Expansions"]):
         field = f"Expansions[{index}]"
         coords = expansion.get("Coords")

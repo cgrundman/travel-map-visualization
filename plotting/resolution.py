@@ -1,24 +1,13 @@
 """Derive raster DPI from the map's smallest configured destination text."""
 
 from math import ceil
-from matplotlib.font_manager import FontProperties
-from matplotlib.textpath import TextPath
-
-
-def glyph_height_points(typography, sample="x"):
-    """Measure a representative visible glyph in physical font points."""
-    prop = FontProperties(
-        family=typography.get("Font Family", "DejaVu Sans"),
-        weight=typography.get("Font Weight", "normal"),
-        size=typography.get("Font Size", 5.5),
-    )
-    return TextPath((0, 0), sample, prop=prop, usetex=False).get_extents().height
+from plotting.typography import effective_typography, glyph_height_points
 
 
 def required_dpi(metadata):
     """Round up to a DPI step, subject to configurable output bounds."""
     config = metadata.get("Rendering", {})
-    typography = metadata["Labels"].get("Typography", {})
+    typography = effective_typography(metadata["Labels"])
     height = glyph_height_points(typography, config.get("Measurement Text", "x"))
     if height <= 0:
         raise ValueError("Label measurement glyph must have positive height.")
