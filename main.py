@@ -85,6 +85,9 @@ def parse_args(argv=None):
 
     parser.add_argument("--label-placement", choices=("manual", "grid"),
                         help="Override the map label placement strategy.")
+    parser.add_argument("--calibrate-labels", action="store_true",
+                        help="Compare annual label grid/font configurations in local previews.")
+
     parser.add_argument("--label-debug", action="store_true",
                         help="Draw measured label footprints in PNG output.")
 
@@ -252,6 +255,12 @@ def parse_args(argv=None):
     )
 
     args = parser.parse_args(argv)
+
+    if args.calibrate_labels:
+        require_only_options(parser, args, {"map", "year", "calibrate_labels", "output_dir", "category"},
+                             "--calibrate-labels")
+        if args.year is None:
+            parser.error("--calibrate-labels requires --year.")
 
     if args.dpi is not None and (args.scale is not None or args.preview or args.output == "mp4"):
         parser.error("--dpi applies to PNG output and cannot be combined with --scale or --preview.")
@@ -506,6 +515,11 @@ def main():
 
     if args.category and points_gdf.empty:
         raise SystemExit("No destinations match the selected categories.")
+
+    if args.calibrate_labels:
+        from plotting.calibration import calibrate_labels
+        calibrate_labels(points_gdf, args)
+        return
 
     render_maps(points_gdf, args)
 

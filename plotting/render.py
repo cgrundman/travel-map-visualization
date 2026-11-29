@@ -29,14 +29,14 @@ def render_maps(points_gdf, args):
         )
 
 
-def render_single_map(points_gdf, args, assets=None):
+def render_single_map(points_gdf, args, assets=None, metadata=None):
     """Render an individual map request."""
 
     if args.output in ("mp4", "both"):
         require_ffmpeg()
 
     args = Namespace(**vars(args))
-    meta_data = MetaLoader(args.map).load()
+    meta_data = MetaLoader(args.map).load() if metadata is None else metadata
     if args.output in ("png", "both"):
         args.dpi = resolve_png_dpi(meta_data, args)
         print(f"PNG resolution: {args.dpi} DPI")
@@ -97,6 +97,9 @@ def render_single_map(points_gdf, args, assets=None):
             points_gdf,
             video_args,
         )
+
+
+    return manager.label_report
 
 
 def render_static(manager, points, args):

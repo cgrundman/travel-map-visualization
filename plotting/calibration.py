@@ -1,0 +1,60 @@
+"""Compare grid/font candidates using identical annual map data and preview DPI."""
+
+import csv
+from copy import deepcopy
+from argparse import Namespace
+from pathlib import Path
+
+from analysis.map_filters import annual_destinations
+from metadata.meta_loader import MetaLoader
+from plotting.assets import AssetCache
+from plotting.render import render_single_map
+from plotting.resolution import required_dpi
+from plotting.typography import effective_typography
+
+
+def candidates(metadata, heights=(4, 5, 6), ratios=(.7, .8)):
+    """Include a baseline and vary height and ratio independently."""
+    yield "baseline", deepcopy(metadata)
+    for height in heights:
+        for ratio in ratios:
+            config = deepcopy(metadata)
+            config["Labels"].setdefault("Grid", {}).update({
+                "Enabled": True, "Cell Height": height, "Cell Width": height / 2,
+                "Glyph Height Ratio": ratio,
+            })
+            yield f"h{height:g}_r{round(ratio * 100)}", config
+
+
+def calibrate_labels(points, args):
+    if not annual_destinations(points, args.year)["date"].notna().any():
+        raise SystemExit("No visited destinations in the calibration year.")
+    original = MetaLoader(args.map).load()
+    directory = (args.output_dir or Path("previews/calibration")) / f"{args.map}_{args.year}"
+    directory.mkdir(parents=True, exist_ok=True)
+    assets = AssetCache()
+    rows = []
+    for name, metadata in candidates(original):
+        request = Namespace(**vars(args))
+        request.preview = True
+        request.scale = 1
+        request.dpi = None
+        request.output_dir = directory
+        request.name = name
+        request.label_placement = "grid"
+        request.label_debug = True
+        report = render_single_map(points, request, assets=assets, metadata=metadata)
+        grid = metadata["Labels"]["Grid"]
+        typography = effective_typography(metadata["Labels"])
+        rows.append({"candidate": name, "cell_width_pt": grid["Cell Width"],
+                     "cell_height_pt": grid["Cell Height"], "glyph_ratio": grid.get("Glyph Height Ratio", ""),
+                     "font_size_pt": round(typography.get("Font Size", 5.5), 3),
+                     "required_dpi": required_dpi(metadata), "labels": report["placed"],
+                     "moved": report["moved"], "unresolved": len(report["unresolved"]),
+                     "unresolved_names": " | ".join(report["unresolved"])})
+    with (directory / "comparison.csv").open("w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    print(f"Calibration previews and comparison saved to {directory}")
+    return rows

@@ -310,3 +310,8 @@ example `0.8`) to derive font size from `Cell Height`. `Fit Text` defaults to
 `Hg` (ascenders and descenders); DPI uses its separate lowercase `x` sample.
 The collision footprint still includes the full text extent, outline and padding.
 Without a ratio, the existing explicit font size is retained.
+
+Compare the existing typography with six grid/font candidates using
+`python main.py -m de --year 2025 --calibrate-labels`. The 100 DPI diagnostic
+images and `comparison.csv` are written under `previews/calibration/de_2025/`.
+The utility does not edit map metadata. Re-running replaces these named previews.
