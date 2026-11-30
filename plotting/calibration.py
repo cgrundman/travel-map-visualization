@@ -51,6 +51,9 @@ def calibrate_labels(points, args):
                      "font_size_pt": round(typography.get("Font Size", 5.5), 3),
                      "required_dpi": required_dpi(metadata), "labels": report["placed"],
                      "moved": report["moved"], "unresolved": len(report["unresolved"]),
+                     **{metric: round(report[metric], 3) for metric in (
+                         "conflicting_labels", "overlap_pairs", "obstacle_conflicts", "leader_lines",
+                         "mean_displacement_pt", "max_displacement_pt")},
                      "unresolved_names": " | ".join(report["unresolved"])})
     with (directory / "comparison.csv").open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=list(rows[0]))

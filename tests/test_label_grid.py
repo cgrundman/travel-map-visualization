@@ -77,3 +77,9 @@ def test_real_axes_moves_only_conflict():
         assert tuple(b.get_position()) != (5, 5)
     finally:
         plt.close(fig)
+
+
+def test_final_conflicts_counts_both_labels_and_obstacles():
+    from plotting.label_layout import final_conflicts
+    boxes = [Box(0, 0, 5, 5), Box(4, 4, 6, 6), Box(20, 20, 25, 25)]
+    assert final_conflicts(boxes, [False, False, True]) == (1, {0, 1, 2})

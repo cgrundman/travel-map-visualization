@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from math import hypot
+from itertools import combinations
 
 from matplotlib.patches import Rectangle
 
@@ -74,6 +75,17 @@ def _diagnostic_box(ax, box, color):
     ))
 
 
+def final_conflicts(boxes, obstacle_flags):
+    """Count final overlapping pairs and all affected labels (not only failed placements)."""
+    affected = {i for i, flag in enumerate(obstacle_flags) if flag}
+    pairs = 0
+    for (i, a), (j, b) in combinations(enumerate(boxes), 2):
+        if a.intersects(b):
+            pairs += 1
+            affected.update((i, j))
+    return pairs, affected
+
+
 def layout_labels(fig, labels, markers, cropping, settings, automatic=True, debug=False):
     """Resolve labels after all axis limits and inset positions are finalized."""
     fig.draw_without_rendering()
@@ -84,7 +96,9 @@ def layout_labels(fig, labels, markers, cropping, settings, automatic=True, debu
     maximum = settings.get("Maximum Displacement", 24)
     padding = settings.get("Padding", 1)
     leader = settings.get("Leader Threshold", 10)
-    report = {"placed": 0, "moved": 0, "unresolved": []}
+    report = {"placed": 0, "moved": 0, "unresolved": [], "overlap_pairs": 0,
+              "conflicting_labels": 0, "obstacle_conflicts": 0, "leader_lines": 0,
+              "total_displacement_pt": 0.0, "max_displacement_pt": 0.0, "axes": []}
 
     for ax in fig.axes:
         candidates = [label for label in labels if label.artist.axes is ax]
@@ -92,6 +106,10 @@ def layout_labels(fig, labels, markers, cropping, settings, automatic=True, debu
             continue
         bounds = visible_axes_bounds(ax, cropping)
         if bounds is None:
+            report["placed"] += len(candidates)
+            report["unresolved"].extend(label.artist.get_text() for label in candidates)
+            report["conflicting_labels"] += len(candidates)
+            report["obstacle_conflicts"] += len(candidates)
             continue
         grid = OccupancyGrid(bounds, width, height)
         artists = {label.artist for label in candidates}
@@ -116,10 +134,20 @@ def layout_labels(fig, labels, markers, cropping, settings, automatic=True, debu
         boxes = [measure_text(label.artist, renderer, dpi, padding,
                               settings.get("Outline Width", 0))
                  for label in candidates]
-        placements = place_boxes(grid, boxes,
+        # Keep the obstacle index intact for final collision auditing.
+        from copy import deepcopy
+        placements = place_boxes(deepcopy(grid), boxes,
                                  {i for i, label in enumerate(candidates) if label.locked},
                                  maximum, automatic=automatic)
-        for label, box, (dx, dy, unresolved) in zip(candidates, boxes, placements):
+        final = [box.translated(dx, dy) for box, (dx, dy, _) in zip(boxes, placements)]
+        blocked = [grid.conflicts(box) for box in final]
+        pair_count, affected = final_conflicts(final, blocked)
+        report["overlap_pairs"] += pair_count
+        report["conflicting_labels"] += len(affected)
+        report["obstacle_conflicts"] += sum(blocked)
+        report["axes"].append({"axis": fig.axes.index(ax), "labels": len(candidates),
+                               "conflicting_labels": len(affected), "overlap_pairs": pair_count})
+        for i, (label, box, (dx, dy, unresolved)) in enumerate(zip(candidates, boxes, placements)):
             artist = label.artist
             report["placed"] += 1
             if unresolved:
@@ -130,7 +158,11 @@ def layout_labels(fig, labels, markers, cropping, settings, automatic=True, debu
                 position = ax.transData.inverted().transform(shifted)
                 artist.set_position(position)
                 report["moved"] += 1
-                if hypot(dx, dy) >= leader:
+                distance = hypot(dx, dy)
+                report["total_displacement_pt"] += distance
+                report["max_displacement_pt"] = max(report["max_displacement_pt"], distance)
+                if distance >= leader:
+                    report["leader_lines"] += 1
                     ax.annotate("", xy=(label.longitude, label.latitude), xytext=position,
                                 arrowprops={"arrowstyle": "-", "color": artist.get_color(),
                                             "linewidth": .45, "alpha": .65,
@@ -138,5 +170,6 @@ def layout_labels(fig, labels, markers, cropping, settings, automatic=True, debu
                                 zorder=artist.get_zorder()-1, annotation_clip=True)
             if debug:
                 _diagnostic_box(ax, box.translated(dx, dy),
-                                "#d02020" if unresolved else "#189748" if dx or dy else "#2377bf")
+                                "#d02020" if i in affected else "#189748" if dx or dy else "#2377bf")
+    report["mean_displacement_pt"] = report["total_displacement_pt"] / max(report["placed"], 1)
     return report

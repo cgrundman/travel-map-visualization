@@ -315,3 +315,9 @@ Compare the existing typography with six grid/font candidates using
 `python main.py -m de --year 2025 --calibrate-labels`. The 100 DPI diagnostic
 images and `comparison.csv` are written under `previews/calibration/de_2025/`.
 The utility does not edit map metadata. Re-running replaces these named previews.
+
+Calibration reports both failed placements (`unresolved`) and actual final
+conflicts (`conflicting_labels`, `overlap_pairs`, `obstacle_conflicts`), plus
+leader counts and mean/max movement in points. Red diagnostic rectangles now
+mark all final conflict participants, including labels affected by a failed
+neighbor. Mean displacement includes stationary labels.
