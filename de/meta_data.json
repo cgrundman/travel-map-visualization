@@ -534,7 +534,7 @@
         "grid_lines": "#2a4142"
     },
     "Labels": {
-        "Grid": {"Enabled": true, "Cell Width": 3, "Cell Height": 6, "Maximum Displacement": 36, "Padding": 0.65, "Leader Threshold": 12},
+        "Grid": {"Enabled": true, "Cell Width": 3.0, "Cell Height": 6, "Glyph Height Ratio": 0.8, "Maximum Displacement": 36, "Padding": 0.65, "Leader Threshold": 12},
         "Start Longitude": 4.7,
         "Start Latitude": 47.2,
         "Vertical Spacing": 0.069,

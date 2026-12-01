@@ -166,7 +166,7 @@
     },
     "Labels": {
         "Typography": {"Font Size": 5.5, "Font Family": "DejaVu Sans", "Font Weight": "normal", "Font Color": "#f0e5cc", "Outline Width": 0.8, "Outline Color": "#30271e", "Horizontal Alignment": "center", "Vertical Alignment": "center"},
-        "Grid": {"Enabled": true, "Cell Width": 3, "Cell Height": 6, "Maximum Displacement": 36, "Padding": 0.65, "Leader Threshold": 12},
+        "Grid": {"Enabled": true, "Cell Width": 2.0, "Cell Height": 4, "Glyph Height Ratio": 0.7, "Maximum Displacement": 36, "Padding": 0.65, "Leader Threshold": 12},
         "Start Longitude": -131, 
         "Start Latitude": 23.7,
         "Vertical Spacing": 0.35,

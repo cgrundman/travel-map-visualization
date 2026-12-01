@@ -37,10 +37,10 @@ def test_dpi_filename():
     assert build_output_path(args, "png") == Path("plots/eu_375dpi.png")
 
 
-@pytest.mark.parametrize("code, expected", [("de", 325), ("eu", 425), ("us", 350), ("ir", 350)])
+@pytest.mark.parametrize("code, expected", [("de", 375), ("eu", 500), ("us", 600), ("ir", 550)])
 def test_final_map_label_configuration(code, expected):
     root = Path(__file__).resolve().parents[1]
     metadata = MetaLoader(str(root / code)).load()
     assert metadata["Labels"]["Grid"]["Enabled"] is True
-    assert metadata["Labels"]["Typography"]["Font Size"] > 0
+    assert metadata["Labels"]["Grid"]["Glyph Height Ratio"] > 0
     assert required_dpi(metadata) == expected

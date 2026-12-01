@@ -46,3 +46,21 @@ positions; the diagnostic marks them red and the console lists their names.
 
 Use `--label-placement manual` to compare with the original placement. Use
 `--label-debug` only for local diagnostic renders; keep generated maps out of Git.
+
+## Grid-derived typography calibration (commit 60)
+
+The original table above records the commit 56 baseline. The new defaults are
+selected from the 100 DPI annual calibration (baseline and 4/5/6 pt cell heights
+with 70/80% glyph fill). The font size is now derived, not independently fixed.
+
+| Map | Grid height × width (pt) | Glyph fill | Font size (pt) | Auto DPI |
+| --- | --- | ---: | ---: | ---: |
+| DE | 6 × 3 | 80% | 5.123 | 375 |
+| EU | 5 × 2.5 | 70% | 3.735 | 500 |
+| US | 4 × 2 | 70% | 2.988 | 600 (cap) |
+| IR | 4 × 2 | 80% | 3.415 | 550 |
+
+Germany retains substantial label size while reducing movement; the denser
+US and Iran maps benefit from smaller text. Europe has a persistent microstate
+inset limitation which smaller global typography alone does not solve. These
+are initial map-specific defaults, not a proof of globally optimal placement.
