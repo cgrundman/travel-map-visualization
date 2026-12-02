@@ -21,6 +21,7 @@ from plotting.assets import AssetCache
 from plotting.canvas import defer_canvas_draws
 from plotting.destinations import DestinationRenderer
 from plotting.label_layout import layout_labels
+from plotting.typography import effective_typography, expansion_labels
 from plotting.regions import (
     calculate_regional_ratios,
     resolve_color_mode,
@@ -82,6 +83,8 @@ class PlotManager:
         self.label_placement = label_placement or ("grid" if self.grid_settings.get("Enabled", False) else "manual")
         self.label_debug = label_debug
         self.label_report = None
+        self.inset_grid_settings = {}
+        self.inset_axes_indices = {}
         self.borders = meta_data["Borders"]
         self.expansion_props = meta_data["Expanion Properties"]
 
@@ -116,6 +119,9 @@ class PlotManager:
 
     def _render_figure(self, fig, ax, current_date, output_path):
         self.destination_renderer.begin_frame()
+        self.inset_grid_settings = {}
+        self.inset_axes_indices = {}
+        self.label_report = None
         # Prepare destination data
         self.points_working = self.points_gdf.copy(deep=True)
 
@@ -361,7 +367,7 @@ class PlotManager:
 
     def _plot_expansions(self, ax, current_date, points_gdf, zorder):
 
-        for expansion in self.expansions:
+        for index, expansion in enumerate(self.expansions):
         
             xmin, xmax, ymin, ymax = expansion["Coords"]
             bbox_to_anchor = expansion["bbox_to_anchor"]
@@ -405,11 +411,17 @@ class PlotManager:
                 ymin:ymax
             ].copy()
 
+            local_labels = expansion_labels(self.labels, expansion)
+            local_typography = effective_typography(local_labels)
+            self.inset_grid_settings[ax_inset] = {**local_labels.get("Grid", {}),
+                "Outline Width": local_typography.get("Outline Width", self.destination_renderer.typography["Outline Width"])}
+            self.inset_axes_indices[ax_inset] = index
             self.destination_renderer.render(
                 ax_inset,
                 points_in_expansion,
                 current_date,
                 zorder=zorder + 4,
+                typography=local_typography,
             )
 
             ax_inset.set_facecolor(self.colors["bg_water"])
@@ -598,7 +610,10 @@ class PlotManager:
                     fig, self.destination_renderer.frame_labels,
                     self.destination_renderer.frame_markers, self.plotting["Cropping"],
                     settings, automatic=self.label_placement == "grid", debug=self.label_debug,
+                    axis_settings=self.inset_grid_settings,
                 )
+                for entry in self.label_report["axes"]:
+                    entry["expansion"] = self.inset_axes_indices.get(fig.axes[entry["axis"]])
                 print(f"Label layout: {self.label_report['placed']} labels, "
                       f"{self.label_report['moved']} moved, "
                       f"{len(self.label_report['unresolved'])} unresolved")

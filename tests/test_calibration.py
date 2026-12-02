@@ -23,3 +23,13 @@ def test_calibration_arguments():
 def test_invalid_calibration_arguments(argv):
     with pytest.raises(SystemExit):
         parse_args(["--calibrate-labels", *argv])
+
+
+def test_expansion_candidates_leave_main_map_unchanged():
+    metadata = {"Labels": {"Grid": {"Cell Height": 6}}, "Expansions": [{}]}
+    options = list(candidates(metadata, expansion_index=0))
+    assert options[1][1]["Labels"] == metadata["Labels"]
+    assert options[1][1]["Expansions"][0]["Labels"]["Grid"]["Cell Height"] == 4
+    assert metadata["Expansions"] == [{}]
+    args = parse_args(["-m", "eu", "--year", "2026", "--calibrate-labels", "--calibrate-expansion", "0"])
+    assert args.calibrate_expansion == 0

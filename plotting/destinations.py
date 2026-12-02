@@ -70,7 +70,7 @@ class DestinationRenderer:
         self.frame_labels.clear()
         self.frame_markers.clear()
 
-    def render(self, ax, points, current_date, zorder):
+    def render(self, ax, points, current_date, zorder, typography=None):
         """Draw destinations on either the main axes or an inset."""
         if points.empty:
             return
@@ -88,7 +88,7 @@ class DestinationRenderer:
             if not markers.empty:
                 self._plot_points(ax, markers, status, zorder)
         if labelled.any():
-            self._plot_labels(ax, points.loc[labelled], zorder + 1)
+            self._plot_labels(ax, points.loc[labelled], zorder + 1, typography)
 
     def _plot_points(self, ax, points, status, zorder):
         if points.empty:
@@ -107,10 +107,10 @@ class DestinationRenderer:
             zorder=zorder,
         )
 
-    def _plot_labels(self, ax, points, zorder):
+    def _plot_labels(self, ax, points, zorder, typography=None):
         """Render destination labels using map typography."""
 
-        style = self.typography
+        style = {**self.typography, **(typography or {})}
 
         for _, location in points.sort_values(
             "latitude",

@@ -50,6 +50,36 @@ def _font(style, field, size, family, weight):
             raise ValueError(f"{field}: invalid font weight") from exc
 
 
+def _validate_label_style(config, field):
+    _require(isinstance(config, dict), field, "must be an object")
+    typography = config.get("Typography", {})
+    _font(typography, f"{field}.Typography", "Font Size", "Font Family", "Font Weight")
+    for color in ("Font Color", "Outline Color"):
+        if color in typography:
+            _color(typography[color], f"{field}.Typography.{color}")
+    if "Outline Width" in typography:
+        width = typography["Outline Width"]
+        _require(_number(width) and width >= 0, f"{field}.Typography", "Outline Width must be nonnegative")
+
+    grid = config.get("Grid", {})
+    _require(isinstance(grid, dict), f"{field}.Grid", "must be an object")
+    if "Enabled" in grid:
+        _require(isinstance(grid["Enabled"], bool), f"{field}.Grid.Enabled", "must be a boolean")
+    for dimension in ("Cell Width", "Cell Height", "Maximum Displacement", "Padding", "Leader Threshold"):
+        if dimension in grid:
+            value = grid[dimension]
+            _require(_number(value) and (value > 0 if dimension.startswith("Cell") else value >= 0),
+                     f"{field}.Grid.{dimension}", "invalid grid dimension")
+
+    if "Glyph Height Ratio" in grid:
+        ratio = grid["Glyph Height Ratio"]
+        _require(_number(ratio) and 0 < ratio <= 1, f"{field}.Grid.Glyph Height Ratio", "must be in (0, 1]")
+    if "Fit Text" in grid:
+        _require(isinstance(grid["Fit Text"], str) and bool(grid["Fit Text"].strip()),
+                 f"{field}.Grid.Fit Text", "must be nonempty")
+
+
+
 def validate_metadata(meta):
     """Raise a field-specific error for invalid rendering configuration."""
     names = set()
@@ -89,14 +119,7 @@ def validate_metadata(meta):
 
     labels(meta["Text"], "Text")
 
-    typography = meta["Labels"].get("Typography", {})
-    _font(typography, "Labels.Typography", "Font Size", "Font Family", "Font Weight")
-    for color in ("Font Color", "Outline Color"):
-        if color in typography:
-            _color(typography[color], f"Labels.Typography.{color}")
-    if "Outline Width" in typography:
-        width = typography["Outline Width"]
-        _require(_number(width) and width >= 0, "Labels.Typography", "Outline Width must be nonnegative")
+    _validate_label_style(meta["Labels"], "Labels")
 
     rendering = meta.get("Rendering", {})
     _require(isinstance(rendering, dict), "Rendering", "must be an object")
@@ -110,25 +133,10 @@ def validate_metadata(meta):
         _require(isinstance(rendering["Measurement Text"], str) and bool(rendering["Measurement Text"].strip()),
                  "Rendering.Measurement Text", "must be nonempty")
 
-    grid = meta["Labels"].get("Grid", {})
-    _require(isinstance(grid, dict), "Labels.Grid", "must be an object")
-    if "Enabled" in grid:
-        _require(isinstance(grid["Enabled"], bool), "Labels.Grid.Enabled", "must be a boolean")
-    for field in ("Cell Width", "Cell Height", "Maximum Displacement", "Padding", "Leader Threshold"):
-        if field in grid:
-            value = grid[field]
-            _require(_number(value) and (value > 0 if field.startswith("Cell") else value >= 0),
-                     f"Labels.Grid.{field}", "invalid grid dimension")
-
-    if "Glyph Height Ratio" in grid:
-        ratio = grid["Glyph Height Ratio"]
-        _require(_number(ratio) and 0 < ratio <= 1, "Labels.Grid.Glyph Height Ratio", "must be in (0, 1]")
-    if "Fit Text" in grid:
-        _require(isinstance(grid["Fit Text"], str) and bool(grid["Fit Text"].strip()),
-                 "Labels.Grid.Fit Text", "must be nonempty")
-
     for index, expansion in enumerate(meta["Expansions"]):
         field = f"Expansions[{index}]"
+        if "Labels" in expansion:
+            _validate_label_style(expansion["Labels"], f"{field}.Labels")
         coords = expansion.get("Coords")
         _require(_numbers(coords, 4) and coords[0] < coords[1] and coords[2] < coords[3],
                  field, "Coords must contain increasing longitude and latitude bounds")

@@ -85,6 +85,8 @@ def parse_args(argv=None):
 
     parser.add_argument("--label-placement", choices=("manual", "grid"),
                         help="Override the map label placement strategy.")
+    parser.add_argument("--calibrate-expansion", type=int, metavar="INDEX",
+                        help="Calibrate a single expansion (zero-based metadata index).")
     parser.add_argument("--calibrate-labels", action="store_true",
                         help="Compare annual label grid/font configurations in local previews.")
 
@@ -256,8 +258,10 @@ def parse_args(argv=None):
 
     args = parser.parse_args(argv)
 
+    if args.calibrate_expansion is not None and (not args.calibrate_labels or args.calibrate_expansion < 0):
+        parser.error("--calibrate-expansion requires --calibrate-labels and a nonnegative index.")
     if args.calibrate_labels:
-        require_only_options(parser, args, {"map", "year", "calibrate_labels", "output_dir", "category"},
+        require_only_options(parser, args, {"map", "year", "calibrate_labels", "calibrate_expansion", "output_dir", "category"},
                              "--calibrate-labels")
         if args.year is None:
             parser.error("--calibrate-labels requires --year.")

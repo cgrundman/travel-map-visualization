@@ -20,3 +20,15 @@ def test_smaller_grid_needs_higher_dpi():
     large = required_dpi(metadata)
     metadata["Labels"]["Grid"]["Cell Height"] = 4
     assert required_dpi(metadata) > large
+
+
+def test_expansion_inherits_and_overrides_grid_typography():
+    from plotting.typography import expansion_labels
+    base = {"Grid": {"Cell Height": 6, "Cell Width": 3, "Glyph Height Ratio": .8},
+            "Typography": {"Font Size": 5.5, "Font Color": "red"}}
+    local = expansion_labels(base, {"Labels": {"Grid": {"Cell Height": 4}}})
+    assert local["Grid"]["Cell Width"] == 3
+    assert glyph_height_points(effective_typography(local), "Hg") == pytest.approx(3.2)
+    assert base["Grid"]["Cell Height"] == 6
+    explicit = expansion_labels(base, {"Labels": {"Typography": {"Font Size": 4}}})
+    assert effective_typography(explicit)["Font Size"] == 4

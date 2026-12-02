@@ -321,3 +321,15 @@ conflicts (`conflicting_labels`, `overlap_pairs`, `obstacle_conflicts`), plus
 leader counts and mean/max movement in points. Red diagnostic rectangles now
 mark all final conflict participants, including labels affected by a failed
 neighbor. Mean displacement includes stationary labels.
+
+Individual expansion entries can override inherited `Labels.Grid` and
+`Labels.Typography` values. For example, inside an expansion object:
+
+```json
+"Labels": {"Grid": {"Cell Height": 4, "Cell Width": 2, "Glyph Height Ratio": 0.8}}
+```
+
+Compare only one inset's settings using `--calibrate-labels --calibrate-expansion 0`
+with an annual map (zero-based index in `Expansions`). The comparison includes
+per-axis conflict metrics and identifies the corresponding expansion index.
+The global placement switch applies to all axes; the inset overrides its dimensions.

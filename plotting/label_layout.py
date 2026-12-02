@@ -86,21 +86,22 @@ def final_conflicts(boxes, obstacle_flags):
     return pairs, affected
 
 
-def layout_labels(fig, labels, markers, cropping, settings, automatic=True, debug=False):
+def layout_labels(fig, labels, markers, cropping, settings, automatic=True, debug=False, axis_settings=None):
     """Resolve labels after all axis limits and inset positions are finalized."""
     fig.draw_without_rendering()
     renderer = fig.canvas.get_renderer()
     dpi = fig.dpi
-    width = settings.get("Cell Width", 4)
-    height = settings.get("Cell Height", 8)
-    maximum = settings.get("Maximum Displacement", 24)
-    padding = settings.get("Padding", 1)
-    leader = settings.get("Leader Threshold", 10)
     report = {"placed": 0, "moved": 0, "unresolved": [], "overlap_pairs": 0,
               "conflicting_labels": 0, "obstacle_conflicts": 0, "leader_lines": 0,
               "total_displacement_pt": 0.0, "max_displacement_pt": 0.0, "axes": []}
 
     for ax in fig.axes:
+        local = (axis_settings or {}).get(ax, settings)
+        width = local.get("Cell Width", 4)
+        height = local.get("Cell Height", 8)
+        maximum = local.get("Maximum Displacement", 24)
+        padding = local.get("Padding", 1)
+        leader = local.get("Leader Threshold", 10)
         candidates = [label for label in labels if label.artist.axes is ax]
         if not candidates:
             continue
@@ -132,7 +133,7 @@ def layout_labels(fig, labels, markers, cropping, settings, automatic=True, debu
                 grid.reserve(Box(x-radius, y-radius, x+radius, y+radius).padded(padding))
 
         boxes = [measure_text(label.artist, renderer, dpi, padding,
-                              settings.get("Outline Width", 0))
+                              local.get("Outline Width", 0))
                  for label in candidates]
         # Keep the obstacle index intact for final collision auditing.
         from copy import deepcopy
