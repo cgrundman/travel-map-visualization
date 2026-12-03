@@ -85,6 +85,8 @@ def parse_args(argv=None):
 
     parser.add_argument("--label-placement", choices=("manual", "grid"),
                         help="Override the map label placement strategy.")
+    parser.add_argument("--profile-render", action="store_true",
+                        help="Print layer, layout and PNG export timing.")
     parser.add_argument("--calibrate-expansion", type=int, metavar="INDEX",
                         help="Calibrate a single expansion (zero-based metadata index).")
     parser.add_argument("--calibrate-labels", action="store_true",
@@ -261,13 +263,16 @@ def parse_args(argv=None):
     if args.calibrate_expansion is not None and (not args.calibrate_labels or args.calibrate_expansion < 0):
         parser.error("--calibrate-expansion requires --calibrate-labels and a nonnegative index.")
     if args.calibrate_labels:
-        require_only_options(parser, args, {"map", "year", "calibrate_labels", "calibrate_expansion", "output_dir", "category"},
+        require_only_options(parser, args, {"map", "year", "calibrate_labels", "calibrate_expansion", "output_dir", "category", "profile_render"},
                              "--calibrate-labels")
         if args.year is None:
             parser.error("--calibrate-labels requires --year.")
 
     if args.dpi is not None and (args.scale is not None or args.preview or args.output == "mp4"):
         parser.error("--dpi applies to PNG output and cannot be combined with --scale or --preview.")
+
+    if args.profile_render and (args.output != "png" or any((args.stats, args.remaining, args.annual, args.monthly, args.csv, args.chart, args.submap, args.cumulative))):
+        parser.error("--profile-render requires PNG map rendering.")
 
     if args.label_debug and args.output != "png":
         parser.error("--label-debug requires PNG output.")
@@ -285,7 +290,7 @@ def parse_args(argv=None):
 
     if args.list_trips or args.all_trips:
         allowed = {"trip_file", "list_trips"} if args.list_trips else {
-            "trip_file", "all_trips", "scale", "color_mode", "output_dir", "labels", "preview", "category", "label_placement", "label_debug", "dpi"
+            "trip_file", "all_trips", "scale", "color_mode", "output_dir", "labels", "preview", "category", "label_placement", "label_debug", "dpi", "profile_render"
         }
         mode = "--list-trips" if args.list_trips else "--all-trips"
         require_only_options(parser, args, allowed, mode)

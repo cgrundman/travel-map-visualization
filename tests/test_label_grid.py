@@ -83,3 +83,12 @@ def test_final_conflicts_counts_both_labels_and_obstacles():
     from plotting.label_layout import final_conflicts
     boxes = [Box(0, 0, 5, 5), Box(4, 4, 6, 6), Box(20, 20, 25, 25)]
     assert final_conflicts(boxes, [False, False, True]) == (1, {0, 1, 2})
+
+
+def test_grid_copy_is_independent():
+    grid = OccupancyGrid(Box(0, 0, 30, 30), 5, 5)
+    grid.reserve(Box(0, 0, 3, 3))
+    clone = grid.copy()
+    clone.reserve(Box(1, 1, 5, 5))
+    assert clone.conflicts(Box(4, 4, 5, 5))
+    assert not grid.conflicts(Box(4, 4, 5, 5))

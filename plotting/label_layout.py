@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from math import hypot
 from itertools import combinations
+from functools import lru_cache
 
 from matplotlib.patches import Rectangle
 
@@ -17,6 +18,7 @@ class Label:
     locked: bool = False
 
 
+@lru_cache(maxsize=64)
 def candidate_offsets(cell_width, cell_height, maximum):
     """Grid translations ordered by distance, then stable direction."""
     offsets = [(0, 0)]
@@ -25,9 +27,9 @@ def candidate_offsets(cell_width, cell_height, maximum):
             dx, dy = x * cell_width, y * cell_height
             if (dx or dy) and hypot(dx, dy) <= maximum:
                 offsets.append((dx, dy))
-    return sorted(offsets, key=lambda offset: (
+    return tuple(sorted(offsets, key=lambda offset: (
         hypot(*offset), abs(offset[1]), -offset[1], offset[0]
-    ))
+    )))
 
 
 def place_boxes(grid, boxes, locked, maximum, automatic=True):
@@ -136,8 +138,7 @@ def layout_labels(fig, labels, markers, cropping, settings, automatic=True, debu
                               local.get("Outline Width", 0))
                  for label in candidates]
         # Keep the obstacle index intact for final collision auditing.
-        from copy import deepcopy
-        placements = place_boxes(deepcopy(grid), boxes,
+        placements = place_boxes(grid.copy(), boxes,
                                  {i for i, label in enumerate(candidates) if label.locked},
                                  maximum, automatic=automatic)
         final = [box.translated(dx, dy) for box, (dx, dy, _) in zip(boxes, placements)]

@@ -333,3 +333,12 @@ Compare only one inset's settings using `--calibrate-labels --calibrate-expansio
 with an annual map (zero-based index in `Expansions`). The comparison includes
 per-axis conflict metrics and identifies the corresponding expansion index.
 The global placement switch applies to all axes; the inset overrides its dimensions.
+
+Automatic DPI uses the smallest glyph across the main map and all expansions.
+If the configured maximum DPI cannot meet the target glyph height, the console
+and calibration CSV report the shortfall rather than silently claiming that
+the target was met. Explicit DPI/scale and 100 DPI previews still override it.
+
+Use `--profile-render` on PNG commands to print time spent building geographic
+layers, resolving labels, and exporting the cropped PNG. Candidate offsets
+are cached; immutable rectangle sets are copied without re-creating every box.

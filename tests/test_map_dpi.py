@@ -44,3 +44,13 @@ def test_final_map_label_configuration(code, expected):
     assert metadata["Labels"]["Grid"]["Enabled"] is True
     assert metadata["Labels"]["Grid"]["Glyph Height Ratio"] > 0
     assert required_dpi(metadata) == expected
+
+
+def test_smallest_inset_controls_dpi_and_cap():
+    from plotting.resolution import dpi_details
+    meta = {"Labels": {"Typography": {"Font Size": 6}},
+            "Expansions": [{"Labels": {"Typography": {"Font Size": 2}}}]}
+    details = dpi_details(meta)
+    assert details["dpi"] == 600
+    assert details["uncapped_dpi"] > 600
+    assert details["achieved_pixels"] < details["target_pixels"]

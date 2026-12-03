@@ -73,6 +73,11 @@ class OccupancyGrid:
                    for cell in self.cells(box)
                    for other in self._cells.get(cell, ()))
 
+    def copy(self):
+        clone = OccupancyGrid(self.bounds, self.cell_width, self.cell_height)
+        clone._cells = {cell: boxes.copy() for cell, boxes in self._cells.items()}
+        return clone
+
     def occupied_cells(self):
         for x, y in sorted(self._cells):
             left = self.bounds.left + x * self.cell_width

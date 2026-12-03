@@ -64,3 +64,29 @@ Germany retains substantial label size while reducing movement; the denser
 US and Iran maps benefit from smaller text. Europe has a persistent microstate
 inset limitation which smaller global typography alone does not solve. These
 are initial map-specific defaults, not a proof of globally optimal placement.
+
+All 28 calibration preview images rendered successfully (seven candidates for
+four maps). Final conflict counts include both sides of any overlapping pair,
+so they can exceed the unresolved-placement count.
+
+| Map/year | Moved before → after | Unresolved before → after | Final conflicting labels before → after | Overlapping pairs before → after |
+| --- | ---: | ---: | ---: | ---: |
+| DE 2025 | 20 → 10 | 0 → 0 | 0 → 0 | 0 → 0 |
+| EU 2026 | 18 → 14 | 13 → 12 | 13 → 12 | 0 → 0 |
+| US 2016 | 33 → 44 | 40 → 8 | 62 → 17 | 182 → 17 |
+| IR 2021 | 73 → 64 | 11 → 1 | 29 → 1 | 23 → 0 |
+
+The US 600 DPI cap achieves about 13.62 pixels rather than the 14 px target
+(the rounded uncapped requirement is 625 DPI). Europe’s remaining conflicts
+are with boundaries/other protected obstacles rather than destination label
+pairs, so an inset geometry review is a better next step than indiscriminately
+shrinking fonts.
+
+## Rendering profile (commit 62)
+
+Germany 2025 at default 375 DPI: layers 5.275 s, layout 1.547 s, PNG export
+10.662 s, total 17.518 s. All 90 labels rendered; 10 moved, 0 unresolved.
+Measured on the development machine during verification; timings are not a
+controlled benchmark or a speedup claim. PNG export includes rendering and
+encoding and is the largest measured component. The 100 DPI German preview
+with an inset override took about 10 s total in the same verification run.

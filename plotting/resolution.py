@@ -1,22 +1,29 @@
 """Derive raster DPI from the map's smallest configured destination text."""
 
 from math import ceil
-from plotting.typography import effective_typography, glyph_height_points
+from plotting.typography import effective_typography, expansion_labels, glyph_height_points
 
 
-def required_dpi(metadata):
-    """Round up to a DPI step, subject to configurable output bounds."""
+def dpi_details(metadata):
+    """Use the smallest glyph across the main map and all configured insets."""
     config = metadata.get("Rendering", {})
-    typography = effective_typography(metadata["Labels"])
-    height = glyph_height_points(typography, config.get("Measurement Text", "x"))
-    if height <= 0:
-        raise ValueError("Label measurement glyph must have positive height.")
+    labels = metadata["Labels"]
+    styles = [effective_typography(labels)]
+    styles.extend(effective_typography(expansion_labels(labels, expansion))
+                  for expansion in metadata.get("Expansions", []))
+    height = min(glyph_height_points(style, config.get("Measurement Text", "x")) for style in styles)
     target = config.get("Minimum Label Pixel Height", 14)
     minimum = config.get("Minimum DPI", 300)
     maximum = config.get("Maximum DPI", 600)
     step = config.get("DPI Step", 25)
     needed = ceil((72 * target / height) / step) * step
-    return min(maximum, max(minimum, needed))
+    dpi = int(min(maximum, max(minimum, needed)))
+    return {"dpi": dpi, "uncapped_dpi": needed, "glyph_height_pt": height,
+            "achieved_pixels": height * dpi / 72, "target_pixels": target}
+
+
+def required_dpi(metadata):
+    return dpi_details(metadata)["dpi"]
 
 
 def resolve_png_dpi(metadata, args):

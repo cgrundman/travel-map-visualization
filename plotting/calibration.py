@@ -10,7 +10,7 @@ from analysis.map_filters import annual_destinations
 from metadata.meta_loader import MetaLoader
 from plotting.assets import AssetCache
 from plotting.render import render_single_map
-from plotting.resolution import required_dpi
+from plotting.resolution import dpi_details
 from plotting.typography import effective_typography, expansion_labels
 
 
@@ -56,10 +56,14 @@ def calibrate_labels(points, args):
             labels = expansion_labels(labels, metadata["Expansions"][expansion_index])
         grid = labels["Grid"]
         typography = effective_typography(labels)
+        if report is None:
+            raise RuntimeError("No destination labels were rendered for calibration.")
+        dpi = dpi_details(metadata)
         rows.append({"candidate": name, "cell_width_pt": grid["Cell Width"],
                      "cell_height_pt": grid["Cell Height"], "glyph_ratio": grid.get("Glyph Height Ratio", ""),
                      "font_size_pt": round(typography.get("Font Size", 5.5), 3),
-                     "required_dpi": required_dpi(metadata), "labels": report["placed"],
+                     "required_dpi": dpi["dpi"], "uncapped_dpi": dpi["uncapped_dpi"],
+                     "glyph_pixels_at_dpi": round(dpi["achieved_pixels"], 2), "labels": report["placed"],
                      "moved": report["moved"], "unresolved": len(report["unresolved"]),
                      **{metric: round(report[metric], 3) for metric in (
                          "conflicting_labels", "overlap_pairs", "obstacle_conflicts", "leader_lines",

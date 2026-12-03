@@ -1,3 +1,4 @@
+from time import perf_counter
 import io
 import math
 import os
@@ -57,7 +58,10 @@ class PlotManager:
         label_placement=None,
         label_debug=False,
         dpi=None,
+        profile=False,
     ):
+        self.profile = profile
+        self.render_profile = {}
         self.assets = assets if assets is not None else AssetCache()
         self.points_gdf = points_gdf
         self.submaps = submaps
@@ -109,6 +113,8 @@ class PlotManager:
         else:
             print(f"Rendering map for {current_date.date()}")
 
+        start = perf_counter()
+        self.render_profile = {}
         fig, ax = self._initialize_plot()
 
         try:
@@ -116,8 +122,12 @@ class PlotManager:
                 self._render_figure(fig, ax, current_date, output_path)
         finally:
             plt.close(fig)
+        self.render_profile["total"] = perf_counter() - start
+        if self.profile:
+            print("Render profile (s): " + ", ".join(f"{key}={value:.3f}" for key, value in self.render_profile.items()))
 
     def _render_figure(self, fig, ax, current_date, output_path):
+        start = perf_counter()
         self.destination_renderer.begin_frame()
         self.inset_grid_settings = {}
         self.inset_axes_indices = {}
@@ -185,6 +195,7 @@ class PlotManager:
         # Render regional flags
         self._plot_flags(ax)
 
+        self.render_profile["layers"] = perf_counter() - start
         # Finalize and save the image
         self._finalize_and_save_plot(
             fig,
@@ -601,6 +612,7 @@ class PlotManager:
 
             ax.set_axis_off()
 
+            start = perf_counter()
             if self.destination_renderer.frame_labels and (
                 self.label_placement == "grid" or self.label_debug
             ):
@@ -620,6 +632,8 @@ class PlotManager:
                 if self.label_report["unresolved"]:
                     print("Review: " + ", ".join(self.label_report["unresolved"]))
 
+            self.render_profile["layout"] = perf_counter() - start
+            start = perf_counter()
             with io.BytesIO() as buffer:
                 fig.savefig(
                     buffer,
@@ -644,6 +658,7 @@ class PlotManager:
 
                     with image.crop(crop_box) as cropped:
                         cropped.save(output_path)
+            self.render_profile["png"] = perf_counter() - start
 
         finally:
             plt.close(fig)

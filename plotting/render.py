@@ -8,7 +8,7 @@ from analysis.map_filters import annual_destinations, date_range_destinations
 from metadata.meta_loader import MetaLoader
 from plotting.assets import AssetCache
 from plotting.destinations import resolve_label_mode
-from plotting.resolution import resolve_png_dpi
+from plotting.resolution import resolve_png_dpi, dpi_details
 from plotting.video_generator import VideoGenerator, require_ffmpeg
 from plotting.plotting_manager import PlotManager
 from utils.output_paths import build_output_path
@@ -40,6 +40,11 @@ def render_single_map(points_gdf, args, assets=None, metadata=None):
     if args.output in ("png", "both"):
         args.dpi = resolve_png_dpi(meta_data, args)
         print(f"PNG resolution: {args.dpi} DPI")
+        if getattr(args, "auto_dpi", False) and not getattr(args, "preview", False):
+            details = dpi_details(meta_data)
+            if details["uncapped_dpi"] > details["dpi"]:
+                print(f"DPI cap: smallest glyph reaches {details['achieved_pixels']:.1f} px "
+                      f"of {details['target_pixels']} px target.")
     else:
         args.dpi = 100 * args.scale
 
@@ -74,6 +79,7 @@ def render_single_map(points_gdf, args, assets=None, metadata=None):
         label_placement=getattr(args, "label_placement", None),
         label_debug=getattr(args, "label_debug", False),
         dpi=args.dpi,
+        profile=getattr(args, "profile_render", False),
     )
 
     if args.output in ("png", "both"):

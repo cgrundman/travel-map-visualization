@@ -43,3 +43,9 @@ def test_named_trip_preview(monkeypatch, tmp_path):
 def test_preview_conflicts(argv):
     with pytest.raises(SystemExit):
         parse_args(argv)
+
+
+def test_render_profile_arguments():
+    assert parse_args(["-m", "eu", "--preview", "--profile-render"]).profile_render
+    with pytest.raises(SystemExit):
+        parse_args(["--profile-render", "--stats"])
