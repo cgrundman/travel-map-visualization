@@ -90,3 +90,15 @@ Measured on the development machine during verification; timings are not a
 controlled benchmark or a speedup claim. PNG export includes rendering and
 encoding and is the largest measured component. The 100 DPI German preview
 with an inset override took about 10 s total in the same verification run.
+
+## Expansion coordinate correction (commit 63)
+
+Older saved inset-label positions were in main-map coordinates. For example,
+Berdorf's label longitude was -11.076110, outside the Luxembourg inset.
+Bastogne already used local geographic coordinates, explaining why it rendered.
+The renderer now uses actual destination coordinates when the saved label
+position is outside its inset. Valid local positions are preserved, and no CSV
+coordinates are rewritten. The EU 2026 diagnostic preview shows 55 labels,
+19 moved and two unresolved (Echternach and Saint Peter's Square), compared with
+12 unresolved before the correction. Those remaining labels are visible but
+require local cartographic tuning.

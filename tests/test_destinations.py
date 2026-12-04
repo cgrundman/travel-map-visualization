@@ -303,3 +303,31 @@ def test_custom_typography(points):
 
     finally:
         plt.close(fig)
+
+def test_inset_legacy_label_positions_use_local_destination(points, make_renderer):
+    renderer = make_renderer()
+    fig, ax = plt.subplots()
+    try:
+        data = points.iloc[[1, 2]].copy()
+        data["label_longitude"] = [-11., 11.1]
+        data["label_latitude"] = [35., 53.1]
+        data["label_locked"] = [True, False]
+        renderer._plot_labels(ax, data, zorder=70, inset_bounds=(9, 12, 51, 54))
+        by_name = {artist.get_text(): artist.get_position() for artist in ax.texts}
+        assert by_name == {"Active": (11.1, 53.1), "Visited": (10., 52.)}
+        assert renderer.frame_labels[-1].locked
+    finally:
+        plt.close(fig)
+
+
+def test_main_map_preserves_explicit_label_position(points, make_renderer):
+    renderer = make_renderer()
+    fig, ax = plt.subplots()
+    try:
+        data = points.iloc[[1]].copy()
+        data["label_longitude"] = -11.
+        data["label_latitude"] = 35.
+        renderer._plot_labels(ax, data, zorder=70)
+        assert ax.texts[0].get_position() == (-11., 35.)
+    finally:
+        plt.close(fig)

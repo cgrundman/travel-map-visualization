@@ -70,7 +70,7 @@ class DestinationRenderer:
         self.frame_labels.clear()
         self.frame_markers.clear()
 
-    def render(self, ax, points, current_date, zorder, typography=None):
+    def render(self, ax, points, current_date, zorder, typography=None, inset_bounds=None):
         """Draw destinations on either the main axes or an inset."""
         if points.empty:
             return
@@ -88,7 +88,7 @@ class DestinationRenderer:
             if not markers.empty:
                 self._plot_points(ax, markers, status, zorder)
         if labelled.any():
-            self._plot_labels(ax, points.loc[labelled], zorder + 1, typography)
+            self._plot_labels(ax, points.loc[labelled], zorder + 1, typography, inset_bounds)
 
     def _plot_points(self, ax, points, status, zorder):
         if points.empty:
@@ -107,7 +107,7 @@ class DestinationRenderer:
             zorder=zorder,
         )
 
-    def _plot_labels(self, ax, points, zorder, typography=None):
+    def _plot_labels(self, ax, points, zorder, typography=None, inset_bounds=None):
         """Render destination labels using map typography."""
 
         style = {**self.typography, **(typography or {})}
@@ -120,7 +120,12 @@ class DestinationRenderer:
             lon = location.get("label_longitude")
             lat = location.get("label_latitude")
 
-            if pd.isna(lon) or pd.isna(lat) or lon == "" or lat == "":
+            missing = pd.isna(lon) or pd.isna(lat) or lon == "" or lat == ""
+            if not missing and inset_bounds is not None:
+                xmin, xmax, ymin, ymax = inset_bounds
+                # Legacy expansion labels were often stored in main-map coordinates.
+                missing = not (xmin <= lon <= xmax and ymin <= lat <= ymax)
+            if missing:
                 lon = location["geometry"].x
                 lat = location["geometry"].y
 

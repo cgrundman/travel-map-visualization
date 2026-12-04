@@ -342,3 +342,8 @@ the target was met. Explicit DPI/scale and 100 DPI previews still override it.
 Use `--profile-render` on PNG commands to print time spent building geographic
 layers, resolving labels, and exporting the cropped PNG. Candidate offsets
 are cached; immutable rectangle sets are copied without re-creating every box.
+
+For expansion destinations, saved label coordinates are only used when they
+lie within that expansion's geographic bounds. Older main-map-offset label
+coordinates fall back to the actual destination; the grid then resolves local
+collisions. This does not rewrite the destination CSV or alter main-map positions.

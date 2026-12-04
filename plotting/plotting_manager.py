@@ -433,6 +433,7 @@ class PlotManager:
                 current_date,
                 zorder=zorder + 4,
                 typography=local_typography,
+                inset_bounds=(xmin, xmax, ymin, ymax),
             )
 
             ax_inset.set_facecolor(self.colors["bg_water"])
