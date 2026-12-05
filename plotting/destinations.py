@@ -7,7 +7,6 @@ import pandas as pd
 from plotting.label_layout import Label
 from plotting.typography import effective_typography
 
-
 LABEL_MODES = ("none", "active", "period", "all")
 
 

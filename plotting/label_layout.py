@@ -1,9 +1,9 @@
 """Deterministic nearest-free placement using measured text footprints."""
 
 from dataclasses import dataclass
-from math import hypot
-from itertools import combinations
 from functools import lru_cache
+from itertools import combinations
+from math import hypot
 
 from matplotlib.patches import Rectangle
 

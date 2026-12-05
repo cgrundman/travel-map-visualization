@@ -1,6 +1,8 @@
 from unittest.mock import Mock
+
 import pandas as pd
 import pytest
+
 import main as cli
 from analysis.travel_stats import category_completion
 from analysis.trip_reports import trip_destinations

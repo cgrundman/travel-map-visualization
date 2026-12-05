@@ -1,5 +1,6 @@
 import matplotlib.pyplot as plt
 import pytest
+
 from plotting.label_grid import Box, OccupancyGrid, measure_text, visible_axes_bounds
 
 

@@ -1,7 +1,12 @@
 """Derive raster DPI from the map's smallest configured destination text."""
 
 from math import ceil
-from plotting.typography import effective_typography, expansion_labels, glyph_height_points
+
+from plotting.typography import (
+    effective_typography,
+    expansion_labels,
+    glyph_height_points,
+)
 
 
 def dpi_details(metadata):

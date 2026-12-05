@@ -1,5 +1,7 @@
 from pathlib import Path
+
 import pytest
+
 from main import parse_args
 from utils.output_paths import build_output_path
 

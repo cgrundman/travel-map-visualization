@@ -4,7 +4,6 @@ from dataclasses import dataclass
 from math import ceil, floor
 
 
-
 @dataclass(frozen=True)
 class Box:
     left: float

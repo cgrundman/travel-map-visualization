@@ -1,4 +1,5 @@
 import pytest
+
 from main import parse_args
 from plotting.calibration import candidates
 
@@ -37,9 +38,11 @@ def test_expansion_candidates_leave_main_map_unchanged():
 
 def test_calibration_writes_comparison_and_uses_preview(tmp_path, monkeypatch):
     import csv
-    import pandas as pd
-    from plotting import calibration
     from unittest.mock import Mock
+
+    import pandas as pd
+
+    from plotting import calibration
     meta = {"Labels": {"Grid": {"Cell Height": 6, "Cell Width": 3}}, "Expansions": [{}]}
     monkeypatch.setattr(calibration.MetaLoader, "load", lambda self: meta)
     monkeypatch.setattr(calibration, "annual_destinations", lambda points, year: points)

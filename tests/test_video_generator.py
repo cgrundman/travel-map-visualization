@@ -1,5 +1,4 @@
 import shutil
-from pathlib import Path
 from unittest.mock import patch
 
 import pytest
@@ -21,7 +20,7 @@ def test_nonconsecutive_frames(tmp_path):
 
 def test_missing_ffmpeg(tmp_path):
     Image.new("RGB", (11, 13)).save(tmp_path / "000000.png")
-    with patch("plotting.video_generator.shutil.which", return_value=None):
+    with patch("plotting.video_generator.shutil.which", return_value=None):  # noqa: SIM117
         with pytest.raises(RuntimeError, match="FFmpeg"):
             VideoGenerator(tmp_path, tmp_path / "out.mp4").create_video()
 

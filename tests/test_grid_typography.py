@@ -1,6 +1,7 @@
 import pytest
-from plotting.typography import effective_typography, glyph_height_points
+
 from plotting.resolution import required_dpi
+from plotting.typography import effective_typography, glyph_height_points
 
 
 def test_legacy_typography_is_unchanged():

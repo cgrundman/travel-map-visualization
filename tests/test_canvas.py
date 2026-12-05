@@ -1,8 +1,8 @@
 from unittest.mock import Mock
 
 import pytest
-from matplotlib.figure import Figure
 from matplotlib.backends.backend_agg import FigureCanvasAgg
+from matplotlib.figure import Figure
 
 from plotting.canvas import defer_canvas_draws
 
@@ -25,7 +25,6 @@ def test_restores_override_on_error():
     canvas = FigureCanvasAgg(Figure())
     original = Mock()
     canvas.draw_idle = original
-    with pytest.raises(RuntimeError):
-        with defer_canvas_draws(canvas):
-            raise RuntimeError("test")
+    with pytest.raises(RuntimeError), defer_canvas_draws(canvas):
+        raise RuntimeError("test")
     assert canvas.draw_idle is original

@@ -1,5 +1,6 @@
 import os
 
+
 class SubmapsLoader:
     def __init__(self, path):
         self.path = path

@@ -8,7 +8,6 @@ from pathlib import Path
 
 from plotting.regions import COLOR_MODES
 
-
 MAP_CODES = ("us", "de", "eu", "ir")
 DEFAULT_TRIP_FILE = Path("trips.json")
 
@@ -37,7 +36,7 @@ def _unique_object(pairs):
 
 def _trip_date(value, field):
     if not isinstance(value, str):
-        raise ValueError(f"{field} must be a date in YYYY-MM-DD format.")
+        raise ValueError(f"{field} must be a date in YYYY-MM-DD format.")  # noqa: TRY004
     try:
         parsed = date.fromisoformat(value)
     except ValueError as exc:
@@ -53,7 +52,7 @@ def _parse_trip(key, config):
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]*", key):
         raise ValueError("Trip IDs must contain only letters, digits, hyphens and underscores.")
     if not isinstance(config, dict):
-        raise ValueError("Trip configuration must be a JSON object.")
+        raise ValueError("Trip configuration must be a JSON object.")  # noqa: TRY004
 
     required = {"title", "map", "start", "end"}
     allowed = required | {"scale", "color_mode"}
@@ -95,7 +94,7 @@ def load_trips(path=DEFAULT_TRIP_FILE):
         raise ValueError(f"Cannot load trip file {path}: {exc}") from exc
 
     if not isinstance(config, dict):
-        raise ValueError(f"Trip file {path} must contain a JSON object.")
+        raise ValueError(f"Trip file {path} must contain a JSON object.")  # noqa: TRY004
 
     trips = {}
     for key, entry in config.items():

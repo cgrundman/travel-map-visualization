@@ -8,9 +8,9 @@ from analysis.map_filters import annual_destinations, date_range_destinations
 from metadata.meta_loader import MetaLoader
 from plotting.assets import AssetCache
 from plotting.destinations import resolve_label_mode
-from plotting.resolution import resolve_png_dpi, dpi_details
-from plotting.video_generator import VideoGenerator, require_ffmpeg
 from plotting.plotting_manager import PlotManager
+from plotting.resolution import dpi_details, resolve_png_dpi
+from plotting.video_generator import VideoGenerator, require_ffmpeg
 from utils.output_paths import build_output_path
 
 

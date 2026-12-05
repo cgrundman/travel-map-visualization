@@ -8,7 +8,6 @@ from data.trips_loader import get_trip, load_trips
 from main import parse_args
 from utils.output_paths import build_output_path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 
 

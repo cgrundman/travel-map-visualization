@@ -1,4 +1,5 @@
 import pytest
+
 from main import parse_args
 from plotting.destinations import resolve_label_mode
 

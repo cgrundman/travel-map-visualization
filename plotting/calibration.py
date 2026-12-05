@@ -2,8 +2,8 @@
 
 import csv
 import json
-from copy import deepcopy
 from argparse import Namespace
+from copy import deepcopy
 from pathlib import Path
 
 from analysis.map_filters import annual_destinations

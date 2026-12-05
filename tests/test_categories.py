@@ -1,5 +1,6 @@
 import pandas as pd
 import pytest
+
 from data.categories import normalize_categories
 from data.points_loader import PointsLoader
 

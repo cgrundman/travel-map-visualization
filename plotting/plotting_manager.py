@@ -1,10 +1,10 @@
-from time import perf_counter
 import io
 import math
 import os
 import random
 import re
 from pathlib import Path
+from time import perf_counter
 
 import arabic_reshaper
 import matplotlib.patheffects as pe
@@ -22,11 +22,11 @@ from plotting.assets import AssetCache
 from plotting.canvas import defer_canvas_draws
 from plotting.destinations import DestinationRenderer
 from plotting.label_layout import layout_labels
-from plotting.typography import effective_typography, expansion_labels
 from plotting.regions import (
     calculate_regional_ratios,
     resolve_color_mode,
 )
+from plotting.typography import effective_typography, expansion_labels
 
 random.seed(5)
 

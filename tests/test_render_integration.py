@@ -3,14 +3,13 @@
 from pathlib import Path
 
 import matplotlib.pyplot as plt
-from PIL import Image
 import pytest
+from PIL import Image
 
 from data.points_loader import PointsLoader
 from main import parse_args
 from metadata.meta_loader import MetaLoader
 from plotting.render import render_maps
-
 
 ROOT = Path(__file__).resolve().parents[1]
 
