@@ -6,5 +6,320 @@
         "end": "2026-11-22",
         "scale": 3,
         "color_mode": "binary"
+    },
+    "saxony_2021": {
+        "title": "Dresden, Bastei & Leipzig",
+        "map": "de",
+        "start": "2021-09-18",
+        "end": "2021-09-19",
+        "color_mode": "binary"
+    },
+    "berlin_2021": {
+        "title": "Berlin",
+        "map": "de",
+        "start": "2021-09-25",
+        "end": "2021-09-26",
+        "color_mode": "binary"
+    },
+    "rhine_cities_2021": {
+        "title": "Cities of the Rhine",
+        "map": "de",
+        "start": "2021-11-13",
+        "end": "2021-11-15",
+        "color_mode": "binary"
+    },
+    "bavaria_2023": {
+        "title": "Bavarian Cities & Castles",
+        "map": "de",
+        "start": "2023-08-10",
+        "end": "2023-08-17",
+        "color_mode": "binary"
+    },
+    "moselle_saar_2023": {
+        "title": "Moselle & Saar",
+        "map": "de",
+        "start": "2023-10-06",
+        "end": "2023-10-11",
+        "color_mode": "binary"
+    },
+    "baden_wurttemberg_2024": {
+        "title": "Castles of Baden-Württemberg",
+        "map": "de",
+        "start": "2024-10-04",
+        "end": "2024-10-08",
+        "color_mode": "binary"
+    },
+    "sauerland_2025": {
+        "title": "Castles & Caves of the Sauerland",
+        "map": "de",
+        "start": "2025-04-05",
+        "end": "2025-04-06",
+        "color_mode": "binary"
+    },
+    "thuringia_saale_2025": {
+        "title": "Thuringia & the Saale",
+        "map": "de",
+        "start": "2025-04-19",
+        "end": "2025-04-21",
+        "color_mode": "binary"
+    },
+    "rhine_eifel_2025": {
+        "title": "Rhine, Eifel & Lahn",
+        "map": "de",
+        "start": "2025-05-29",
+        "end": "2025-06-01",
+        "color_mode": "binary"
+    },
+    "upper_lusatia_2025": {
+        "title": "Saxon Switzerland & Upper Lusatia",
+        "map": "de",
+        "start": "2025-06-19",
+        "end": "2025-06-22",
+        "color_mode": "binary"
+    },
+    "lower_rhine_2025": {
+        "title": "Lower Rhine & Westphalian Caves",
+        "map": "de",
+        "start": "2025-07-26",
+        "end": "2025-07-27",
+        "color_mode": "binary"
+    },
+    "baltic_lakes_2025": {
+        "title": "Baltic Coast & Mecklenburg Lakes",
+        "map": "de",
+        "start": "2025-08-23",
+        "end": "2025-08-30",
+        "color_mode": "binary"
+    },
+    "lower_saxony_2025": {
+        "title": "Frisia & the Emsland",
+        "map": "de",
+        "start": "2025-09-13",
+        "end": "2025-09-14",
+        "color_mode": "binary"
+    },
+    "bavarian_alps_2025": {
+        "title": "Bavarian Alps & Southern Germany",
+        "map": "de",
+        "start": "2025-09-25",
+        "end": "2025-09-28",
+        "color_mode": "binary"
+    },
+    "upper_rhine_2025": {
+        "title": "Swabia, Palatinate & the Upper Rhine",
+        "map": "de",
+        "start": "2025-10-04",
+        "end": "2025-10-11",
+        "color_mode": "binary"
+    },
+    "main_taunus_2025": {
+        "title": "Main & Taunus",
+        "map": "de",
+        "start": "2025-12-12",
+        "end": "2025-12-14",
+        "color_mode": "binary"
+    },
+    "berchtesgaden_2026": {
+        "title": "Berchtesgaden & the Alps",
+        "map": "de",
+        "start": "2026-05-09",
+        "end": "2026-05-11",
+        "color_mode": "binary"
+    },
+    "brandenburg_2026": {
+        "title": "Oder, Spreewald & Brandenburg",
+        "map": "de",
+        "start": "2026-10-23",
+        "end": "2026-10-25",
+        "color_mode": "binary"
+    },
+    "ireland_2023": {
+        "title": "Dublin & the Atlantic Coast",
+        "map": "eu",
+        "start": "2023-02-03",
+        "end": "2023-02-04",
+        "color_mode": "binary"
+    },
+    "vienna_budapest_2023": {
+        "title": "Vienna & Budapest",
+        "map": "eu",
+        "start": "2023-07-15",
+        "end": "2023-07-17",
+        "color_mode": "binary"
+    },
+    "tatras_krakow_2023": {
+        "title": "High Tatras & Kraków",
+        "map": "eu",
+        "start": "2023-07-20",
+        "end": "2023-07-22",
+        "color_mode": "binary"
+    },
+    "alpine_traverse_2025": {
+        "title": "Liechtenstein, Switzerland & Northern Italy",
+        "map": "eu",
+        "start": "2025-06-28",
+        "end": "2025-07-05",
+        "color_mode": "binary"
+    },
+    "bohemia_2026": {
+        "title": "Bohemia & Prague",
+        "map": "eu",
+        "start": "2026-04-02",
+        "end": "2026-04-06",
+        "color_mode": "binary"
+    },
+    "italy_microstates_2026": {
+        "title": "Italy, San Marino & Vatican City",
+        "map": "eu",
+        "start": "2026-04-25",
+        "end": "2026-05-02",
+        "color_mode": "binary"
+    },
+    "salzburg_alps_2026": {
+        "title": "Salzburg & the Austrian Alps",
+        "map": "eu",
+        "start": "2026-05-12",
+        "end": "2026-05-15",
+        "color_mode": "binary"
+    },
+    "adriatic_2026": {
+        "title": "Slovenia & Croatia",
+        "map": "eu",
+        "start": "2026-06-14",
+        "end": "2026-06-20",
+        "color_mode": "binary"
+    },
+    "flanders_2026": {
+        "title": "Flanders & Brussels",
+        "map": "eu",
+        "start": "2026-08-22",
+        "end": "2026-08-23",
+        "color_mode": "binary"
+    },
+    "provence_riviera_2026": {
+        "title": "Monaco, Riviera & Provence",
+        "map": "eu",
+        "start": "2026-09-12",
+        "end": "2026-09-17",
+        "color_mode": "binary"
+    },
+    "ardenne_luxembourg_2026": {
+        "title": "Ardennes, Luxembourg & Lorraine",
+        "map": "eu",
+        "start": "2026-10-17",
+        "end": "2026-10-20",
+        "color_mode": "binary"
+    },
+    "san_francisco_2015": {
+        "title": "Pinnacles & San Francisco Bay",
+        "map": "us",
+        "start": "2015-05-15",
+        "end": "2015-05-18",
+        "color_mode": "binary"
+    },
+    "yellowstone_2015": {
+        "title": "Yellowstone & Grand Teton",
+        "map": "us",
+        "start": "2015-05-22",
+        "end": "2015-05-27",
+        "color_mode": "binary"
+    },
+    "outer_banks_2015": {
+        "title": "Outer Banks",
+        "map": "us",
+        "start": "2015-10-24",
+        "end": "2015-10-25",
+        "color_mode": "binary"
+    },
+    "capital_region_2015": {
+        "title": "Washington & the Capital Region",
+        "map": "us",
+        "start": "2015-12-26",
+        "end": "2015-12-29",
+        "color_mode": "binary"
+    },
+    "alabama_georgia_2016": {
+        "title": "Alabama & Georgia",
+        "map": "us",
+        "start": "2016-01-29",
+        "end": "2016-01-31",
+        "color_mode": "binary"
+    },
+    "southern_california_2016": {
+        "title": "Southern California Parks",
+        "map": "us",
+        "start": "2016-05-08",
+        "end": "2016-05-11",
+        "color_mode": "binary"
+    },
+    "mid_atlantic_2016": {
+        "title": "Gettysburg, Antietam & Shenandoah",
+        "map": "us",
+        "start": "2016-05-28",
+        "end": "2016-05-30",
+        "color_mode": "binary"
+    },
+    "western_pennsylvania_2016": {
+        "title": "Western Pennsylvania",
+        "map": "us",
+        "start": "2016-06-18",
+        "end": "2016-06-19",
+        "color_mode": "binary"
+    },
+    "tennessee_kentucky_2016": {
+        "title": "Tennessee, Kentucky & Indiana",
+        "map": "us",
+        "start": "2016-08-09",
+        "end": "2016-08-14",
+        "color_mode": "binary"
+    },
+    "northeast_2016": {
+        "title": "Northeast & New England",
+        "map": "us",
+        "start": "2016-09-17",
+        "end": "2016-09-29",
+        "color_mode": "binary"
+    },
+    "big_bend_2017": {
+        "title": "San Antonio & Big Bend",
+        "map": "us",
+        "start": "2017-12-16",
+        "end": "2017-12-17",
+        "color_mode": "binary"
+    },
+    "new_york_2018": {
+        "title": "New York City",
+        "map": "us",
+        "start": "2018-07-20",
+        "end": "2018-07-22",
+        "color_mode": "binary"
+    },
+    "northern_plains_2018": {
+        "title": "Northern Plains & Black Hills",
+        "map": "us",
+        "start": "2018-11-19",
+        "end": "2018-11-23",
+        "color_mode": "binary"
+    },
+    "atlantic_coast_2019": {
+        "title": "Georgia & Florida Atlantic Coast",
+        "map": "us",
+        "start": "2019-05-25",
+        "end": "2019-05-27",
+        "color_mode": "binary"
+    },
+    "pacific_northwest_2019": {
+        "title": "Pacific Northwest",
+        "map": "us",
+        "start": "2019-06-29",
+        "end": "2019-07-06",
+        "color_mode": "binary"
+    },
+    "pacific_northwest_2021": {
+        "title": "Pacific Northwest & North Cascades",
+        "map": "us",
+        "start": "2021-07-11",
+        "end": "2021-07-18",
+        "color_mode": "binary"
     }
 }
