@@ -102,3 +102,18 @@ coordinates are rewritten. The EU 2026 diagnostic preview shows 55 labels,
 19 moved and two unresolved (Echternach and Saint Peter's Square), compared with
 12 unresolved before the correction. Those remaining labels are visible but
 require local cartographic tuning.
+
+## European inset tuning (commit 65)
+
+Luxembourg and Vatican City increase from 7.5% to 9.5% inset dimensions; the
+adjacent Andorra, Monaco, Malta, San Marino and Vatican positions shift right
+by 2% of the main axes width to preserve separation. Both larger insets use
+1.25 × 4 pt grid cells, 87.5% glyph fill, 0.4 pt padding and 45 pt maximum
+movement. The glyph height remains 3.5 pt (`4 × 0.875 = 5 × 0.7`), so the
+font size and automatic 500 DPI output remain unchanged. The titles are moved
+slightly upward to leave more room below them. No destination coordinates or
+other map typography were changed.
+
+The 100 DPI EU 2026 diagnostic preview has 55 labels, 20 moved and **zero
+unresolved placements** (previously two). This is a targeted European inset
+review, not a calibration of every inset or every travel year.

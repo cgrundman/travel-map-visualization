@@ -794,7 +794,7 @@
                 36.12
             ],
             "bbox_to_anchor": [
-                0.298,
+                0.318,
                 -0.008,
                 1,
                 1
@@ -826,8 +826,8 @@
                 1
             ],
             "height/width": [
-                "7.5%",
-                "7.5%"
+                "9.5%",
+                "9.5%"
             ],
             "Submaps": [
                 "BE",
@@ -837,9 +837,10 @@
             ],
             "Text": "LUXEMBOURG",
             "x": 0.5,
-            "y": 0.8,
+            "y": 0.87,
             "outline": 1.2,
-            "outline_c": "#282826"
+            "outline_c": "#282826",
+            "Labels": {"Grid": {"Cell Width": 1.25, "Cell Height": 4, "Glyph Height Ratio": 0.875, "Maximum Displacement": 45, "Padding": 0.4}}
         },
         {
             "Coords": [
@@ -849,14 +850,14 @@
                 41.908
             ],
             "bbox_to_anchor": [
-                0.477,
+                0.497,
                 -0.015,
                 1,
                 1
             ],
             "height/width": [
-                "7.5%",
-                "7.5%"
+                "9.5%",
+                "9.5%"
             ],
             "Submaps": [
                 "IT",
@@ -864,9 +865,10 @@
             ],
             "Text": "VATICAN CITY",
             "x": 0.5,
-            "y": 0.8,
+            "y": 0.87,
             "outline": 1.2,
-            "outline_c": "#282826"
+            "outline_c": "#282826",
+            "Labels": {"Grid": {"Cell Width": 1.25, "Cell Height": 4, "Glyph Height Ratio": 0.875, "Maximum Displacement": 45, "Padding": 0.4}}
         },
         {
             "Coords": [
@@ -876,7 +878,7 @@
                 44.01
             ],
             "bbox_to_anchor": [
-                0.4,
+                0.42,
                 -0.005,
                 1,
                 1
@@ -903,7 +905,7 @@
                 43.76
             ],
             "bbox_to_anchor": [
-                0.225,
+                0.245,
                 -0.005,
                 1,
                 1
@@ -930,7 +932,7 @@
                 42.68
             ],
             "bbox_to_anchor": [
-                0.151,
+                0.171,
                 -0.013,
                 1,
                 1

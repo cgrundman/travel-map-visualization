@@ -53,3 +53,15 @@ def test_smallest_inset_controls_dpi_and_cap():
     assert details["dpi"] == 600
     assert details["uncapped_dpi"] > 600
     assert details["achieved_pixels"] < details["target_pixels"]
+
+
+def test_europe_microstate_insets_preserve_font_size_and_dpi():
+    from plotting.typography import effective_typography, expansion_labels
+    root = Path(__file__).resolve().parents[1]
+    meta = MetaLoader(str(root / "eu")).load()
+    base = effective_typography(meta["Labels"])["Font Size"]
+    for expansion in meta["Expansions"]:
+        if expansion["Text"] in ("LUXEMBOURG", "VATICAN CITY"):
+            assert expansion["height/width"] == ["9.5%", "9.5%"]
+            assert effective_typography(expansion_labels(meta["Labels"], expansion))["Font Size"] == pytest.approx(base)
+    assert required_dpi(meta) == 500
