@@ -85,6 +85,13 @@ def parse_args(argv=None):
 
     parser.add_argument("--label-placement", choices=("manual", "grid"),
                         help="Override the map label placement strategy.")
+    parser.add_argument("--clean-outputs", action="store_true",
+                        help="List obsolete local output files (dry run).")
+    parser.add_argument("--cleanup-scope", choices=("obsolete", "previews"),
+                        help="Select known obsolete files or all preview/calibration outputs.")
+    parser.add_argument("--delete-outputs", action="store_true",
+                        help="Actually delete the files selected by --clean-outputs.")
+
     parser.add_argument("--profile-render", action="store_true",
                         help="Print layer, layout and PNG export timing.")
     parser.add_argument("--calibrate-expansion", type=int, metavar="INDEX",
@@ -259,6 +266,12 @@ def parse_args(argv=None):
     )
 
     args = parser.parse_args(argv)
+
+    if args.clean_outputs:
+        require_only_options(parser, args, {"clean_outputs", "cleanup_scope", "delete_outputs"}, "--clean-outputs")
+        return args
+    if args.cleanup_scope is not None or args.delete_outputs:
+        parser.error("--cleanup-scope and --delete-outputs require --clean-outputs.")
 
     if args.calibrate_expansion is not None and (not args.calibrate_labels or args.calibrate_expansion < 0):
         parser.error("--calibrate-expansion requires --calibrate-labels and a nonnegative index.")
@@ -504,6 +517,15 @@ def main():
     """Run the travel map application."""
 
     args = parse_args()
+
+    if args.clean_outputs:
+        import subprocess
+        from utils.output_cleanup import clean_outputs
+        try:
+            clean_outputs(scope=args.cleanup_scope or "obsolete", delete=args.delete_outputs)
+        except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+            raise SystemExit(f"Cleanup stopped: {exc}") from exc
+        return
 
     if args.list_trips:
         print_trip_catalog(args.trip_catalog)

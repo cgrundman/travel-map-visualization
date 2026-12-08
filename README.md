@@ -347,3 +347,18 @@ For expansion destinations, saved label coordinates are only used when they
 lie within that expansion's geographic bounds. Older main-map-offset label
 coordinates fall back to the actual destination; the grid then resolves local
 collisions. This does not rewrite the destination CSV or alter main-map positions.
+
+### Cleaning local output files
+
+```bash
+python main.py --clean-outputs                         # dry run
+python main.py --clean-outputs --delete-outputs        # explicitly delete
+python main.py --clean-outputs --cleanup-scope previews # review all preview/calibration files
+```
+
+The default scope selects discontinued GIFs and known historical diagnostic
+filenames, not arbitrary named plots, current videos, annual maps or trips.
+The optional `previews` scope includes PNG and calibration `comparison.csv`
+files under `previews/`. Add `--delete-outputs` only after inspecting the list.
+Both scopes protect Git-tracked paths and reject symlinks. No directories,
+curated README artwork, source data or custom output directories are deleted.
