@@ -362,3 +362,8 @@ The optional `previews` scope includes PNG and calibration `comparison.csv`
 files under `previews/`. Add `--delete-outputs` only after inspecting the list.
 Both scopes protect Git-tracked paths and reject symlinks. No directories,
 curated README artwork, source data or custom output directories are deleted.
+
+PNG export crops the raw rendered RGBA buffer and encodes the final output once,
+without an intermediate full-size PNG. Output dimensions, cropping and lossless
+PNG compression are unchanged. Use `--profile-render` to measure the export
+stage on your machine.

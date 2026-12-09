@@ -1,4 +1,3 @@
-import io
 import math
 import os
 import random
@@ -15,13 +14,13 @@ from matplotlib import patches
 from matplotlib.offsetbox import AnnotationBbox, OffsetImage
 from matplotlib.patches import Rectangle
 from mpl_toolkits.axes_grid1.inset_locator import inset_axes
-from PIL import Image
 
 from colormap.cmap_maker import CustomCmap
 from plotting.assets import AssetCache
 from plotting.canvas import defer_canvas_draws
 from plotting.destinations import DestinationRenderer
 from plotting.label_layout import layout_labels
+from plotting.png_export import save_cropped_png
 from plotting.regions import (
     calculate_regional_ratios,
     resolve_color_mode,
@@ -635,30 +634,7 @@ class PlotManager:
 
             self.render_profile["layout"] = perf_counter() - start
             start = perf_counter()
-            with io.BytesIO() as buffer:
-                fig.savefig(
-                    buffer,
-                    format="png",
-                )
-
-                buffer.seek(0)
-
-                with Image.open(buffer) as image:
-                    width, height = image.size
-
-                    left, top, right, bottom = (
-                        self.plotting["Cropping"]
-                    )
-
-                    crop_box = (
-                        round(width * left),
-                        round(height * top),
-                        round(width * right),
-                        round(height * bottom),
-                    )
-
-                    with image.crop(crop_box) as cropped:
-                        cropped.save(output_path)
+            save_cropped_png(fig, output_path, self.plotting["Cropping"])
             self.render_profile["png"] = perf_counter() - start
 
         finally:

@@ -117,3 +117,20 @@ other map typography were changed.
 The 100 DPI EU 2026 diagnostic preview has 55 labels, 20 moved and **zero
 unresolved placements** (previously two). This is a targeted European inset
 review, not a calibration of every inset or every travel year.
+
+At 500 DPI, the commit 65 EU 2026 diagnostic also rendered all 55 labels with
+zero unresolved placements (21 moved). The inset positions were visually
+reviewed at preview resolution.
+
+## Single-encoding PNG export (commit 67)
+
+The previous pipeline encoded a full-size PNG, decoded it with Pillow, cropped
+it, and encoded the final PNG. The new exporter draws to the Agg RGBA buffer,
+crops using the same rounding convention, and encodes only the final image.
+Compression settings are unchanged.
+
+A paired export comparison on the same German 2025 figure at 375 DPI measured
+10.235 s direct versus 13.364 s legacy (about 23.4% less export time). Direct
+export was measured first; timings are a single local comparison, not a
+multi-run benchmark. Both images were 3758 × 4187 pixels, exactly pixel-identical,
+and 4,073,454 bytes. The optimization targets processing time, not file size.
