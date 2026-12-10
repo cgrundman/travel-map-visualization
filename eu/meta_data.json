@@ -705,13 +705,13 @@
             ],
             "bbox_to_anchor": [
                 -0.005,
-                0.768,
+                0.675,
                 1,
                 1
             ],
             "height/width": [
-                "14.5%",
-                "14.5%"
+                "19.5%",
+                "19.5%"
             ],
             "Submaps": [
                 "AT",
@@ -723,9 +723,10 @@
             ],
             "Text": "SWITZERLAND",
             "x": 0.5,
-            "y": 0.5,
+            "y": 0.87,
             "outline": 1.2,
-            "outline_c": "#282826"
+            "outline_c": "#282826",
+            "Labels": {"Grid": {"Cell Width": 1.75, "Cell Height": 4, "Glyph Height Ratio": 0.875, "Maximum Displacement": 45, "Padding": 0.45}}
         },
         {
             "Coords": [

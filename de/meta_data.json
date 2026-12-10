@@ -480,7 +480,9 @@
             ],
             "Text": "HAMBURG",
             "x": 0.45,
-            "y": 0.35
+            "y": 0.35,
+            "outline": 0.75,
+            "outline_c": "#f3e5c4"
         },
         {
             "Coords": [
@@ -505,7 +507,9 @@
             ],
             "Text": "BERLIN",
             "x": 0.5,
-            "y": 0.33
+            "y": 0.33,
+            "outline": 0.75,
+            "outline_c": "#f3e5c4"
         }
     ],
     "Expanion Properties": {

@@ -134,3 +134,18 @@ A paired export comparison on the same German 2025 figure at 375 DPI measured
 export was measured first; timings are a single local comparison, not a
 multi-run benchmark. Both images were 3758 × 4187 pixels, exactly pixel-identical,
 and 4,073,454 bytes. The optimization targets processing time, not file size.
+
+## German and Alpine inset review (commit 68)
+
+Germany's Hamburg and Berlin inset titles receive 0.75 pt warm outlines to
+improve contrast on colored regions; their positions and font sizes are
+unchanged. The 2021 Berlin and 2022 Hamburg stress previews retain zero
+unresolved placements (14 and 36 labels respectively).
+
+The Swiss inset increases from 14.5% to 19.5% and moves below the neighboring
+Iceland/Montenegro frames. Its geographic extent is unchanged. The title moves
+upward and a 1.75 × 4 pt grid with 87.5% glyph fill, 0.45 pt padding and 45 pt
+maximum displacement keeps the existing 3.74 pt destination font. EU 2025
+improves from four unresolved labels to zero (26 rendered labels, including
+three Liechtenstein labels shown in both geographic insets). EU 2026 retains
+zero unresolved at 100 DPI. Main map typography and 500 DPI remain unchanged.

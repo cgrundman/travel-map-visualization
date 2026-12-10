@@ -65,3 +65,21 @@ def test_europe_microstate_insets_preserve_font_size_and_dpi():
             assert expansion["height/width"] == ["9.5%", "9.5%"]
             assert effective_typography(expansion_labels(meta["Labels"], expansion))["Font Size"] == pytest.approx(base)
     assert required_dpi(meta) == 500
+
+
+def test_alpine_inset_preserves_european_destination_typography():
+    from plotting.typography import effective_typography, expansion_labels
+    root = Path(__file__).resolve().parents[1]
+    meta = MetaLoader(str(root / "eu")).load()
+    swiss = next(e for e in meta["Expansions"] if e["Text"] == "SWITZERLAND")
+    assert swiss["height/width"] == ["19.5%", "19.5%"]
+    assert effective_typography(expansion_labels(meta["Labels"], swiss))["Font Size"] == pytest.approx(
+        effective_typography(meta["Labels"])["Font Size"])
+    assert required_dpi(meta) == 500
+
+
+def test_german_inset_titles_have_contrast_outline():
+    root = Path(__file__).resolve().parents[1]
+    meta = MetaLoader(str(root / "de")).load()
+    assert all(e.get("outline", 0) > 0 for e in meta["Expansions"])
+    assert required_dpi(meta) == 375
