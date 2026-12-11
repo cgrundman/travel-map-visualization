@@ -149,3 +149,20 @@ maximum displacement keeps the existing 3.74 pt destination font. EU 2025
 improves from four unresolved labels to zero (26 rendered labels, including
 three Liechtenstein labels shown in both geographic insets). EU 2026 retains
 zero unresolved at 100 DPI. Main map typography and 500 DPI remain unchanged.
+
+## US destination and inset tuning (commit 69)
+
+The main grid is refined to 1.5 × 3.5 pt cells at 80% glyph fill, preserving
+the existing 2.8 pt glyph height. Maximum displacement rises to 60 pt, and
+Washington DC uses a local 70 pt displacement limit, 0.45 pt padding and
+10 pt leader threshold. Maggie L Walker NHS had an invalid saved label
+coordinate in South America; its label anchor is reset to the existing
+destination coordinate. No actual destination coordinates or dates change.
+
+All eight inset titles use light cream text with a dark outline; the US Virgin
+Islands and Northern Mariana Islands titles wrap over two lines. The latter's
+spelling is corrected. The 100 DPI stress previews improve from seven to zero
+unresolved labels (US 2015, 89 labels) and from six to zero (US 2016, 97 labels).
+The US 2016 placement was also verified at 600 DPI before the final
+title-only styling adjustment: 52 moved, zero unresolved. The final titles
+were checked in the preview. Rendering resolution stays at 600 DPI.

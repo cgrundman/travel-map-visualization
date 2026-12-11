@@ -83,3 +83,16 @@ def test_german_inset_titles_have_contrast_outline():
     meta = MetaLoader(str(root / "de")).load()
     assert all(e.get("outline", 0) > 0 for e in meta["Expansions"])
     assert required_dpi(meta) == 375
+
+
+def test_us_inset_grid_and_title_contrast():
+    from plotting.typography import effective_typography, expansion_labels
+    root = Path(__file__).resolve().parents[1]
+    meta = MetaLoader(str(root / "us")).load()
+    dc = next(e for e in meta["Expansions"] if e["Text"] == "Washington DC")
+    assert effective_typography(expansion_labels(meta["Labels"], dc))["Font Size"] == pytest.approx(
+        effective_typography(meta["Labels"])["Font Size"])
+    assert meta["Labels"]["Grid"]["Cell Height"] * meta["Labels"]["Grid"]["Glyph Height Ratio"] == pytest.approx(2.8)
+    assert dc["Labels"]["Grid"]["Maximum Displacement"] > meta["Labels"]["Grid"]["Maximum Displacement"]
+    assert all(e.get("outline", 0) > 0 for e in meta["Expansions"])
+    assert required_dpi(meta) == 600
