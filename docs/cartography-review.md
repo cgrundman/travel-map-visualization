@@ -166,3 +166,15 @@ unresolved labels (US 2015, 89 labels) and from six to zero (US 2016, 97 labels)
 The US 2016 placement was also verified at 600 DPI before the final
 title-only styling adjustment: 52 moved, zero unresolved. The final titles
 were checked in the preview. Rendering resolution stays at 600 DPI.
+
+## Tehran inset typography (commit 70)
+
+Tehran uses a local 2.5 × 5 pt grid with 80% glyph fill, increasing its
+destination font size by 25% while leaving the main map typography unchanged.
+The 100 DPI Iran 2021 preview retains all 127 labels (65 moved, zero unresolved),
+including nine labels within the Tehran inset. The map's default 550 DPI
+remains unchanged.
+
+The Alpine tuning from commit 68 also passes the full-resolution 500 DPI
+EU 2025 stress render (26 labels, 12 moved, zero unresolved). These checks
+cover selected dense travel years, rather than every possible date range.

@@ -96,3 +96,13 @@ def test_us_inset_grid_and_title_contrast():
     assert dc["Labels"]["Grid"]["Maximum Displacement"] > meta["Labels"]["Grid"]["Maximum Displacement"]
     assert all(e.get("outline", 0) > 0 for e in meta["Expansions"])
     assert required_dpi(meta) == 600
+
+
+def test_tehran_inset_enlarges_destination_font():
+    from plotting.typography import effective_typography, expansion_labels
+    root = Path(__file__).resolve().parents[1]
+    meta = MetaLoader(str(root / "ir")).load()
+    tehran = next(e for e in meta["Expansions"] if "Labels" in e)
+    base_size = effective_typography(meta["Labels"])["Font Size"]
+    assert effective_typography(expansion_labels(meta["Labels"], tehran))["Font Size"] == pytest.approx(1.25 * base_size)
+    assert required_dpi(meta) == 550

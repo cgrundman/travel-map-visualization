@@ -247,7 +247,8 @@
                 "x": 0.400, "y": 0.440, "type": "Submap Label"},
             {"text": "تهران", 
                 "x": 0.400, "y": 0.380, "type": "Submap Label"}
-        ]}
+        ],
+        "Labels": {"Grid": {"Cell Width": 2.5, "Cell Height": 5, "Glyph Height Ratio": 0.8}}}
     ],
     "Expanion Properties" : {
         "Text": {"color": "#E6D6B4", "size": 8, "font": "DejaVu Sans", "weight": 400},
