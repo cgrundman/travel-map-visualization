@@ -1,4 +1,5 @@
 from argparse import Namespace
+from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -49,6 +50,15 @@ def render_single_map(points_gdf, args, assets=None, metadata=None):
         args.dpi = 100 * args.scale
 
     if args.year is not None:
+        if meta_data.get("Annual Review"):
+            meta_data = deepcopy(meta_data)
+            for label in meta_data["Text"]:
+                if label["type"] == "Subtitle":
+                    label["text"] = f"{args.year} · Year in review"
+            meta_data["Text"].extend(
+                meta_data["Annual Review"].get("Key Text", [])
+                if args.color_mode is None else []
+            )
         points_gdf = annual_destinations(
             points_gdf,
             args.year,

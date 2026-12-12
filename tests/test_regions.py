@@ -108,3 +108,11 @@ def test_background_regions_keep_full_color(points, mode):
     )
     assert ratios["B"] == ratios["E"] == 1.0
     assert ratios["UNVISITED"] == (0.0 if mode == "binary" else 1.0)
+
+
+def test_annual_history_ratios_and_explicit_binary(points, submaps):
+    points["previously_visited"] = [True, False, True, False, False]
+    end = pd.Timestamp("2026-06-15")
+    assert calculate_regional_ratios(points, submaps, end, "binary", annual_history=True) == {
+        "A": 1.0, "B": .35, "C": 0.0, "D": 1.0, "E": 0.0}
+    assert calculate_regional_ratios(points, submaps, end, "binary")["B"] == 0

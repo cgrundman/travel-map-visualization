@@ -178,3 +178,15 @@ remains unchanged.
 The Alpine tuning from commit 68 also passes the full-resolution 500 DPI
 EU 2025 stress render (26 labels, 12 moved, zero unresolved). These checks
 cover selected dense travel years, rather than every possible date range.
+
+## Annual year-in-review history (commit 71)
+
+Annual views retain a separate earlier-first-visit mask; the date column remains
+restricted to first visits in the chosen year. Earlier visits are markers, not
+labels. Future and never-visited sites remain unvisited. Default annual regional
+ratios distinguish current-year visits (1), previous-only visits (0.35), and
+unvisited (0). Explicit coloration modes and trip/historical/standard filters
+retain their existing behavior. EU annual maps use muted bronze, slate green
+and charcoal respectively; historical flags are grayscale. Destination labels
+retain the bright cream typography while country and expansion labels are
+more subdued. Europe additionally gets a dated subtitle and map key.

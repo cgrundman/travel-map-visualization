@@ -331,3 +331,16 @@ def test_main_map_preserves_explicit_label_position(points, make_renderer):
         assert ax.texts[0].get_position() == (-11., 35.)
     finally:
         plt.close(fig)
+
+
+def test_annual_previous_visits_are_markers_not_labels(points, current_date, make_renderer):
+    points["previously_visited"] = [True, False, False, False]
+    renderer = make_renderer(annual=True)
+    renderer._plot_points = Mock()
+    renderer._plot_labels = Mock()
+    renderer.render(Mock(), points, current_date, 70)
+    by_status = {call.args[2]: set(call.args[1]["name"])
+                 for call in renderer._plot_points.call_args_list}
+    assert by_status == {"unvisited": {"Future"}, "previous": {"Unvisited"}}
+    assert set(renderer._plot_labels.call_args.args[1]["name"]) == {"Visited", "Active"}
+    assert pd.DataFrame(classify_destinations(points, current_date)).sum(axis=1).eq(1).all()

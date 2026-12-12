@@ -66,6 +66,9 @@ class PlotManager:
         self.submaps = submaps
         self.expansions = expansions
         self.annual = annual
+        self.year_review = annual and "previously_visited" in points_gdf
+        self.annual_history = self.year_review and color_mode is None
+        self.review_style = meta_data.get("Annual Review", {}) if self.year_review else {}
         self.empty_as_unvisited = empty_as_unvisited
         self.color_mode = resolve_color_mode(
             color_mode,
@@ -97,6 +100,7 @@ class PlotManager:
             scale=self.plot_scale,
             annual=self.annual,
             label_mode=label_mode,
+            annual_review=self.review_style,
         )
 
     def generate_plot(
@@ -221,6 +225,8 @@ class PlotManager:
             prepared_text = self.prepare_text(label["text"])
 
             style = self.text_styles[label["type"]].copy()
+            if label["type"] in ("Submap Label", "Submap Label Correct"):
+                style.update(getattr(self, "review_style", {}).get("Region Typography", {}))
 
             outline = style.pop("outline", 0)
             outline_c = style.pop("outline_c", "black")
@@ -290,6 +296,7 @@ class PlotManager:
             current_date=current_date,
             mode=self.color_mode,
             empty_as_unvisited=getattr(self, "empty_as_unvisited", False),
+            annual_history=getattr(self, "annual_history", False),
         )
 
     def _plot_submaps(self, ax, submaps, zorder):
@@ -321,6 +328,9 @@ class PlotManager:
             #ratio = 1
             #print(submap["Name"], ratio)
             color = CustomCmap(self.colors["map_dark"], submap["Color"]).value(ratio)
+            if getattr(self, "annual_history", False) and not submap.get("Background", False):
+                key = "Current Region Color" if ratio == 1 else "Previous Region Color" if ratio > 0 else None
+                color = self.review_style.get(key, color)
 
             submap_gdf.plot(
                 ax=ax,
@@ -483,7 +493,8 @@ class PlotManager:
                 )
 
             else:
-                style = self.expansion_props["Text"]
+                style = self.expansion_props["Text"].copy()
+                style.update(getattr(self, "review_style", {}).get("Inset Typography", {}))
 
                 ax_inset.text(
                     expansion["x"],

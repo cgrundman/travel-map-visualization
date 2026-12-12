@@ -23,11 +23,16 @@ def classify_destinations(points, current_date):
 
     dates = points["date"]
 
-    return {
+    masks = {
         "unvisited": dates.isna() | (dates > current_date),
         "visited": dates < current_date,
         "active": dates == current_date,
     }
+    if "previously_visited" in points:
+        previous = points["previously_visited"].fillna(False).astype(bool)
+        masks["unvisited"] &= ~previous
+        masks["previous"] = previous
+    return masks
 
 
 class DestinationRenderer:
@@ -39,11 +44,13 @@ class DestinationRenderer:
         scale,
         annual=False,
         label_mode=None,
+        annual_review=None,
     ):
         self.colors = colors
         self.labels = labels
         self.scale = scale
         self.annual = annual
+        self.annual_review = annual_review or {}
         self.frame_labels = []
         self.frame_markers = []
         self.label_mode = resolve_label_mode(label_mode, annual=annual)
@@ -96,11 +103,21 @@ class DestinationRenderer:
         radius = self.labels["Marker Size"] ** .5 / 2 + self.labels["Marker Border"] / 2
         self.frame_markers.extend((ax, geom.x, geom.y, radius) for geom in points.geometry)
 
+        color = self.colors.get(status, self.colors.get("visited"))
+        edgecolor = self.colors["active"]
+        if status == "previous":
+            color = self.annual_review.get("Previous Marker Color", color)
+            edgecolor = self.annual_review.get("Marker Outline", edgecolor)
+        elif self.annual_review and status == "unvisited":
+            color = self.annual_review.get("Unvisited Marker Color", color)
+            edgecolor = self.annual_review.get("Marker Outline", edgecolor)
+        elif self.annual_review and status == "visited":
+            color = self.colors["active"]
         points.plot(
             ax=ax,
-            color=self.colors[status],
+            color=color,
             linewidth=self.labels["Marker Border"],
-            edgecolors=self.colors["active"],
+            edgecolors=edgecolor,
             markersize=self.labels["Marker Size"],
             alpha=1,
             zorder=zorder,

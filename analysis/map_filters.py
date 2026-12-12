@@ -8,8 +8,9 @@ def annual_destinations(
     year: int,
 ) -> pd.DataFrame:
     """
-    Retain visit dates only for destinations
-    first visited during the selected year.
+    Retain first visits in the selected year and mark older first visits.
+
+    The separate history mask keeps the period date filter intact.
     """
 
     result = points.copy()
@@ -19,6 +20,7 @@ def annual_destinations(
         dropna=False,
     )["date"].transform("min")
 
+    result["previously_visited"] = first_dates.dt.year.lt(year).fillna(False)
     result["date"] = first_dates.where(
         first_dates.dt.year == year
     )

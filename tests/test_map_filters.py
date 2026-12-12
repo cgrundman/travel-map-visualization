@@ -83,3 +83,10 @@ def test_trip_single_day(points):
 def test_trip_invalid_range(points):
     with pytest.raises(ValueError):
         date_range_destinations(points, "2026-04-16", "2026-04-15")
+
+
+def test_annual_history_distinguishes_earlier_visits(points):
+    result = annual_destinations(points, 2026)
+    assert result["previously_visited"].tolist() == [True, True, False, False]
+    future = annual_destinations(points, 2023)
+    assert not future["previously_visited"].any()
