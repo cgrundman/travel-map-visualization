@@ -190,3 +190,15 @@ retain their existing behavior. EU annual maps use muted bronze, slate green
 and charcoal respectively; historical flags are grayscale. Destination labels
 retain the bright cream typography while country and expansion labels are
 more subdued. Europe additionally gets a dated subtitle and map key.
+
+## Collision-aware label leaders (commit 72)
+
+After placement, leaders connect the actual site to the edge of its padded
+label box. Direct and one-elbow routes are tested against final destination
+and decorative label footprints, inset frames and previously drawn leaders.
+Shorter routes are considered first; a line with no clear route is omitted
+and its label name is included in the diagnostic report. A small dot marks
+the actual destination for each drawn leader. The threshold is based on
+actual anchor-to-label separation, including manual offsets, not just
+automatic movement. Europe annual review uses a 5 pt threshold. Standard
+placement and typography otherwise remain unchanged.

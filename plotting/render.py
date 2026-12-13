@@ -57,7 +57,7 @@ def render_single_map(points_gdf, args, assets=None, metadata=None):
                     label["text"] = f"{args.year} · Year in review"
             meta_data["Text"].extend(
                 meta_data["Annual Review"].get("Key Text", [])
-                if args.color_mode is None else []
+                if args.color_mode is None and getattr(args, "labels", None) in (None, "period", "all") else []
             )
         points_gdf = annual_destinations(
             points_gdf,

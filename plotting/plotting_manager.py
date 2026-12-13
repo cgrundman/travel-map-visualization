@@ -86,6 +86,8 @@ class PlotManager:
         self.colors = meta_data["Colors"]
         self.labels = meta_data["Labels"]
         self.grid_settings = self.labels.get("Grid", {}).copy()
+        if "Leader Threshold" in self.review_style:
+            self.grid_settings["Leader Threshold"] = self.review_style["Leader Threshold"]
         self.label_placement = label_placement or ("grid" if self.grid_settings.get("Enabled", False) else "manual")
         self.label_debug = label_debug
         self.label_report = None
@@ -435,6 +437,8 @@ class PlotManager:
             local_typography = effective_typography(local_labels)
             self.inset_grid_settings[ax_inset] = {**local_labels.get("Grid", {}),
                 "Outline Width": local_typography.get("Outline Width", self.destination_renderer.typography["Outline Width"])}
+            if "Leader Threshold" in self.review_style:
+                self.inset_grid_settings[ax_inset]["Leader Threshold"] = self.review_style["Leader Threshold"]
             self.inset_axes_indices[ax_inset] = index
             self.destination_renderer.render(
                 ax_inset,
@@ -640,6 +644,10 @@ class PlotManager:
                 print(f"Label layout: {self.label_report['placed']} labels, "
                       f"{self.label_report['moved']} moved, "
                       f"{len(self.label_report['unresolved'])} unresolved")
+                print(f"Leaders: {self.label_report['leader_lines']} drawn, "
+                      f"{self.label_report['leaders_suppressed']} omitted to avoid crossings")
+                if self.label_report["suppressed_leader_labels"]:
+                    print("Leader review: " + ", ".join(self.label_report["suppressed_leader_labels"]))
                 if self.label_report["unresolved"]:
                     print("Review: " + ", ".join(self.label_report["unresolved"]))
 

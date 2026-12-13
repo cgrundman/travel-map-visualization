@@ -1050,6 +1050,7 @@
         "Previous Marker Color": "#b2c29c",
         "Unvisited Marker Color": "#777b70",
         "Marker Outline": "#333a36",
+        "Leader Threshold": 5,
         "Region Typography": {"color": "#a59e8e", "fontsize": 4.6, "fontweight": 500, "outline": 0.55},
         "Inset Typography": {"color": "#a59e8e", "size": 4.6, "weight": 500},
         "Key Text": [

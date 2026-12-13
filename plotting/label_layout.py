@@ -6,6 +6,9 @@ from itertools import combinations
 from math import hypot
 
 from matplotlib.patches import Rectangle
+from shapely.geometry import LineString
+
+from plotting.label_leaders import leader_distance, route_leader
 
 from plotting.label_grid import Box, OccupancyGrid, measure_text, visible_axes_bounds
 
@@ -94,7 +97,7 @@ def layout_labels(fig, labels, markers, cropping, settings, automatic=True, debu
     renderer = fig.canvas.get_renderer()
     dpi = fig.dpi
     report = {"placed": 0, "moved": 0, "unresolved": [], "overlap_pairs": 0,
-              "conflicting_labels": 0, "obstacle_conflicts": 0, "leader_lines": 0,
+              "conflicting_labels": 0, "obstacle_conflicts": 0, "leader_lines": 0, "leaders_suppressed": 0, "suppressed_leader_labels": [],
               "total_displacement_pt": 0.0, "max_displacement_pt": 0.0, "axes": []}
 
     for ax in fig.axes:
@@ -117,17 +120,24 @@ def layout_labels(fig, labels, markers, cropping, settings, automatic=True, debu
         grid = OccupancyGrid(bounds, width, height)
         artists = {label.artist for label in candidates}
 
+        protected = []
         # Reserve regional titles, water labels and other decorative text.
         for text in ax.texts:
             if text not in artists and text.get_visible() and text.get_text():
-                grid.reserve(measure_text(text, renderer, dpi, padding=padding))
+                obstacle = measure_text(text, renderer, dpi, padding=padding)
+                protected.append(obstacle)
+                grid.reserve(obstacle)
         # Main map labels must not lie under any inset.
         if ax is fig.axes[0]:
             for inset in fig.axes[1:]:
-                grid.reserve(Box.from_display(inset.bbox, dpi).padded(padding))
+                obstacle = Box.from_display(inset.bbox, dpi).padded(padding)
+                protected.append(obstacle)
+                grid.reserve(obstacle)
         for artist in ax.artists:
             if artist.get_visible():
-                grid.reserve(Box.from_display(artist.get_window_extent(renderer), dpi))
+                obstacle = Box.from_display(artist.get_window_extent(renderer), dpi)
+                protected.append(obstacle)
+                grid.reserve(obstacle)
         # Protect visible destination markers (size in typographic points).
         for marker_ax, lon, lat, radius in markers:
             if marker_ax is ax:
@@ -163,15 +173,37 @@ def layout_labels(fig, labels, markers, cropping, settings, automatic=True, debu
                 distance = hypot(dx, dy)
                 report["total_displacement_pt"] += distance
                 report["max_displacement_pt"] = max(report["max_displacement_pt"], distance)
-                if distance >= leader:
-                    report["leader_lines"] += 1
-                    ax.annotate("", xy=(label.longitude, label.latitude), xytext=position,
-                                arrowprops={"arrowstyle": "-", "color": artist.get_color(),
-                                            "linewidth": .45, "alpha": .65,
-                                            "shrinkA": 4, "shrinkB": 1},
-                                zorder=artist.get_zorder()-1, annotation_clip=True)
+
             if debug:
                 _diagnostic_box(ax, box.translated(dx, dy),
                                 "#d02020" if i in affected else "#189748" if dx or dy else "#2377bf")
+        # Leaders are evaluated after every final footprint is known.
+        # Measure actual anchor-to-label distance, including manual offsets.
+        requests = []
+        for i, label in enumerate(candidates):
+            anchor = tuple(ax.transData.transform((label.longitude, label.latitude)) * 72 / dpi)
+            distance = leader_distance(anchor, final[i])
+            if distance >= leader:
+                requests.append((distance, i, anchor))
+        drawn = []
+        for _, i, anchor in sorted(requests):
+            label = candidates[i]
+            obstacles = protected + [box for j, box in enumerate(final) if j != i]
+            route = route_leader(anchor, final[i], obstacles, drawn, bounds)
+            if route is None:
+                report["leaders_suppressed"] += 1
+                report["suppressed_leader_labels"].append(label.artist.get_text())
+                continue
+            drawn.append(LineString(route))
+            coords = ax.transData.inverted().transform(
+                [(x * dpi / 72, y * dpi / 72) for x, y in route])
+            artist = label.artist
+            ax.plot(coords[:, 0], coords[:, 1], color=artist.get_color(),
+                    linewidth=.4, alpha=.72, zorder=artist.get_zorder()-1,
+                    solid_capstyle="round", scalex=False, scaley=False)
+            ax.plot(label.longitude, label.latitude, marker="o", markersize=1.6,
+                    color=artist.get_color(), markeredgewidth=0, linestyle="none",
+                    zorder=artist.get_zorder()-1, scalex=False, scaley=False)
+            report["leader_lines"] += 1
     report["mean_displacement_pt"] = report["total_displacement_pt"] / max(report["placed"], 1)
     return report
