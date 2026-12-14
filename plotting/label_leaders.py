@@ -2,7 +2,8 @@
 
 from math import hypot
 
-from shapely.geometry import LineString, box as rectangle
+from shapely.geometry import LineString
+from shapely.geometry import box as rectangle
 
 
 def nearest_point(point, box):

@@ -26,7 +26,7 @@ def save_cropped_png(fig, output_path, cropping):
         canvas.draw()
         pixels = canvas.buffer_rgba()
         height, width, _ = pixels.shape
-        with Image.frombuffer("RGBA", (width, height), pixels, "raw", "RGBA", 0, 1) as image:
+        with Image.frombuffer("RGBA", (width, height), pixels, "raw", "RGBA", 0, 1) as image:  # noqa: SIM117
             with image.crop(crop_box(width, height, cropping)) as cropped:
                 cropped.save(output_path, format="PNG")
     finally:

@@ -1045,8 +1045,6 @@
         }
     },
     "Annual Review": {
-        "Current Region Color": "#826747",
-        "Previous Region Color": "#4c584e",
         "Previous Marker Color": "#b2c29c",
         "Unvisited Marker Color": "#777b70",
         "Marker Outline": "#333a36",
@@ -1054,7 +1052,7 @@
         "Region Typography": {"color": "#a59e8e", "fontsize": 4.6, "fontweight": 500, "outline": 0.55},
         "Inset Typography": {"color": "#a59e8e", "size": 4.6, "weight": 500},
         "Key Text": [
-            {"text": "Bronze: this year · Green: earlier years", "x": 0.38, "y": 0.924, "type": "Review Key"},
+            {"text": "Colored regions: visited this year", "x": 0.38, "y": 0.924, "type": "Review Key"},
             {"text": "Names: this year · Light dots: earlier visits", "x": 0.38, "y": 0.911, "type": "Review Key"}
         ]
     },

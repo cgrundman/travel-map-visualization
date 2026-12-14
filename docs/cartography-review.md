@@ -202,3 +202,15 @@ the actual destination for each drawn leader. The threshold is based on
 actual anchor-to-label separation, including manual offsets, not just
 automatic movement. Europe annual review uses a 5 pt threshold. Standard
 placement and typography otherwise remain unchanged.
+
+## Restore the original annual submap palette (commit 73)
+
+Historical visit status is destination-only. A region with a first visit in
+the selected year uses its assigned Submaps.Color in full; previous-only and
+unvisited regions use the map's map_dark color. The same binary ratio controls
+the insets and flags, restoring the original annual coloration. Background
+regions and explicit coloration modes keep their existing behavior.
+
+The EU review keeps the dated subtitle, muted country typography, prior-visit
+and unvisited markers, and collision-aware leaders. Its map key now describes
+the original per-region colors rather than the removed bronze/green scheme.

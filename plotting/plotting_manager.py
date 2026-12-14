@@ -29,17 +29,6 @@ from plotting.typography import effective_typography, expansion_labels
 
 random.seed(5)
 
-#1. background
-#2. background_maps
-#3. main_maps / submaps
-#4. borders
-#5. expansions / insets
-#6. grid
-#7. points
-#8. state_labels
-#9. text_annotations
-#10. flags / legend / title
-
 class PlotManager:
     def __init__(
         self,
@@ -67,7 +56,6 @@ class PlotManager:
         self.expansions = expansions
         self.annual = annual
         self.year_review = annual and "previously_visited" in points_gdf
-        self.annual_history = self.year_review and color_mode is None
         self.review_style = meta_data.get("Annual Review", {}) if self.year_review else {}
         self.empty_as_unvisited = empty_as_unvisited
         self.color_mode = resolve_color_mode(
@@ -298,7 +286,6 @@ class PlotManager:
             current_date=current_date,
             mode=self.color_mode,
             empty_as_unvisited=getattr(self, "empty_as_unvisited", False),
-            annual_history=getattr(self, "annual_history", False),
         )
 
     def _plot_submaps(self, ax, submaps, zorder):
@@ -330,9 +317,6 @@ class PlotManager:
             #ratio = 1
             #print(submap["Name"], ratio)
             color = CustomCmap(self.colors["map_dark"], submap["Color"]).value(ratio)
-            if getattr(self, "annual_history", False) and not submap.get("Background", False):
-                key = "Current Region Color" if ratio == 1 else "Previous Region Color" if ratio > 0 else None
-                color = self.review_style.get(key, color)
 
             submap_gdf.plot(
                 ax=ax,

@@ -110,9 +110,38 @@ def test_background_regions_keep_full_color(points, mode):
     assert ratios["UNVISITED"] == (0.0 if mode == "binary" else 1.0)
 
 
-def test_annual_history_ratios_and_explicit_binary(points, submaps):
+def test_annual_binary_ignores_previous_visit_mask(points, submaps):
     points["previously_visited"] = [True, False, True, False, False]
     end = pd.Timestamp("2026-06-15")
-    assert calculate_regional_ratios(points, submaps, end, "binary", annual_history=True) == {
-        "A": 1.0, "B": .35, "C": 0.0, "D": 1.0, "E": 0.0}
-    assert calculate_regional_ratios(points, submaps, end, "binary")["B"] == 0
+    assert calculate_regional_ratios(points, submaps, end, "binary") == {
+        "A": 1.0, "B": 0.0, "C": 0.0, "D": 1.0, "E": 0.0}
+
+
+def test_annual_uses_each_assigned_submap_color(points, submaps):
+    from unittest.mock import Mock
+
+    from matplotlib.colors import to_hex
+
+    from plotting.plotting_manager import PlotManager
+
+    manager = PlotManager.__new__(PlotManager)
+    manager.points_gdf = points.assign(previously_visited=[True, False, True, False, False])
+    manager.submaps = [{**region, "Color": color} for region, color in zip(
+        submaps, ["#946839", "#515747", "#71443a", "#243140", "#71443a"], strict=True)]
+    manager.color_mode = resolve_color_mode(None, annual=True)
+    manager.year_review = True
+    # Even annual review styling cannot override the assigned region colors.
+    manager.review_style = {"Current Region Color": "#ffffff", "Previous Region Color": "#ffff00"}
+    manager.colors = {"map_dark": "#3b3a38", "bg_water": "#111e27"}
+    manager.plotting = {"Plotting Area": {"xlims": [0, 10], "ylims": [0, 10]}}
+    manager.borders = {"Submap": [], "Water": []}
+    manager.path = "test"
+    geometries = [Mock() for _ in submaps]
+    manager.assets = Mock()
+    manager.assets.geometry.side_effect = geometries
+
+    manager._find_ratios(pd.Timestamp("2026-06-15"))
+    manager._plot_submaps(Mock(), manager.submaps, zorder=30)
+
+    fills = [to_hex(geom.plot.call_args.kwargs["facecolor"]) for geom in geometries]
+    assert fills == ["#946839", "#3b3a38", "#3b3a38", "#243140", "#3b3a38"]

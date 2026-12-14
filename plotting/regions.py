@@ -23,7 +23,6 @@ def calculate_regional_ratios(
     current_date,
     mode="progressive",
     empty_as_unvisited=False,
-    annual_history=False,
 ):
     """Calculate coloration ratios for all submaps."""
 
@@ -51,9 +50,6 @@ def calculate_regional_ratios(
 
         elif mode == "binary":
             ratio = float(visited > 0)
-            if annual_history and not visited and "previously_visited" in region_points:  # noqa: SIM102
-                if region_points["previously_visited"].any():
-                    ratio = 0.35
 
         elif region_points.empty:
             ratio = 0.0 if empty_as_unvisited else 1.0
