@@ -34,6 +34,12 @@ def build_output_path(
         if args.date:
             stem += f"_{args.date.isoformat()}"
 
+        elif getattr(args, "day", None) is not None:
+            stem += f"_day_{args.day.isoformat()}"
+
+        elif getattr(args, "month", None) is not None:
+            stem += f"_month_{args.month.isoformat()[:7]}"
+
         elif args.year is not None:
             stem += f"_annual_{args.year}"
 

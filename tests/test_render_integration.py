@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @pytest.mark.render
 @pytest.mark.parametrize("code", ["de", "eu", "us", "ir"])
-@pytest.mark.parametrize("mode", ["standard", "historical", "annual", "trip"])
+@pytest.mark.parametrize("mode", ["standard", "historical", "annual", "trip", "day", "month"])
 def test_render_real_map(code, mode, monkeypatch, tmp_path):
     monkeypatch.chdir(ROOT)
     points = PointsLoader(code).load()
@@ -26,6 +26,8 @@ def test_render_real_map(code, mode, monkeypatch, tmp_path):
         "standard": [],
         "historical": ["--date", day],
         "annual": ["--year", str(last_visit.year)],
+        "day": ["--day", day],
+        "month": ["--month", day[:7]],
         "trip": ["--from", day, "--to", day, "--title", "Test trip"],
     }[mode]
     name = f"{code}_{mode}"

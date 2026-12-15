@@ -3,6 +3,7 @@ import datetime
 from pathlib import Path
 
 from analysis.reports import handle_reports
+from analysis.periods import parse_month
 from analysis.trip_reports import ordered_trips, print_trip_catalog, print_trip_summary
 from data.categories import CATEGORY_CODES, filter_categories
 from data.points_loader import PointsLoader
@@ -181,6 +182,16 @@ def parse_args(argv=None):
     )
 
     map_period.add_argument(
+        "--day", type=datetime.date.fromisoformat,
+        help="Highlight first visits on YYYY-MM-DD (rather than an as-of snapshot).",
+    )
+
+    map_period.add_argument(
+        "--month", type=parse_month, metavar="YYYY-MM",
+        help="Highlight first visits in a calendar month.",
+    )
+
+    map_period.add_argument(
         "--year",
         type=int,
         help="Render destinations first visited in a year.",
@@ -323,9 +334,9 @@ def parse_args(argv=None):
 
     if args.trip is not None:
         if any(value is not None for value in (
-            args.start_date, args.end_date, args.date, args.year, args.years
+            args.start_date, args.end_date, args.date, args.day, args.month, args.year, args.years
         )):
-            parser.error("--trip cannot be combined with --from, --to, --date, --year or --years.")
+            parser.error("--trip cannot be combined with --from, --to, --date, --day, --month, --year or --years.")
 
         try:
             trip = get_trip(args.trip, args.trip_file or DEFAULT_TRIP_FILE)
@@ -397,6 +408,10 @@ def parse_args(argv=None):
                 "Years must be between 1678 and 2261."
             )
 
+    for period_date in (args.day, args.month):
+        if period_date is not None and not 1678 <= period_date.year <= 2261:
+            parser.error("Calendar periods must be between 1678 and 2261.")
+
     if args.year is not None and not 1678 <= args.year <= 2261:
         parser.error("Year must be between 1678 and 2261.")
 
@@ -411,15 +426,15 @@ def parse_args(argv=None):
             <= datetime.date(2261, 12, 31)
         ):
             parser.error("Trip dates must be between 1678 and 2261.")
-        if args.date or args.year is not None or args.years:
-            parser.error("Trip ranges cannot be combined with --date, --year or --years.")
+        if args.date or args.day or args.month or args.year is not None or args.years:
+            parser.error("Trip ranges cannot be combined with calendar selections.")
 
     if args.title is not None and (
         args.start_date is None or not args.title.strip()
     ):
         parser.error("--title requires a date range and a non-empty title.")
 
-    if args.date or args.year is not None or args.years or args.start_date is not None:
+    if args.date or args.day or args.month or args.year is not None or args.years or args.start_date is not None:
         if args.output != "png":
             parser.error(
                 "Historical maps require PNG output."
@@ -464,9 +479,9 @@ def parse_args(argv=None):
         )
 
     if args.labels == "period" and not (
-        args.year is not None or args.years or args.start_date is not None
+        args.day or args.month or args.year is not None or args.years or args.start_date is not None
     ):
-        parser.error("--labels period requires an annual or trip map.")
+        parser.error("--labels period requires a calendar or trip map.")
 
     if (args.preview or args.dpi is not None) and any((args.stats, args.remaining, args.annual,
             args.monthly, args.submap, args.csv, args.chart)):

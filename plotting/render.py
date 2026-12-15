@@ -5,7 +5,8 @@ from tempfile import TemporaryDirectory
 
 import pandas as pd
 
-from analysis.map_filters import annual_destinations, date_range_destinations
+from analysis.map_filters import date_range_destinations
+from analysis.periods import selected_period
 from metadata.meta_loader import MetaLoader
 from plotting.assets import AssetCache
 from plotting.destinations import resolve_label_mode
@@ -49,30 +50,20 @@ def render_single_map(points_gdf, args, assets=None, metadata=None):
     else:
         args.dpi = 100 * args.scale
 
-    if args.year is not None:
-        if meta_data.get("Annual Review"):
-            meta_data = deepcopy(meta_data)
-            for label in meta_data["Text"]:
-                if label["type"] == "Subtitle":
-                    label["text"] = f"{args.year} · Year in review"
-            meta_data["Text"].extend(
-                meta_data["Annual Review"].get("Key Text", [])
-                if args.color_mode is None and getattr(args, "labels", None) in (None, "period", "all") else []
-            )
-        points_gdf = annual_destinations(
-            points_gdf,
-            args.year,
-        )
-
-    elif args.start_date is not None:
-        points_gdf = date_range_destinations(
-            points_gdf, args.start_date, args.end_date
-        )
-        if args.title:
-            for label in meta_data["Text"]:
-                if label["type"] == "Title":
-                    label["text"] = args.title
-                    break
+    period = selected_period(args)
+    if period is not None:
+        points_gdf = date_range_destinations(points_gdf, period.start, period.end)
+        meta_data = deepcopy(meta_data)
+        for label in meta_data["Text"]:
+            if label["type"] == "Subtitle":
+                label["text"] = period.subtitle
+            if label["type"] == "Title" and getattr(args, "title", None):
+                label["text"] = args.title
+        if args.color_mode in (None, "binary") and getattr(args, "labels", None) in (None, "period", "all"):
+            for label in meta_data.get("Annual Review", {}).get("Key Text", []):
+                if period.kind != "year":
+                    label["text"] = label["text"].replace("this year", "this period")
+                meta_data["Text"].append(label)
 
     manager = PlotManager(
         points_gdf=points_gdf,
@@ -81,7 +72,7 @@ def render_single_map(points_gdf, args, assets=None, metadata=None):
         meta_data=meta_data,
         path=args.map,
         scale=args.scale,
-        annual=args.year is not None or args.start_date is not None,
+        annual=period is not None,
         color_mode=args.color_mode,
         assets=assets,
         label_mode=getattr(args, "labels", None),
@@ -121,19 +112,11 @@ def render_single_map(points_gdf, args, assets=None, metadata=None):
 def render_static(manager, points, args):
     """Generate a single static travel map."""
 
+    period = selected_period(args)
     if args.date:
         render_date = pd.Timestamp(args.date)
-
-    elif args.year is not None:
-        render_date = pd.Timestamp(
-            year=args.year,
-            month=12,
-            day=31,
-        )
-
-    elif args.start_date is not None:
-        render_date = pd.Timestamp(args.end_date)
-
+    elif period is not None:
+        render_date = pd.Timestamp(period.end)
     else:
         last_visit = points["date"].max()
 

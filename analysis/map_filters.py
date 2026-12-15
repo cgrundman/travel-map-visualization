@@ -13,22 +13,11 @@ def annual_destinations(
     The separate history mask keeps the period date filter intact.
     """
 
-    result = points.copy()
+    return date_range_destinations(points, f"{year:04d}-01-01", f"{year:04d}-12-31")
 
-    first_dates = result.groupby(
-        SITE_KEYS,
-        dropna=False,
-    )["date"].transform("min")
-
-    result["previously_visited"] = first_dates.dt.year.lt(year).fillna(False)
-    result["date"] = first_dates.where(
-        first_dates.dt.year == year
-    )
-
-    return result
 
 def date_range_destinations(points, start, end):
-    """Retain first visits within an inclusive calendar date range."""
+    """Retain first visits in an inclusive period and mark earlier first visits."""
     start = pd.Timestamp(start)
     end = pd.Timestamp(end)
     if start > end:
@@ -38,6 +27,7 @@ def date_range_destinations(points, start, end):
     first_dates = result.groupby(
         SITE_KEYS, dropna=False
     )["date"].transform("min")
+    result["previously_visited"] = first_dates.lt(start).fillna(False)
     result["date"] = first_dates.where(
         first_dates.between(start, end)
     )
