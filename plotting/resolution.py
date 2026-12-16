@@ -39,3 +39,19 @@ def resolve_png_dpi(metadata, args):
     if getattr(args, "auto_dpi", False):
         return required_dpi(metadata)
     return 100 * args.scale
+
+
+def web_dpi_details(metadata):
+    """Lower the raster target for web delivery without altering typography."""
+    config = metadata.get("Rendering", {})
+    return dpi_details({
+        **metadata,
+        "Rendering": {**config,
+                      "Minimum Label Pixel Height": config.get("Web Minimum Label Pixel Height", 10),
+                      "Minimum DPI": config.get("Web Minimum DPI", 150),
+                      "Maximum DPI": config.get("Web Maximum DPI", 450)},
+    })
+
+
+def resolve_web_dpi(metadata, args):
+    return args.dpi if getattr(args, "dpi", None) is not None else web_dpi_details(metadata)["dpi"]

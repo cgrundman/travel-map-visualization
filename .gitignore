@@ -172,3 +172,6 @@ reports/
 
 # Generated local videos
 videos/
+
+# Generated website publication assets
+web_exports/

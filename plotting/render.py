@@ -11,7 +11,7 @@ from metadata.meta_loader import MetaLoader
 from plotting.assets import AssetCache
 from plotting.destinations import resolve_label_mode
 from plotting.plotting_manager import PlotManager
-from plotting.resolution import dpi_details, resolve_png_dpi
+from plotting.resolution import dpi_details, resolve_png_dpi, resolve_web_dpi, web_dpi_details
 from plotting.video_generator import VideoGenerator, require_ffmpeg
 from utils.output_paths import build_output_path
 
@@ -40,10 +40,12 @@ def render_single_map(points_gdf, args, assets=None, metadata=None):
     args = Namespace(**vars(args))
     meta_data = MetaLoader(args.map).load() if metadata is None else metadata
     if args.output in ("png", "both"):
-        args.dpi = resolve_png_dpi(meta_data, args)
-        print(f"PNG resolution: {args.dpi} DPI")
-        if getattr(args, "auto_dpi", False) and not getattr(args, "preview", False):
-            details = dpi_details(meta_data)
+        web = getattr(args, "web", False)
+        explicit_dpi = getattr(args, "dpi", None) is not None
+        args.dpi = resolve_web_dpi(meta_data, args) if web else resolve_png_dpi(meta_data, args)
+        print(f"{'WebP' if web else 'PNG'} resolution: {args.dpi} DPI")
+        if (web and not explicit_dpi) or (getattr(args, "auto_dpi", False) and not getattr(args, "preview", False)):
+            details = web_dpi_details(meta_data) if web else dpi_details(meta_data)
             if details["uncapped_dpi"] > details["dpi"]:
                 print(f"DPI cap: smallest glyph reaches {details['achieved_pixels']:.1f} px "
                       f"of {details['target_pixels']} px target.")
@@ -128,7 +130,7 @@ def render_static(manager, points, args):
         else:
             render_date = last_visit + pd.Timedelta(days=1)
 
-    output_path = build_output_path(args, "png")
+    output_path = build_output_path(args, "webp" if getattr(args, "web", False) else "png")
 
     manager.generate_plot(
         render_date,

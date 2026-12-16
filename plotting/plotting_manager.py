@@ -20,7 +20,7 @@ from plotting.assets import AssetCache
 from plotting.canvas import defer_canvas_draws
 from plotting.destinations import DestinationRenderer
 from plotting.label_layout import layout_labels
-from plotting.png_export import save_cropped_png
+from plotting.png_export import save_cropped_raster
 from plotting.regions import (
     calculate_regional_ratios,
     resolve_color_mode,
@@ -637,8 +637,8 @@ class PlotManager:
 
             self.render_profile["layout"] = perf_counter() - start
             start = perf_counter()
-            save_cropped_png(fig, output_path, self.plotting["Cropping"])
-            self.render_profile["png"] = perf_counter() - start
+            save_cropped_raster(fig, output_path, self.plotting["Cropping"])
+            self.render_profile[output_path.suffix.lstrip(".")] = perf_counter() - start
 
         finally:
             plt.close(fig)

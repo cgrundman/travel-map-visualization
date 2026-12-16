@@ -24,7 +24,7 @@ def apply_trip_config(args, trip):
     for field in ("map", "scale", "color_mode", "title"):
         if getattr(args, field) is None:
             setattr(args, field, getattr(trip, field))
-    if args.name is None:
+    if args.name is None and not getattr(args, "web", False):
         args.name = trip.key
 
 
@@ -70,6 +70,11 @@ def parse_args(argv=None):
     parser.add_argument(
         "--preview", action="store_true",
         help="Render a scale-1 PNG in previews/ instead of plots/.",
+    )
+
+    parser.add_argument(
+        "--web", action="store_true",
+        help="Export optimized WebP maps or MP4 video into the website asset tree.",
     )
 
     parser.add_argument(
@@ -304,6 +309,13 @@ def parse_args(argv=None):
     if args.preview and (args.scale is not None or args.output != "png"):
         parser.error("--preview requires PNG output and cannot be combined with --scale.")
 
+    if args.web and (args.preview or args.label_debug or (args.scale is not None and args.output != "mp4")):
+        parser.error("--web cannot be combined with --preview, --label-debug or static --scale; use --dpi for WebP.")
+    if args.web and args.category:
+        parser.error("--web currently requires the unfiltered destination catalog.")
+    if args.web and any((args.stats, args.remaining, args.annual, args.monthly, args.csv, args.chart, args.submap, args.cumulative)):
+        parser.error("--web applies to map rendering only.")
+
     if args.trip_file is not None and not (
         args.trip is not None or args.list_trips or args.all_trips
     ):
@@ -314,7 +326,7 @@ def parse_args(argv=None):
 
     if args.list_trips or args.all_trips:
         allowed = {"trip_file", "list_trips"} if args.list_trips else {
-            "trip_file", "all_trips", "scale", "color_mode", "output_dir", "labels", "preview", "category", "label_placement", "label_debug", "dpi", "profile_render"
+            "trip_file", "all_trips", "scale", "color_mode", "output_dir", "labels", "preview", "category", "label_placement", "label_debug", "dpi", "profile_render", "web"
         }
         mode = "--list-trips" if args.list_trips else "--all-trips"
         require_only_options(parser, args, allowed, mode)
@@ -458,7 +470,7 @@ def parse_args(argv=None):
         or args.name in (".", "..")
         or "/" in args.name
         or "\\" in args.name
-        or args.name.lower().endswith((".png", ".gif", ".mp4"))
+        or args.name.lower().endswith((".png", ".gif", ".mp4", ".webp"))
     ):
         parser.error(
             "Provide a filename without a directory "
