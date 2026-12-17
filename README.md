@@ -79,6 +79,8 @@ python main.py
 | `videos/` | Generated H.264 MP4 animations (local outputs) |
 | `gifs/` | Legacy GIF animations |
 | `analysis/` | Travel statistics and period filters |
+| `publishing/` | Web asset catalog and publication planning |
+| `web_exports/` | Generated WebP maps, MP4 videos and catalog (local output) |
 | `eu/` | Europe map configuration and locations |
 | `de/` | Germany map configuration and locations |
 | `us/` | United States map configuration and locations |
@@ -91,7 +93,7 @@ python main.py
 3. Import location coordinates and visit dates.
 4. Calculate regional completion and location status.
 5. Render geographic layers, markers and decorative overlays.
-6. Export static PNG maps and optional H.264 MP4 videos.
+6. Export static PNG or WebP maps and optional H.264 MP4 videos.
 
 Static geographic boundaries, SVG rasterizations and flag images are cached for each rendering run. Temporary animation frames are cleaned up automatically.
 
@@ -105,12 +107,15 @@ Run `python main.py --help` for the full list.
 | `-m, --map` | Map: de, eu, us, ir |
 | `-s, --scale` | Rendering scale (1 to 5; automatic PNG DPI, MP4 1) |
 | `--preview` | Scale-1 PNG in previews/ |
-| `--dpi` | Explicit PNG DPI override (100–600) |
+| `--web` | WebP maps or MP4 video in the canonical web asset tree |
+| `--dpi` | Explicit static raster DPI override (100–600) |
 | `-o, --output` | png, mp4, both |
 | `-d, --duration` | Milliseconds per original visit frame (default 200) |
 | `--fps` | Optional MP4 output frame rate (duplicates frames to preserve visit frames) |
 | `--quality` | H.264 CRF (0 to 51, default 18; lower means higher quality) |
-| `--date` | Historical snapshot |
+| `--date` | Cumulative historical snapshot |
+| `--day` | First visits on YYYY-MM-DD |
+| `--month` | First visits in YYYY-MM |
 | `--year`, `--years` | Annual discoveries and annual batches |
 | `--from`, `--to` | Inclusive trip date range |
 | `--trip` | Render a named trip from the saved configuration |
@@ -161,7 +166,7 @@ python main.py -m eu --chart reports/eu.png
 
 `--duration` controls the time between travel events. By default, the video uses the corresponding native frame rate. A higher `--fps` duplicates frames for compatible playback without accelerating travel history. The start and end frames are held for five frame durations each. Odd image dimensions are padded by at most one pixel for H.264 compatibility.
 
-Destination labels are independent of scale. Standard and historical PNG maps default to markers only; annual and trip maps label their selected first visits; MP4 frames label the current visit day. Use `--labels none`, `active`, `period` (annual/trip only), or `all` (all visited within the selected map data) to override. Unlabelled destinations retain their markers. A single-day trip can use the same start and end date.
+Destination labels are independent of scale. Standard and historical PNG maps default to markers only; calendar-period and trip maps label their selected first visits; MP4 frames label the current visit day. Use `--labels none`, `active`, `period` (calendar-period/trip only), or `all` (all visited within the selected map data) to override. Unlabelled destinations retain their markers. A single-day trip can use the same start and end date.
 
 Trip and annual maps highlight destinations first visited during the selected period, retaining other destinations as unvisited markers. The underlying data does not represent a complete log of repeat visits or actual travel routes. Historical, annual and trip maps currently export PNG only.
 
@@ -238,6 +243,25 @@ The optional `--trip-file` works with all three trip commands.
 PNG maps without an explicit scale use map-specific DPI calculated from a minimum glyph pixel height. Saved trip scales and explicit `-s` retain their meaning. Use `--dpi` to override PNG DPI directly. Use `--preview` for scale 1 in `previews/`. MP4 defaults to scale 1; `-o both` uses each format’s default unless `-s` explicitly sets both scales.
 
 MP4 files are written to `videos/` by default and ignored by Git. Legacy GIFs and generated PNGs remain local and should not be tracked. The README uses curated compressed examples. Regenerate full-resolution maps locally when needed. For publishing videos, use a selected artifact or release attachment rather than adding every generated video to the repository.
+
+## Travel Atlas publication
+
+Calendar and trip maps share a first-visit period filter. Prior visits are
+shown as visited markers, while new discoveries are labeled. The original
+as-of snapshot remains available with `--date`.
+
+```bash
+python main.py -m eu --month 2026-12 --web
+python main.py -m eu --year 2026 --web
+python main.py --all-trips --web
+python -m publishing.catalog
+```
+
+The initial publication catalog includes monthly and annual calendar maps,
+saved trips, overviews and animations. Daily maps remain available locally
+but are not included in the website catalog. The catalog lists the existing
+validated web assets in `web_exports/catalog.json`; it does not render missing maps. See [the publishing roadmap](docs/atlas.md) for
+profile details, the asset tree and generation planning.
 
 ## Destination categories
 

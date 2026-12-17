@@ -30,16 +30,41 @@ Examples (generated assets are ignored by Git):
 
 ```bash
 python main.py -m eu --month 2026-12 --web
-python main.py -m eu --day 2026-12-24 --web
 python main.py -m eu --year 2026 --web
 python main.py --all-trips --web
 python main.py -m eu --web -o mp4
 ```
 
-The canonical asset tree is `web_exports/{map}/calendar/{day|month|year}/{key}.webp`,
+The initial publication asset tree is `web_exports/{map}/calendar/{month|year}/{key}.webp`,
 `web_exports/{map}/trips/{trip-id}.webp`, and
 `web_exports/{map}/animation/history.mp4`, with optional overview, as-of,
 and custom ranges. `--output-dir` overrides the asset root; `--name` overrides
 the canonical filename (custom exports are not catalog entries). The web
 profile excludes category filters and diagnostic overlays to avoid publishing
 incomplete or debug assets under canonical names.
+
+## Website catalog (commit 76)
+
+Run from the repository root after rendering selected assets:
+
+```bash
+python -m publishing.catalog
+python -m publishing.catalog --maps eu --asset-dir web_exports
+python -m publishing.catalog --plan > /tmp/atlas-render-plan.json
+```
+
+The initial plan identifies one month and year per calendar period containing a
+recorded first visit, each saved trip, and an overview/animation for each map
+with visits. Daily publication is deferred while cartographic styling is
+refined. The local `--day` renderer remains available, but even existing day
+WebP assets are excluded from the plan and public catalog. This intentionally
+does not generate empty calendar periods, custom filenames or ad-hoc ranges. Period keys, titles, start/end dates and
+counts use unique first visits, not duplicate visits. The plan is separate
+from the actual generated assets and does not render automatically.
+
+The versioned `web_exports/catalog.json` contains only existing validated
+canonical assets, grouped by map. Entries contain stable IDs, period/trip
+metadata and relative URLs, format, actual dimensions and bytes. Video
+entries additionally contain playable duration (inspected using ffprobe,
+provided with FFmpeg). Invalid assets stop the manifest build, rather than
+publishing broken links. The manifest is replaced atomically.
