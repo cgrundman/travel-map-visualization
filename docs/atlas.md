@@ -68,3 +68,28 @@ metadata and relative URLs, format, actual dimensions and bytes. Video
 entries additionally contain playable duration (inspected using ffprobe,
 provided with FFmpeg). Invalid assets stop the manifest build, rather than
 publishing broken links. The manifest is replaced atomically.
+
+## Incremental generation (commit 77)
+
+Use a dry run to inspect work before generating assets:
+
+```bash
+python -m publishing.generate --maps eu --kinds year month
+python -m publishing.generate --maps eu --kinds year --key 2026 --apply
+python -m publishing.generate --maps eu --kinds month --limit 2 --apply
+```
+
+The cache stores per-asset input fingerprints and output checksums in
+`web_exports/.render-cache.json`. Changes to rendering code, metadata or map
+assets invalidate the affected maps; date edits invalidate periods whose
+rendered destination state changes. A manually generated or edited file is
+not trusted automatically. Renders are validated in a temporary directory
+before replacing old assets. The generated catalog lists only current cached
+assets across all maps, even when generation is limited to one map or kind.
+
+Dry runs never write files. `--apply --limit 0` refreshes the current catalog
+without rendering. `--force` explicitly regenerates a selection. Prior
+assets are not deleted, but stale/untracked files are excluded from the
+incremental catalog. The older standalone catalog command still supports
+manual exports. Changes to the native rendering environment outside the
+recorded Python package versions may require `--force`.
