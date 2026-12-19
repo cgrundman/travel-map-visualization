@@ -93,3 +93,21 @@ assets are not deleted, but stale/untracked files are excluded from the
 incremental catalog. The older standalone catalog command still supports
 manual exports. Changes to the native rendering environment outside the
 recorded Python package versions may require `--force`.
+
+## Static calendar website (commit 78)
+
+The browser interface uses the generated catalog; it has no Python server
+or JavaScript build dependency. Stage only the catalog's listed assets:
+
+```bash
+python -m publishing.site
+python -m http.server 8000 --directory site
+```
+
+Open `http://localhost:8000`. Use the map, year and month selectors;
+unpublished periods are not offered. Full-size map and download links are
+available. Selections are reflected in the URL. Desktop and mobile layouts
+share the same assets. `site/` is generated and ignored by Git. Staging
+refuses to overwrite a non-managed directory, validates relative paths and
+asset sizes, excludes daily maps, and checks a configurable 950 MB media
+budget before replacing a previous generated build.

@@ -1,0 +1,136 @@
+import {entriesFor, selectKey, periodYears, formatMonth, formatRange, formatSize} from "./model.mjs";
+
+const el = id => document.getElementById(id);
+const query = new URLSearchParams(location.search);
+const state = {
+  map: query.get("map"), view: "calendar",
+  period: query.get("period") === "month" ? "month" : "year",
+  key: query.get("key"),
+};
+let maps = [];
+
+function setOptions(select, values, value, empty = "Not available") {
+  select.replaceChildren();
+  for (const option of values) select.add(new Option(option.label, option.value));
+  if (!values.length) select.add(new Option(empty, ""));
+  select.value = value ?? "";
+  select.disabled = !values.length;
+}
+
+function updateURL() {
+  const url = new URL(location.href);
+  url.searchParams.set("map", state.map);
+  url.searchParams.set("view", state.view);
+  url.searchParams.set("period", state.period);
+  if (state.key) url.searchParams.set("key", state.key);
+  else url.searchParams.delete("key");
+  history.replaceState(null, "", url);
+}
+
+function showStatus(message) {
+  el("map-image").hidden = true;
+  el("status").textContent = message;
+  el("status").hidden = false;
+  el("map-stage").setAttribute("aria-busy", "false");
+}
+
+function showEntry(region, entry) {
+  el("region-name").textContent = region.name;
+  el("map-title").textContent = entry?.title ?? (state.period === "year" ? "Annual maps" : "Monthly maps");
+  el("summary").hidden = !entry;
+  el("actions").hidden = !entry;
+  el("asset-detail").textContent = "";
+  if (!entry) {
+    showStatus("No " + (state.period === "year" ? "annual" : "monthly") + " maps have been published for this region.");
+    return;
+  }
+  el("destination-count").textContent = entry.new_destinations;
+  el("date-range").textContent = formatRange(entry.start, entry.end);
+  const asset = entry.asset;
+  el("asset-detail").textContent = asset.width.toLocaleString() + " × " + asset.height.toLocaleString() + " px · " + formatSize(asset.bytes);
+  const image = el("map-image");
+  image.alt = region.name + " — " + entry.title;
+  image.width = asset.width;
+  image.height = asset.height;
+  image.hidden = true;
+  el("status").hidden = false;
+  el("status").textContent = "Loading map…";
+  el("map-stage").setAttribute("aria-busy", "true");
+  image.onload = () => {
+    image.hidden = false;
+    el("status").hidden = true;
+    el("map-stage").setAttribute("aria-busy", "false");
+  };
+  image.onerror = () => showStatus("This map could not be loaded.");
+  image.src = asset.path;
+  el("open-full").href = asset.path;
+  el("download").href = asset.path;
+  el("download").download = asset.path.split("/").at(-1);
+}
+
+function renderCalendar(region) {
+  const entries = entriesFor(region, state.period);
+  const selected = selectKey(entries, state.key);
+  state.key = selected?.key ?? null;
+  const years = periodYears(entries);
+  const year = state.key?.slice(0, 4);
+  setOptions(el("year"), years.map(value => ({value, label: value})), year);
+  el("month-field").hidden = state.period !== "month";
+  if (state.period === "month") {
+    const months = entries.filter(entry => entry.key.startsWith(year + "-"));
+    setOptions(el("month"), months.map(entry => ({value: entry.key, label: formatMonth(entry.key)})), state.key);
+  }
+  document.querySelectorAll("[data-period]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.period === state.period)));
+  showEntry(region, selected);
+}
+
+function render() {
+  const region = maps.find(item => item.id === state.map);
+  if (!region) return;
+  renderCalendar(region);
+  updateURL();
+}
+
+el("region").addEventListener("change", event => {
+  state.map = event.target.value;
+  state.key = null;
+  render();
+});
+document.querySelectorAll("[data-period]").forEach(button => button.addEventListener("click", () => {
+  if (state.period === button.dataset.period) return;
+  const previousYear = state.key?.slice(0, 4);
+  state.period = button.dataset.period;
+  const region = maps.find(item => item.id === state.map);
+  const entries = entriesFor(region, state.period);
+  state.key = entries.find(entry => entry.key.slice(0, 4) === previousYear)?.key ?? null;
+  render();
+}));
+el("year").addEventListener("change", event => {
+  const region = maps.find(item => item.id === state.map);
+  state.key = entriesFor(region, state.period).find(entry => entry.key.slice(0, 4) === event.target.value)?.key;
+  render();
+});
+el("month").addEventListener("change", event => {
+  state.key = event.target.value;
+  render();
+});
+
+async function init() {
+  try {
+    const response = await fetch("catalog.json");
+    if (!response.ok) throw new Error("Missing catalog");
+    const catalog = await response.json();
+    if (catalog.schema_version !== 1 || !Array.isArray(catalog.maps)) throw new Error("Unsupported catalog");
+    maps = catalog.maps;
+    if (!maps.length) throw new Error("Empty catalog");
+    const initial = maps.find(map => map.id === state.map)
+      ?? maps.find(map => map.id === "eu") ?? maps[0];
+    state.map = initial.id;
+    setOptions(el("region"), maps.map(map => ({value: map.id, label: map.name})), state.map);
+    render();
+  } catch {
+    el("map-title").textContent = "Atlas unavailable";
+    showStatus("The map catalog could not be loaded. Generate and stage the atlas before opening this page.");
+  }
+}
+init();

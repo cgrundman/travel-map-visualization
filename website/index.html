@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172128">
+  <title>Travel Atlas</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <a class="brand" href="./" aria-label="Travel Atlas home">
+      <span class="brand-mark" aria-hidden="true">✦</span>
+      <span>Travel Atlas</span>
+    </a>
+    <nav id="view-nav" class="view-nav" aria-label="Atlas view">
+      <button type="button" data-view="calendar" aria-pressed="true">Calendar</button>
+    </nav>
+  </header>
+  <main class="atlas">
+    <aside class="controls" aria-label="Map selection">
+      <div class="field">
+        <label for="region">Map</label>
+        <select id="region" disabled></select>
+      </div>
+      <section id="calendar-controls" class="control-section">
+        <h2>Calendar</h2>
+        <div class="segment" aria-label="Calendar period">
+          <button type="button" data-period="year" aria-pressed="true">Year</button>
+          <button type="button" data-period="month" aria-pressed="false">Month</button>
+        </div>
+        <div class="field">
+          <label for="year">Year</label>
+          <select id="year" disabled></select>
+        </div>
+        <div class="field" id="month-field" hidden>
+          <label for="month">Month</label>
+          <select id="month" disabled></select>
+        </div>
+      </section>
+      <section class="summary" id="summary" hidden aria-label="Selected map statistics">
+        <dl><div><dt>New destinations</dt><dd id="destination-count"></dd></div>
+          <div><dt>Period</dt><dd id="date-range"></dd></div></dl>
+      </section>
+    </aside>
+    <section class="viewer" aria-labelledby="map-title">
+      <div class="viewer-header">
+        <div>
+          <p class="region-name" id="region-name">Travel Atlas</p>
+          <h1 id="map-title">Calendar maps</h1>
+          <p class="asset-detail" id="asset-detail"></p>
+        </div>
+        <div class="actions" id="actions" hidden>
+          <a id="open-full" class="button secondary" target="_blank" rel="noopener">Open full size ↗</a>
+          <a id="download" class="button" download>Download</a>
+        </div>
+      </div>
+      <div class="map-stage" id="map-stage" aria-busy="true">
+        <p id="status" role="status">Loading atlas…</p>
+        <img id="map-image" alt="" hidden>
+      </div>
+    </section>
+  </main>
+  <noscript><p class="noscript">JavaScript is required to select atlas maps.</p></noscript>
+</body>
+</html>
