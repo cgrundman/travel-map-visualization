@@ -1,11 +1,11 @@
-import {entriesFor, selectKey, periodYears, formatMonth, formatRange, formatSize} from "./model.mjs";
+import {entriesFor, selectKey, periodYears, formatMonth, formatRange, formatSize, tripOptions} from "./model.mjs";
 
 const el = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const state = {
-  map: query.get("map"), view: "calendar",
+  map: query.get("map"), view: query.get("view") === "trips" ? "trips" : "calendar",
   period: query.get("period") === "month" ? "month" : "year",
-  key: query.get("key"),
+  key: query.get("key"), remembered: {},
 };
 let maps = [];
 
@@ -34,14 +34,19 @@ function showStatus(message) {
   el("map-stage").setAttribute("aria-busy", "false");
 }
 
+function viewName() {
+  return state.view === "trips" ? "Trips" : state.period === "year" ? "Annual maps" : "Monthly maps";
+}
+
 function showEntry(region, entry) {
   el("region-name").textContent = region.name;
-  el("map-title").textContent = entry?.title ?? (state.period === "year" ? "Annual maps" : "Monthly maps");
+  el("map-title").textContent = entry?.title ?? viewName();
   el("summary").hidden = !entry;
   el("actions").hidden = !entry;
   el("asset-detail").textContent = "";
   if (!entry) {
-    showStatus("No " + (state.period === "year" ? "annual" : "monthly") + " maps have been published for this region.");
+    showStatus(state.view === "trips" ? "No trip maps have been published for this region." :
+      "No " + (state.period === "year" ? "annual" : "monthly") + " maps have been published for this region.");
     return;
   }
   el("destination-count").textContent = entry.new_destinations;
@@ -62,7 +67,8 @@ function showEntry(region, entry) {
     el("map-stage").setAttribute("aria-busy", "false");
   };
   image.onerror = () => showStatus("This map could not be loaded.");
-  image.src = asset.path;
+  if (image.getAttribute("src") === asset.path && image.complete && image.naturalWidth) image.onload();
+  else image.src = asset.path;
   el("open-full").href = asset.path;
   el("download").href = asset.path;
   el("download").download = asset.path.split("/").at(-1);
@@ -84,16 +90,28 @@ function renderCalendar(region) {
   showEntry(region, selected);
 }
 
+function renderTrips(region) {
+  const selected = selectKey(entriesFor(region, "trip"), state.key);
+  state.key = selected?.key ?? null;
+  setOptions(el("trip"), tripOptions(region), state.key, "No published trips");
+  showEntry(region, selected);
+}
+
 function render() {
   const region = maps.find(item => item.id === state.map);
   if (!region) return;
-  renderCalendar(region);
+  el("calendar-controls").hidden = state.view !== "calendar";
+  el("trip-controls").hidden = state.view !== "trips";
+  document.querySelectorAll("[data-view]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.view === state.view)));
+  if (state.view === "trips") renderTrips(region);
+  else renderCalendar(region);
   updateURL();
 }
 
 el("region").addEventListener("change", event => {
   state.map = event.target.value;
   state.key = null;
+  state.remembered = {};
   render();
 });
 document.querySelectorAll("[data-period]").forEach(button => button.addEventListener("click", () => {
@@ -105,6 +123,17 @@ document.querySelectorAll("[data-period]").forEach(button => button.addEventList
   state.key = entries.find(entry => entry.key.slice(0, 4) === previousYear)?.key ?? null;
   render();
 }));
+document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => {
+  if (state.view === button.dataset.view) return;
+  state.remembered[state.view] = state.key;
+  state.view = button.dataset.view;
+  state.key = state.remembered[state.view] ?? null;
+  render();
+}));
+el("trip").addEventListener("change", event => {
+  state.key = event.target.value;
+  render();
+});
 el("year").addEventListener("change", event => {
   const region = maps.find(item => item.id === state.map);
   state.key = entriesFor(region, state.period).find(entry => entry.key.slice(0, 4) === event.target.value)?.key;

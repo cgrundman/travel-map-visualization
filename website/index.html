@@ -16,6 +16,7 @@
     </a>
     <nav id="view-nav" class="view-nav" aria-label="Atlas view">
       <button type="button" data-view="calendar" aria-pressed="true">Calendar</button>
+      <button type="button" data-view="trips" aria-pressed="false">Trips</button>
     </nav>
   </header>
   <main class="atlas">
@@ -37,6 +38,13 @@
         <div class="field" id="month-field" hidden>
           <label for="month">Month</label>
           <select id="month" disabled></select>
+        </div>
+      </section>
+      <section id="trip-controls" class="control-section" hidden>
+        <h2>Trips</h2>
+        <div class="field">
+          <label for="trip">Choose a trip</label>
+          <select id="trip" disabled></select>
         </div>
       </section>
       <section class="summary" id="summary" hidden aria-label="Selected map statistics">

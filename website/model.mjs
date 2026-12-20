@@ -26,3 +26,10 @@ export function formatRange(start, end) {
 export function formatSize(bytes) {
   return bytes >= 1e6 ? (bytes / 1e6).toFixed(2) + " MB" : Math.round(bytes / 1000) + " kB";
 }
+
+
+export function tripOptions(region) {
+  return entriesFor(region, "trip").map(entry => ({
+    value: entry.key, label: entry.title + " · " + entry.start.slice(0, 4)
+  }));
+}

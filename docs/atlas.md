@@ -111,3 +111,11 @@ share the same assets. `site/` is generated and ignored by Git. Staging
 refuses to overwrite a non-managed directory, validates relative paths and
 asset sizes, excludes daily maps, and checks a configurable 950 MB media
 budget before replacing a previous generated build.
+
+## Trip browser (commit 79)
+
+The Trips tab uses the published trip titles and dates from the same
+catalog. Choose a map and a named trip; the viewer displays the rendered
+map, its date range and newly visited destination count. The current trip
+is reflected in a shareable URL, and switching between Calendar and Trips
+remembers the last selection within the same region.

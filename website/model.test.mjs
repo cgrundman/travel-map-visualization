@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {entriesFor, selectKey, periodYears, formatMonth} from "./model.mjs";
+import {entriesFor, selectKey, periodYears, formatMonth, tripOptions} from "./model.mjs";
 
 const region = {entries: [
   {kind: "year", key: "2025", start: "2025-01-01"},
@@ -15,4 +15,16 @@ test("calendar selections use published entries only and newest first", () => {
   assert.equal(selectKey(years, "2025").key, "2025");
   assert.equal(selectKey([], "2025"), null);
   assert.equal(formatMonth("2026-12"), "December");
+});
+
+
+test("trip options use only the selected region's published trips", () => {
+  const local = {entries: [
+    {kind: "trip", key: "old", title: "Berlin", start: "2021-09-25"},
+    {kind: "trip", key: "new", title: "Harz & Elbe", start: "2026-11-21"},
+    ...region.entries
+  ]};
+  assert.deepEqual(tripOptions(local), [{value: "new", label: "Harz & Elbe · 2026"},
+                                       {value: "old", label: "Berlin · 2021"}]);
+  assert.deepEqual(tripOptions(region), []);
 });
