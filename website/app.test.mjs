@@ -1,0 +1,73 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+
+class Element {
+  constructor() { this.hidden = false; this.value = ""; this.options = []; this.attributes = {}; this.events = {}; }
+  replaceChildren() { this.options = []; }
+  add(option) { this.options.push(option); }
+  setAttribute(name, value) { this.attributes[name] = value; }
+  getAttribute(name) { return this.attributes[name] ?? null; }
+  hasAttribute(name) { return name in this.attributes; }
+  removeAttribute(name) { delete this.attributes[name]; }
+  addEventListener(name, callback) { this.events[name] = callback; }
+  emit(name) { this.events[name]?.({target: this}); }
+  set src(value) { this.setAttribute("src", value); this.complete = true; this.naturalWidth = 100; this.onload?.(); }
+  get src() { return this.getAttribute("src"); }
+  pause() { this.paused = true; }
+  load() {}
+}
+
+test("calendar, trip and animation selections use the catalog and update the viewer", async () => {
+  const elements = new Map(), get = id => {
+    if (!elements.has(id)) elements.set(id, new Element());
+    return elements.get(id);
+  };
+  const views = ["calendar", "trips", "animation"].map(view => Object.assign(new Element(), {dataset: {view}}));
+  const periods = ["year", "month"].map(period => Object.assign(new Element(), {dataset: {period}}));
+  globalThis.document = {getElementById: get, querySelectorAll: selector => selector === "[data-view]" ? views : periods};
+  globalThis.location = {search: "?map=eu&key=2026", href: "https://example.test/?map=eu&key=2026"};
+  globalThis.history = {replaceState: (_state, _title, url) => { globalThis.location.href = url.href; }};
+  globalThis.Option = class { constructor(label, value) { this.label = label; this.value = value; }};
+  const mapEntry = (kind, key, title, start, end, format="webp") => ({
+    kind, key, title, start, end, new_destinations: 4,
+    asset: {width: 800, height: 600, bytes: 700000, path: kind + "/" + key + "." + format,
+            format, duration_seconds: 18},
+  });
+  const catalog = {schema_version: 1, maps: [
+    {id: "eu", name: "Europe", entries: [
+      mapEntry("year", "2026", "2026 · Year in review", "2026-01-01", "2026-12-31"),
+      mapEntry("month", "2026-12", "December", "2026-12-01", "2026-12-31"),
+      mapEntry("trip", "malta", "Malta", "2026-12-22", "2026-12-31"),
+      mapEntry("animation", "history", "Animated travel history", "2021-01-01", "2026-12-31", "mp4"),
+    ]},
+    {id: "de", name: "Germany", entries: []},
+  ]};
+  globalThis.fetch = async () => ({ok: true, json: async () => catalog});
+  let code = await readFile(new URL("./app.js", import.meta.url), "utf8");
+  code = code.replace("./model.mjs", new URL("./model.mjs", import.meta.url).href);
+  await import("data:text/javascript;base64," + Buffer.from(code).toString("base64"));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(get("map-title").textContent, "2026 · Year in review");
+  assert.equal(get("map-image").hidden, false);
+  periods[1].emit("click");
+  assert.equal(get("map-title").textContent, "December");
+  assert.equal(get("month-field").hidden, false);
+  views[1].emit("click");
+  assert.equal(get("map-title").textContent, "Malta");
+  assert.equal(get("trip").value, "malta");
+  views[2].emit("click");
+  assert.equal(get("map-video").hidden, false);
+  assert.equal(get("map-video").src, "animation/history.mp4");
+  assert.equal(get("map-image").hidden, true);
+  assert.equal(get("destination-label").textContent, "Recorded destinations");
+  assert.match(globalThis.location.href, /view=animation/);
+  views[0].emit("click");
+  assert.equal(get("map-title").textContent, "December");
+  assert.equal(get("map-video").hidden, true);
+  assert.equal(get("map-video").paused, true);
+  get("region").value = "de";
+  get("region").emit("change");
+  assert.match(get("status").textContent, /No monthly maps/);
+  assert.equal(get("actions").hidden, true);
+});

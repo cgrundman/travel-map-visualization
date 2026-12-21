@@ -33,3 +33,10 @@ export function tripOptions(region) {
     value: entry.key, label: entry.title + " · " + entry.start.slice(0, 4)
   }));
 }
+
+
+export function formatDuration(seconds) {
+  if (!Number.isFinite(seconds)) return "";
+  const rounded = Math.round(seconds);
+  return Math.floor(rounded / 60) + ":" + String(rounded % 60).padStart(2, "0");
+}

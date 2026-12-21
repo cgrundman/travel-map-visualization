@@ -119,3 +119,13 @@ catalog. Choose a map and a named trip; the viewer displays the rendered
 map, its date range and newly visited destination count. The current trip
 is reflected in a shareable URL, and switching between Calendar and Trips
 remembers the last selection within the same region.
+
+## Animation player (commit 80)
+
+The Animation tab selects the region's published MP4. Native browser play,
+pause, seek, volume and fullscreen controls provide the timeline; no
+duplicate frame images are published. The video loads metadata only, does
+not autoplay, and stops when the user changes region or view. Its
+duration, date range and recorded destination count are shown. Playback
+advances per recorded visit day, rather than representing calendar time
+linearly. An available overview raster is used as the video poster.

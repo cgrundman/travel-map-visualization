@@ -17,6 +17,7 @@
     <nav id="view-nav" class="view-nav" aria-label="Atlas view">
       <button type="button" data-view="calendar" aria-pressed="true">Calendar</button>
       <button type="button" data-view="trips" aria-pressed="false">Trips</button>
+      <button type="button" data-view="animation" aria-pressed="false">Animation</button>
     </nav>
   </header>
   <main class="atlas">
@@ -47,8 +48,12 @@
           <select id="trip" disabled></select>
         </div>
       </section>
+      <section id="animation-controls" class="control-section" hidden>
+        <h2>Animated history</h2>
+        <p class="playback-note">Recorded visit days advance at a fixed pace. Time between visits is not to scale.</p>
+      </section>
       <section class="summary" id="summary" hidden aria-label="Selected map statistics">
-        <dl><div><dt>New destinations</dt><dd id="destination-count"></dd></div>
+        <dl><div><dt id="destination-label">New destinations</dt><dd id="destination-count"></dd></div>
           <div><dt>Period</dt><dd id="date-range"></dd></div></dl>
       </section>
     </aside>
@@ -67,6 +72,7 @@
       <div class="map-stage" id="map-stage" aria-busy="true">
         <p id="status" role="status">Loading atlas…</p>
         <img id="map-image" alt="" hidden>
+        <video id="map-video" controls playsinline preload="metadata" hidden aria-label="Animated travel history"></video>
       </div>
     </section>
   </main>

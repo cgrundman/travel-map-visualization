@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {entriesFor, selectKey, periodYears, formatMonth, tripOptions} from "./model.mjs";
+import {entriesFor, selectKey, periodYears, formatMonth, tripOptions, formatDuration} from "./model.mjs";
 
 const region = {entries: [
   {kind: "year", key: "2025", start: "2025-01-01"},
@@ -27,4 +27,11 @@ test("trip options use only the selected region's published trips", () => {
   assert.deepEqual(tripOptions(local), [{value: "new", label: "Harz & Elbe · 2026"},
                                        {value: "old", label: "Berlin · 2021"}]);
   assert.deepEqual(tripOptions(region), []);
+});
+
+
+test("video duration label is in minutes and seconds", () => {
+  assert.equal(formatDuration(75.4), "1:15");
+  assert.equal(formatDuration(9.8), "0:10");
+  assert.equal(formatDuration(undefined), "");
 });
