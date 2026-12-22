@@ -1,12 +1,18 @@
 """A compact, measured legend for first-visit period maps."""
 
 from matplotlib.lines import Line2D
-from matplotlib.offsetbox import AnchoredOffsetbox, DrawingArea, HPacker, TextArea, VPacker
+from matplotlib.offsetbox import (
+    AnchoredOffsetbox,
+    DrawingArea,
+    HPacker,
+    TextArea,
+    VPacker,
+)
 
 
 def plot_review_legend(ax, config, review, colors, typography):
-    text_style = dict(color=config.get("Text Color", "#e0cba5"),
-                      fontsize=config.get("Font Size", 5), fontfamily="DejaVu Sans")
+    text_style = {"color": config.get("Text Color", "#e0cba5"),
+                      "fontsize": config.get("Font Size", 5), "fontfamily": "DejaVu Sans"}
 
     def row(label, color, leader=False):
         symbol = DrawingArea(12, 6, 0, 0)
@@ -21,8 +27,7 @@ def plot_review_legend(ax, config, review, colors, typography):
     content = VPacker(children=[
         row("New visit (label)", typography["Font Color"], leader=True),
         row("Earlier visit", review.get("Previous Marker Color", colors["visited"])),
-        row("Not yet visited", review.get("Unvisited Marker Color", colors["unvisited"])),
-        TextArea("Color: new visits", textprops=text_style),
+        row("Not yet visited", review.get("Unvisited Marker Color", colors["unvisited"]))
     ], align="left", pad=0, sep=3)
     legend = AnchoredOffsetbox(loc="upper left", child=content, pad=.65,
                                borderpad=0, frameon=True, prop={"size": text_style["fontsize"]},

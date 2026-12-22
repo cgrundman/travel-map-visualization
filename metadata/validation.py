@@ -168,7 +168,17 @@ def validate_metadata(meta):
         bottom = layout.get("Bottom Row", [])
         _require(isinstance(rows, list) and all(isinstance(row, list) for row in rows)
                  and isinstance(bottom, list), "Inset Layout", "expected rows of expansion names")
-        selected = [name for row in rows + [bottom] for name in row]
+        anchored_left = layout.get("Anchored Left", [])
+        _require(
+            isinstance(anchored_left, list),
+            "Inset Layout",
+            "Anchored Left must be a list of expansion names"
+        )
+        selected = [
+            name
+            for row in rows + [bottom, anchored_left]
+            for name in row
+        ]
         titles = [e["Text"] for e in meta["Expansions"] if isinstance(e["Text"], str)]
         _require(all(isinstance(n, str) and titles.count(n) == 1 for n in selected)
                  and len(set(selected)) == len(selected), "Inset Layout", "unknown or duplicate expansion name")

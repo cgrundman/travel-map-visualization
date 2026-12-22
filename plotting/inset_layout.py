@@ -32,3 +32,18 @@ def align_inset_rows(fig, main_ax, named_axes, config):
     for row in config.get("Top Rows", []):
         edge -= place_row(row, edge, top=True) + gap / h
     place_row(config.get("Bottom Row", []), main.y0 + margin / h, top=False)
+
+    for name in config.get("Anchored Left", []):
+        if name not in named_axes:
+            continue
+
+        ax = named_axes[name]
+        frame = ax.get_position()
+
+        ax.set_axes_locator(None)
+        ax.set_position(Bbox.from_bounds(
+            left,
+            frame.y0,
+            frame.width,
+            frame.height,
+        ))
