@@ -20,6 +20,8 @@ from plotting.assets import AssetCache
 from plotting.canvas import defer_canvas_draws
 from plotting.destinations import DestinationRenderer
 from plotting.label_layout import layout_labels
+from plotting.inset_layout import align_inset_rows
+from plotting.review_legend import plot_review_legend
 from plotting.png_export import save_cropped_raster
 from plotting.regions import (
     calculate_regional_ratios,
@@ -161,6 +163,10 @@ class PlotManager:
             zorder=60,
         )
 
+        if self.review_style.get("Legend") and self.color_mode == "binary" and self.destination_renderer.label_mode in ("period", "all"):
+            plot_review_legend(ax, self.review_style["Legend"], self.review_style,
+                               self.colors, self.destination_renderer.typography)
+
         # Select destinations for the main map
         if self.destination_renderer.label_mode != "none":
             points = points_main
@@ -232,8 +238,8 @@ class PlotManager:
                         foreground=outline_c,
                     )
                 ] if outline else [],
-                ha="center",
-                va="center",
+                ha=style.pop("ha", "center"),
+                va=style.pop("va", "center"),
                 zorder=zorder,
                 alpha=1,
                 **style
@@ -612,8 +618,13 @@ class PlotManager:
             ax.set_axis_off()
 
             start = perf_counter()
+            if self.meta_data.get("Inset Layout"):
+                named_axes = {self.expansions[index]["Text"]: inset
+                              for inset, index in self.inset_axes_indices.items()
+                              if isinstance(self.expansions[index]["Text"], str)}
+                align_inset_rows(fig, ax, named_axes, self.meta_data["Inset Layout"])
             if self.destination_renderer.frame_labels and (
-                self.label_placement == "grid" or self.label_debug
+                self.label_placement == "grid" or self.label_debug or self.grid_settings.get("Connect Offset Labels", False)
             ):
                 settings = dict(self.grid_settings)
                 settings["Outline Width"] = self.destination_renderer.typography["Outline Width"]
@@ -629,7 +640,8 @@ class PlotManager:
                       f"{self.label_report['moved']} moved, "
                       f"{len(self.label_report['unresolved'])} unresolved")
                 print(f"Leaders: {self.label_report['leader_lines']} drawn, "
-                      f"{self.label_report['leaders_suppressed']} omitted to avoid crossings")
+                      f"{self.label_report['leaders_suppressed']} omitted to avoid crossings; "
+                      f"{self.label_report['offset_markers']} offset markers")
                 if self.label_report["suppressed_leader_labels"]:
                     print("Leader review: " + ", ".join(self.label_report["suppressed_leader_labels"]))
                 if self.label_report["unresolved"]:

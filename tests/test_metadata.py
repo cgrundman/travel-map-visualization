@@ -96,3 +96,11 @@ def test_invalid_metadata_reports_field(modify, field):
     modify(meta)
     with pytest.raises(ValueError, match=field):
         validate_metadata(meta)
+
+
+def test_invalid_inset_layout_name_is_rejected():
+    from metadata.validation import validate_metadata
+    meta = MetaLoader(str(ROOT / "eu")).load()
+    meta["Inset Layout"]["Bottom Row"].append("UNKNOWN")
+    with pytest.raises(ValueError, match="Inset Layout"):
+        validate_metadata(meta)

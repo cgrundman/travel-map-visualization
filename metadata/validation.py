@@ -65,7 +65,9 @@ def _validate_label_style(config, field):
     _require(isinstance(grid, dict), f"{field}.Grid", "must be an object")
     if "Enabled" in grid:
         _require(isinstance(grid["Enabled"], bool), f"{field}.Grid.Enabled", "must be a boolean")
-    for dimension in ("Cell Width", "Cell Height", "Maximum Displacement", "Padding", "Leader Threshold"):
+    if "Connect Offset Labels" in grid:
+        _require(isinstance(grid["Connect Offset Labels"], bool), f"{field}.Grid.Connect Offset Labels", "must be a boolean")
+    for dimension in ("Cell Width", "Cell Height", "Maximum Displacement", "Padding", "Leader Threshold", "Edge Clearance"):
         if dimension in grid:
             value = grid[dimension]
             _require(_number(value) and (value > 0 if dimension.startswith("Cell") else value >= 0),
@@ -154,6 +156,22 @@ def validate_metadata(meta):
         else:
             _require(isinstance(title, str) and _number(expansion.get("x")) and _number(expansion.get("y")),
                      field, "string Text requires finite x and y coordinates")
+
+    if "Inset Layout" in meta:
+        layout = meta["Inset Layout"]
+        _require(isinstance(layout, dict), "Inset Layout", "must be an object")
+        for field in ("Gap Points", "Margin Points"):
+            if field in layout:
+                _require(_number(layout[field]) and layout[field] >= 0,
+                         f"Inset Layout.{field}", "must be nonnegative")
+        rows = layout.get("Top Rows", [])
+        bottom = layout.get("Bottom Row", [])
+        _require(isinstance(rows, list) and all(isinstance(row, list) for row in rows)
+                 and isinstance(bottom, list), "Inset Layout", "expected rows of expansion names")
+        selected = [name for row in rows + [bottom] for name in row]
+        titles = [e["Text"] for e in meta["Expansions"] if isinstance(e["Text"], str)]
+        _require(all(isinstance(n, str) and titles.count(n) == 1 for n in selected)
+                 and len(set(selected)) == len(selected), "Inset Layout", "unknown or duplicate expansion name")
 
     expansion_style = meta["Expanion Properties"]["Text"]
     _font(expansion_style, "Expanion Properties.Text", "size", "font", "weight")

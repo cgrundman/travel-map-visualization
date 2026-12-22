@@ -129,3 +129,17 @@ not autoplay, and stops when the user changes region or view. Its
 duration, date range and recorded destination count are shown. Playback
 advances per recorded visit day, rather than representing calendar time
 linearly. An available overview raster is used as the video poster.
+
+## Europe cartographic refinement
+
+Europe's `Inset Layout` aligns the actual rendered inset frames in rows using
+physical-point margins/gaps. Geographic bounds and requested inset dimensions
+remain unchanged. The top two insets share their top edge, Switzerland sits
+beneath them, and the bottom row shares a baseline. The period legend explains
+new visits, earlier visits, unvisited destinations and regional coloration.
+`Connect Offset Labels` reserves other destinations' anchors during grid
+placement and tries alternative free cells when a leader would cross text or
+another leader. Directly placed labels need no dot. Offset labels retain a
+small destination dot even if no safe connection is possible; these exceptions
+are listed in the render diagnostics. `Edge Clearance` keeps labels and
+leaders away from the inset frame. The settings are enabled in Europe only.
