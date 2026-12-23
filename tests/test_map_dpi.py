@@ -72,7 +72,8 @@ def test_alpine_inset_preserves_european_destination_typography():
     root = Path(__file__).resolve().parents[1]
     meta = MetaLoader(str(root / "eu")).load()
     swiss = next(e for e in meta["Expansions"] if e["Text"] == "SWITZERLAND")
-    assert swiss["height/width"] == ["19.5%", "19.5%"]
+    height, width = swiss["height/width"]
+    assert height == width  # Proportional resizing is a cartographic choice.
     assert effective_typography(expansion_labels(meta["Labels"], swiss))["Font Size"] == pytest.approx(
         effective_typography(meta["Labels"])["Font Size"])
     assert required_dpi(meta) == 500

@@ -321,5 +321,467 @@
         "start": "2021-07-11",
         "end": "2021-07-18",
         "color_mode": "binary"
+    },
+    "hamburg_lubeck_2021": {
+        "title": "Hamburg & Lübeck",
+        "map": "de",
+        "start": "2021-09-01",
+        "end": "2021-09-02",
+        "color_mode": "binary"
+    },
+    "port_kanzel_2021": {
+        "title": "Port-Kanzel",
+        "map": "de",
+        "start": "2021-12-26",
+        "end": "2021-12-26",
+        "color_mode": "binary"
+    },
+    "schwerin_2022": {
+        "title": "Schwerin",
+        "map": "de",
+        "start": "2022-02-23",
+        "end": "2022-02-23",
+        "color_mode": "binary"
+    },
+    "ahrensburg_2022": {
+        "title": "Ahrensburg Castle",
+        "map": "de",
+        "start": "2022-03-28",
+        "end": "2022-03-28",
+        "color_mode": "binary"
+    },
+    "plon_2022": {
+        "title": "Plön Castle",
+        "map": "de",
+        "start": "2022-04-02",
+        "end": "2022-04-02",
+        "color_mode": "binary"
+    },
+    "bevensen_celle_2022": {
+        "title": "Bad Bevensen & Celle",
+        "map": "de",
+        "start": "2022-04-15",
+        "end": "2022-04-15",
+        "color_mode": "binary"
+    },
+    "hanover_hildesheim_2022": {
+        "title": "Marienburg, Hildesheim & Hanover",
+        "map": "de",
+        "start": "2022-04-22",
+        "end": "2022-04-23",
+        "color_mode": "binary"
+    },
+    "kiel_2022": {
+        "title": "Kiel",
+        "map": "de",
+        "start": "2022-05-08",
+        "end": "2022-05-08",
+        "color_mode": "binary"
+    },
+    "schleswig_2022": {
+        "title": "Schleswig & Schloss Gottorf",
+        "map": "de",
+        "start": "2022-05-22",
+        "end": "2022-05-22",
+        "color_mode": "binary"
+    },
+    "hamburg_harbour_2022": {
+        "title": "Hamburg Harbour",
+        "map": "de",
+        "start": "2022-05-27",
+        "end": "2022-05-27",
+        "color_mode": "binary"
+    },
+    "osnabruck_2022": {
+        "title": "Osnabrück",
+        "map": "de",
+        "start": "2022-06-03",
+        "end": "2022-06-03",
+        "color_mode": "binary"
+    },
+    "wismar_bothmer_2022": {
+        "title": "Wismar & Schloss Bothmer",
+        "map": "de",
+        "start": "2022-06-11",
+        "end": "2022-06-11",
+        "color_mode": "binary"
+    },
+    "luneburg_2022": {
+        "title": "Lüneburg",
+        "map": "de",
+        "start": "2022-06-18",
+        "end": "2022-06-18",
+        "color_mode": "binary"
+    },
+    "black_forest_rhine_2022": {
+        "title": "Black Forest & Upper Rhine",
+        "map": "de",
+        "start": "2022-07-19",
+        "end": "2022-07-25",
+        "color_mode": "binary"
+    },
+    "glucksburg_rostock_2022": {
+        "title": "Glücksburg, Rostock & Güstrow",
+        "map": "de",
+        "start": "2022-08-05",
+        "end": "2022-08-06",
+        "color_mode": "binary"
+    },
+    "ludwigslust_2022": {
+        "title": "Schloss Ludwigslust",
+        "map": "de",
+        "start": "2022-08-12",
+        "end": "2022-08-12",
+        "color_mode": "binary"
+    },
+    "westphalia_ruhr_2022": {
+        "title": "Weserbergland, Westphalia & the Ruhr",
+        "map": "de",
+        "start": "2022-08-24",
+        "end": "2022-08-28",
+        "color_mode": "binary"
+    },
+    "bremerhaven_2022": {
+        "title": "Bremerhaven & the Klimahaus",
+        "map": "de",
+        "start": "2022-10-22",
+        "end": "2022-10-22",
+        "color_mode": "binary"
+    },
+    "berlin_east_side_2022": {
+        "title": "Berlin: East Side Gallery",
+        "map": "de",
+        "start": "2022-10-29",
+        "end": "2022-10-29",
+        "color_mode": "binary"
+    },
+    "bremen_2023": {
+        "title": "Bremen",
+        "map": "de",
+        "start": "2023-06-24",
+        "end": "2023-06-24",
+        "color_mode": "binary"
+    },
+    "hesse_thuringia_2023": {
+        "title": "Northern Hesse & Thuringia",
+        "map": "de",
+        "start": "2023-07-25",
+        "end": "2023-07-29",
+        "color_mode": "binary"
+    },
+    "luneburg_heath_2023": {
+        "title": "Lüneburg Heath",
+        "map": "de",
+        "start": "2023-08-26",
+        "end": "2023-08-26",
+        "color_mode": "binary"
+    },
+    "elbe_brandenburg_harz_2023": {
+        "title": "Elbe, Brandenburg & Harz",
+        "map": "de",
+        "start": "2023-09-04",
+        "end": "2023-09-09",
+        "color_mode": "binary"
+    },
+    "burg_hanstein_2024": {
+        "title": "Burg Hanstein",
+        "map": "de",
+        "start": "2024-01-22",
+        "end": "2024-01-22",
+        "color_mode": "binary"
+    },
+    "miniatur_wunderland_2024": {
+        "title": "Hamburg: Miniatur Wunderland",
+        "map": "de",
+        "start": "2024-06-20",
+        "end": "2024-06-20",
+        "color_mode": "binary"
+    },
+    "goslar_2024": {
+        "title": "Goslar & the Imperial Palace",
+        "map": "de",
+        "start": "2024-12-23",
+        "end": "2024-12-23",
+        "color_mode": "binary"
+    },
+    "fulda_2025": {
+        "title": "Fulda",
+        "map": "de",
+        "start": "2025-03-23",
+        "end": "2025-03-23",
+        "color_mode": "binary"
+    },
+    "corvey_2025": {
+        "title": "Corvey",
+        "map": "de",
+        "start": "2025-05-04",
+        "end": "2025-05-04",
+        "color_mode": "binary"
+    },
+    "edersee_2025": {
+        "title": "Edersee",
+        "map": "de",
+        "start": "2025-06-08",
+        "end": "2025-06-08",
+        "color_mode": "binary"
+    },
+    "southern_harz_2025": {
+        "title": "Southern Harz: Nature & History",
+        "map": "de",
+        "start": "2025-07-13",
+        "end": "2025-07-13",
+        "color_mode": "binary"
+    },
+    "bilsteinturm_2025": {
+        "title": "Bilsteinturm",
+        "map": "de",
+        "start": "2025-07-20",
+        "end": "2025-07-20",
+        "color_mode": "binary"
+    },
+    "hainich_gleichen_2025": {
+        "title": "Hainich & Burg Gleichen",
+        "map": "de",
+        "start": "2025-08-09",
+        "end": "2025-08-09",
+        "color_mode": "binary"
+    },
+    "landshut_2026": {
+        "title": "Landshut",
+        "map": "de",
+        "start": "2026-05-17",
+        "end": "2026-05-17",
+        "color_mode": "binary"
+    },
+    "kyffhauser_2026": {
+        "title": "Kyffhäuser & Barbarossahöhle",
+        "map": "de",
+        "start": "2026-07-04",
+        "end": "2026-07-04",
+        "color_mode": "binary"
+    },
+    "danube_bavaria_2026": {
+        "title": "Passau & the Bavarian Danube",
+        "map": "de",
+        "start": "2026-08-15",
+        "end": "2026-08-16",
+        "color_mode": "binary"
+    },
+    "halle_2026": {
+        "title": "Halle an der Saale",
+        "map": "de",
+        "start": "2026-12-19",
+        "end": "2026-12-19",
+        "color_mode": "binary"
+    },
+    "spain_2012": {
+        "title": "Madrid, Barcelona & Andalusia",
+        "map": "eu",
+        "start": "2012-05-14",
+        "end": "2012-06-21",
+        "color_mode": "binary"
+    },
+    "england_wales_2017": {
+        "title": "England & Wales",
+        "map": "eu",
+        "start": "2017-01-01",
+        "end": "2017-01-06",
+        "color_mode": "binary"
+    },
+    "black_forest_alsace_2022": {
+        "title": "Black Forest & Alsace",
+        "map": "eu",
+        "start": "2022-07-19",
+        "end": "2022-07-25",
+        "color_mode": "binary"
+    },
+    "copenhagen_2023": {
+        "title": "Copenhagen",
+        "map": "eu",
+        "start": "2023-05-27",
+        "end": "2023-05-27",
+        "color_mode": "binary"
+    },
+    "tyrol_bavaria_2025": {
+        "title": "Tyrol & the Bavarian Alps",
+        "map": "eu",
+        "start": "2025-09-25",
+        "end": "2025-09-28",
+        "color_mode": "binary"
+    },
+    "aix_les_bains_2026": {
+        "title": "Aix-les-Bains",
+        "map": "eu",
+        "start": "2026-09-06",
+        "end": "2026-09-06",
+        "color_mode": "binary"
+    },
+    "malta_2026": {
+        "title": "Malta",
+        "map": "eu",
+        "start": "2026-12-23",
+        "end": "2026-12-24",
+        "color_mode": "binary"
+    },
+    "coastal_north_carolina_2015": {
+        "title": "Coastal North Carolina",
+        "map": "us",
+        "start": "2015-05-31",
+        "end": "2015-06-01",
+        "color_mode": "binary"
+    },
+    "guilford_courthouse_2015": {
+        "title": "Guilford Courthouse",
+        "map": "us",
+        "start": "2015-06-06",
+        "end": "2015-06-06",
+        "color_mode": "binary"
+    },
+    "boston_2015": {
+        "title": "Boston & Massachusetts Heritage",
+        "map": "us",
+        "start": "2015-06-08",
+        "end": "2015-06-13",
+        "color_mode": "binary"
+    },
+    "carolina_revolution_2015": {
+        "title": "Revolutionary War in the Carolinas",
+        "map": "us",
+        "start": "2015-07-18",
+        "end": "2015-07-18",
+        "color_mode": "binary"
+    },
+    "blue_ridge_2015": {
+        "title": "Blue Ridge Parkway",
+        "map": "us",
+        "start": "2015-08-02",
+        "end": "2015-08-02",
+        "color_mode": "binary"
+    },
+    "central_virginia_2015": {
+        "title": "Central Virginia History",
+        "map": "us",
+        "start": "2015-08-08",
+        "end": "2015-08-08",
+        "color_mode": "binary"
+    },
+    "carolina_foothills_2015": {
+        "title": "Carolina Foothills & Historic Sites",
+        "map": "us",
+        "start": "2015-08-23",
+        "end": "2015-08-23",
+        "color_mode": "binary"
+    },
+    "new_river_gorge_2015": {
+        "title": "New River Gorge & Southern West Virginia",
+        "map": "us",
+        "start": "2015-09-06",
+        "end": "2015-09-06",
+        "color_mode": "binary"
+    },
+    "southern_appalachians_2015": {
+        "title": "Southern Appalachians & Atlanta",
+        "map": "us",
+        "start": "2015-10-03",
+        "end": "2015-10-04",
+        "color_mode": "binary"
+    },
+    "potomac_virginia_2015": {
+        "title": "Potomac, Chesapeake & Virginia Battlefields",
+        "map": "us",
+        "start": "2015-10-09",
+        "end": "2015-10-11",
+        "color_mode": "binary"
+    },
+    "chesapeake_pennsylvania_2016": {
+        "title": "Chesapeake & Pennsylvania Heritage",
+        "map": "us",
+        "start": "2016-03-25",
+        "end": "2016-03-27",
+        "color_mode": "binary"
+    },
+    "charleston_2016": {
+        "title": "Charleston & Fort Sumter",
+        "map": "us",
+        "start": "2016-05-01",
+        "end": "2016-05-01",
+        "color_mode": "binary"
+    },
+    "cuyahoga_2016": {
+        "title": "Cuyahoga Valley",
+        "map": "us",
+        "start": "2016-06-12",
+        "end": "2016-06-12",
+        "color_mode": "binary"
+    },
+    "philadelphia_midatlantic_2016": {
+        "title": "Philadelphia & Mid-Atlantic Heritage",
+        "map": "us",
+        "start": "2016-07-16",
+        "end": "2016-07-17",
+        "color_mode": "binary"
+    },
+    "greeneville_2016": {
+        "title": "Greeneville & Andrew Johnson",
+        "map": "us",
+        "start": "2016-08-06",
+        "end": "2016-08-06",
+        "color_mode": "binary"
+    },
+    "congaree_2016": {
+        "title": "Congaree National Park",
+        "map": "us",
+        "start": "2016-09-12",
+        "end": "2016-09-12",
+        "color_mode": "binary"
+    },
+    "great_smoky_mountains_2016": {
+        "title": "Great Smoky Mountains",
+        "map": "us",
+        "start": "2016-10-08",
+        "end": "2016-10-08",
+        "color_mode": "binary"
+    },
+    "northeast_ohio_2017": {
+        "title": "Northeast Ohio History",
+        "map": "us",
+        "start": "2017-04-14",
+        "end": "2017-04-14",
+        "color_mode": "binary"
+    },
+    "deep_south_ozarks_2017": {
+        "title": "Deep South, Ozarks & Gulf Coast",
+        "map": "us",
+        "start": "2017-11-24",
+        "end": "2017-12-10",
+        "color_mode": "binary"
+    },
+    "west_texas_oklahoma_2017": {
+        "title": "West Texas, New Mexico & Oklahoma",
+        "map": "us",
+        "start": "2017-12-20",
+        "end": "2017-12-23",
+        "color_mode": "binary"
+    },
+    "plains_rockies_2018": {
+        "title": "Ohio Valley, Great Plains & Rockies",
+        "map": "us",
+        "start": "2018-10-05",
+        "end": "2018-10-18",
+        "color_mode": "binary"
+    },
+    "florida_peninsula_2019": {
+        "title": "Florida National Parks & Coast",
+        "map": "us",
+        "start": "2019-12-22",
+        "end": "2019-12-26",
+        "color_mode": "binary"
+    },
+    "olympic_seattle_2021": {
+        "title": "Olympic Peninsula & Seattle",
+        "map": "us",
+        "start": "2021-07-22",
+        "end": "2021-07-25",
+        "color_mode": "binary"
     }
 }

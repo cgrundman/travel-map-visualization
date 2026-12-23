@@ -92,6 +92,7 @@ def test_aligned_insets_keep_actual_dimensions_and_equal_gaps():
 
 
 def test_europe_review_legend_is_structured_and_above_markers():
+    from matplotlib.offsetbox import HPacker
     from plotting.review_legend import plot_review_legend
     from plotting.typography import effective_typography
 
@@ -105,7 +106,10 @@ def test_europe_review_legend_is_structured_and_above_markers():
         fig.draw_without_rendering()
         assert legend in ax.artists
         assert legend.get_zorder() > 71
-        assert len(legend.get_child().get_children()) == 4
+        rows = [row for row in legend.get_child().get_children() if isinstance(row, HPacker)]
+        assert [row.get_children()[1].get_text() for row in rows] == [
+            "New visit (label)", "Earlier visit", "Not yet visited"
+        ]
         assert legend.get_window_extent(fig.canvas.get_renderer()).width > 0
         assert meta["Text Styles"]["Water Label"]["fontfamily"] == "DejaVu Sans"
     finally:
