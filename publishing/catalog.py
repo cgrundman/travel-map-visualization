@@ -19,6 +19,8 @@ from data.trips_loader import DEFAULT_TRIP_FILE, MAP_CODES, load_trips
 from utils.output_paths import WEB_ROOT, web_asset_path
 
 MAP_NAMES = {"eu": "Europe", "de": "Germany", "us": "United States", "ir": "Iran"}
+ASPIRATIONAL_MAPS = frozenset({"ir"})
+ASPIRATIONAL_TITLE = "Aspirational destinations"
 
 
 @dataclass(frozen=True)
@@ -62,6 +64,12 @@ def build_plan(points_by_map, trips):
     """Return a deterministic inventory of intended web assets, without rendering."""
     entries = []
     for code, points in points_by_map.items():
+        if code in ASPIRATIONAL_MAPS:
+            # Synthetic dates are development markers, not travel history.
+            entries.append(PlannedMap(code, "overview", "overview", ASPIRATIONAL_TITLE,
+                                      None, None, 0,
+                                      ("-m", code, "--web", "--color-mode", "progressive")))
+            continue
         dates = first_visits(points).dropna()
         entries.extend(calendar_entries(code, dates))
         for trip in sorted(trips.values(), key=lambda item: (item.start, item.key)):
@@ -113,15 +121,22 @@ def inspect_asset(path):
 def build_catalog(plan, asset_root, map_codes):
     """Only include canonical assets that exist and can be inspected."""
     root = Path(asset_root)
-    maps = {code: {"id": code, "name": MAP_NAMES[code], "entries": []} for code in map_codes}
+    maps = {code: {"id": code, "name": MAP_NAMES[code],
+                   "mode": "aspirational" if code in ASPIRATIONAL_MAPS else "travel",
+                   "entries": []} for code in map_codes}
     for entry in plan:
+        if entry.map in ASPIRATIONAL_MAPS and entry.kind != "overview":
+            continue
         path = root / entry.path
         if not path.is_file():
             continue
         if not path.resolve().is_relative_to(root.resolve()):
             raise ValueError(f"Web asset must remain inside the asset root: {path}")
         asset = {"path": entry.path.as_posix(), **inspect_asset(path)}
-        maps[entry.map]["entries"].append({**entry.metadata(), "asset": asset})
+        metadata = entry.metadata()
+        if entry.map in ASPIRATIONAL_MAPS:
+            metadata.update(title=ASPIRATIONAL_TITLE, start=None, end=None, new_destinations=0)
+        maps[entry.map]["entries"].append({**metadata, "asset": asset})
     return {"schema_version": 1, "maps": list(maps.values())}
 
 

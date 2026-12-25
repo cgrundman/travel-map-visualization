@@ -143,3 +143,18 @@ another leader. Directly placed labels need no dot. Offset labels retain a
 small destination dot even if no safe connection is possible; these exceptions
 are listed in the render diagnostics. `Edge Clearance` keeps labels and
 leaders away from the inset frame. The settings are enabled in Europe only.
+
+## Aspirational Iran map
+
+Iran is a development and aspirational destination catalogue, not part of the
+visited travel history. Its synthetic dates indicate prepared locations and
+remain available for local rendering experiments. The website plan publishes
+only `ir/overview.webp` using progressive regional shading, preserving the
+existing completeness view. It exposes no trip, calendar, animation or travel
+counts for Iran, and the staged site removes Iran historical entries from older
+catalogs as well. The map subtitle and website identify it as aspirational.
+
+```bash
+python -m publishing.generate --maps ir --kinds overview --apply
+python -m publishing.site
+```

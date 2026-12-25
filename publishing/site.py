@@ -6,7 +6,7 @@ import shutil
 from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 
-from publishing.catalog import write_catalog
+from publishing.catalog import ASPIRATIONAL_MAPS, ASPIRATIONAL_TITLE, write_catalog
 from utils.output_paths import WEB_ROOT
 
 SITE_ROOT = Path("site")
@@ -40,6 +40,13 @@ def prepare_site(asset_root, output, source=SITE_SOURCE, max_bytes=950_000_000):
     files = {}
     for region in catalog["maps"]:
         region["entries"] = [entry for entry in region["entries"] if entry["kind"] in KINDS]
+        if region["id"] in ASPIRATIONAL_MAPS:
+            # Old catalogs must not put simulated histories into the staged site.
+            region["mode"] = "aspirational"
+            region["entries"] = [entry for entry in region["entries"]
+                                 if entry["kind"] == "overview"]
+            for entry in region["entries"]:
+                entry.update(title=ASPIRATIONAL_TITLE, start=None, end=None, new_destinations=0)
         for entry in region["entries"]:
             asset = entry["asset"]
             path = asset_path(asset_root, asset["path"])

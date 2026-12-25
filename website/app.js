@@ -1,4 +1,4 @@
-import {entriesFor, selectKey, periodYears, formatMonth, formatRange, formatSize, tripOptions, formatDuration} from "./model.mjs";
+import {isAspirational, entriesFor, selectKey, periodYears, formatMonth, formatRange, formatSize, tripOptions, formatDuration} from "./model.mjs";
 
 const el = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -17,11 +17,12 @@ function setOptions(select, values, value, empty = "Not available") {
   select.disabled = !values.length;
 }
 
-function updateURL() {
+function updateURL(view = state.view) {
   const url = new URL(location.href);
   url.searchParams.set("map", state.map);
-  url.searchParams.set("view", state.view);
-  url.searchParams.set("period", state.period);
+  url.searchParams.set("view", view);
+  if (view === "overview") url.searchParams.delete("period");
+  else url.searchParams.set("period", state.period);
   if (state.key) url.searchParams.set("key", state.key);
   else url.searchParams.delete("key");
   history.replaceState(null, "", url);
@@ -58,12 +59,13 @@ function viewName() {
 
 function showEntry(region, entry) {
   el("region-name").textContent = region.name;
-  el("map-title").textContent = entry?.title ?? viewName();
-  el("summary").hidden = !entry;
+  const aspirational = isAspirational(region);
+  el("map-title").textContent = aspirational ? "Aspirational destinations" : entry?.title ?? viewName();
+  el("summary").hidden = !entry || aspirational;
   el("actions").hidden = !entry;
   el("asset-detail").textContent = "";
   if (!entry) {
-    showStatus(state.view === "animation" ? "No animation has been published for this region." : state.view === "trips" ? "No trip maps have been published for this region." :
+    showStatus(aspirational ? "The aspirational overview has not been published yet." : state.view === "animation" ? "No animation has been published for this region." : state.view === "trips" ? "No trip maps have been published for this region." :
       "No " + (state.period === "year" ? "annual" : "monthly") + " maps have been published for this region.");
     return;
   }
@@ -145,6 +147,17 @@ function renderTrips(region) {
 function render() {
   const region = maps.find(item => item.id === state.map);
   if (!region) return;
+  const aspirational = isAspirational(region);
+  el("view-nav").hidden = aspirational;
+  el("aspirational-controls").hidden = !aspirational;
+  if (aspirational) {
+    for (const id of ["calendar-controls", "trip-controls", "animation-controls"]) el(id).hidden = true;
+    const entry = selectKey(entriesFor(region, "overview"), "overview");
+    state.key = entry?.key ?? null;
+    showEntry(region, entry);
+    updateURL("overview");
+    return;
+  }
   el("calendar-controls").hidden = state.view !== "calendar";
   el("trip-controls").hidden = state.view !== "trips";
   el("animation-controls").hidden = state.view !== "animation";
@@ -205,7 +218,7 @@ async function init() {
     const initial = maps.find(map => map.id === state.map)
       ?? maps.find(map => map.id === "eu") ?? maps[0];
     state.map = initial.id;
-    setOptions(el("region"), maps.map(map => ({value: map.id, label: map.name})), state.map);
+    setOptions(el("region"), maps.map(map => ({value: map.id, label: map.name + (isAspirational(map) ? " · Aspirational" : "")})), state.map);
     render();
   } catch {
     el("map-title").textContent = "Atlas unavailable";

@@ -49,3 +49,26 @@ def test_missing_asset_does_not_replace_site(assets, tmp_path):
     with pytest.raises(ValueError, match="Missing"):
         prepare_site(assets, output)
     assert (output / "eu/calendar/year/2026.webp").is_file()
+
+
+def test_staging_omits_old_iran_history_even_when_catalog_contains_it(assets, tmp_path):
+    catalog = json.loads((assets / "catalog.json").read_text())
+    overview = assets / "ir/overview.webp"
+    overview.parent.mkdir(parents=True, exist_ok=True)
+    Image.new("RGB", (10, 10), "navy").save(overview, "WEBP")
+    catalog["maps"].append({"id": "ir", "name": "Iran", "entries": [
+        {"kind": "overview", "title": "Travel history", "start": "2021-09-01", "end": "2021-10-01",
+         "new_destinations": 127, "asset": {"path": "ir/overview.webp", "bytes": overview.stat().st_size}},
+        {"kind": "year", "asset": {"path": "ir/calendar/year/2021.webp", "bytes": 20}},
+        {"kind": "animation", "asset": {"path": "ir/animation/history.mp4", "bytes": 20}},
+    ]})
+    (assets / "catalog.json").write_text(json.dumps(catalog))
+    output = tmp_path / "site"
+    prepare_site(assets, output)
+    region = json.loads((output / "catalog.json").read_text())["maps"][1]
+    assert region["mode"] == "aspirational"
+    assert [entry["kind"] for entry in region["entries"]] == ["overview"]
+    assert (region["entries"][0]["title"], region["entries"][0]["new_destinations"], region["entries"][0]["start"]) == ("Aspirational destinations", 0, None)
+    assert (output / "ir/overview.webp").is_file()
+    assert not (output / "ir/calendar").exists()
+    assert not (output / "ir/animation").exists()

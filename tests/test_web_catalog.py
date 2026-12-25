@@ -99,3 +99,22 @@ def test_existing_daily_map_is_not_published(plan, tmp_path):
     result = build_catalog(plan, tmp_path, ["de"])
     assert result["maps"][0]["entries"] == []
     assert not any("--day" in item.render_args for item in plan)
+
+
+def test_aspirational_iran_plans_only_progressive_overview(tmp_path):
+    points = pd.DataFrame({"name": ["A", "B"], "submap": ["00", "01"],
+                           "latitude": [30., 31.], "longitude": [50., 51.],
+                           "date": pd.to_datetime(["2021-09-01", None])})
+    trips = {"synthetic": Trip("synthetic", "Simulation", "ir", date(2021, 9, 1), date(2021, 9, 2))}
+    plan = build_plan({"ir": points}, trips)
+    assert len(plan) == 1
+    entry = plan[0]
+    assert (entry.kind, entry.key, entry.path.as_posix()) == ("overview", "overview", "ir/overview.webp")
+    assert (entry.start, entry.end, entry.new_destinations) == (None, None, 0)
+    assert entry.render_args == ("-m", "ir", "--web", "--color-mode", "progressive")
+    save_test_asset(tmp_path, entry)
+    catalog = build_catalog(plan, tmp_path, ["ir"])
+    region = catalog["maps"][0]
+    assert region["mode"] == "aspirational"
+    assert region["entries"][0]["start"] is None
+    assert region["entries"][0]["new_destinations"] == 0

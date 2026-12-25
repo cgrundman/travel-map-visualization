@@ -42,6 +42,10 @@ test("calendar, trip and animation selections use the catalog and update the vie
       mapEntry("animation", "history", "Animated travel history", "2021-01-01", "2026-12-31", "mp4"),
     ]},
     {id: "de", name: "Germany", entries: []},
+    {id: "ir", name: "Iran", mode: "aspirational", entries: [
+      mapEntry("overview", "overview", "Aspirational destinations", null, null),
+      mapEntry("year", "2021", "Stale simulated history", "2021-01-01", "2021-12-31"),
+    ]},
   ]};
   globalThis.fetch = async () => ({ok: true, json: async () => catalog});
   let code = await readFile(new URL("./app.js", import.meta.url), "utf8");
@@ -70,4 +74,21 @@ test("calendar, trip and animation selections use the catalog and update the vie
   get("region").emit("change");
   assert.match(get("status").textContent, /No monthly maps/);
   assert.equal(get("actions").hidden, true);
+  get("region").value = "ir";
+  get("region").emit("change");
+  assert.equal(get("map-title").textContent, "Aspirational destinations");
+  assert.equal(get("map-image").src, "overview/overview.webp");
+  assert.equal(get("view-nav").hidden, true);
+  assert.equal(get("summary").hidden, true);
+  assert.equal(get("calendar-controls").hidden, true);
+  assert.equal(get("trip-controls").hidden, true);
+  assert.equal(get("animation-controls").hidden, true);
+  assert.equal(get("aspirational-controls").hidden, false);
+  assert.match(globalThis.location.href, /view=overview/);
+  get("region").value = "eu";
+  get("region").emit("change");
+  assert.equal(get("view-nav").hidden, false);
+  assert.equal(get("aspirational-controls").hidden, true);
+  assert.equal(get("summary").hidden, false);
+  assert.equal(get("map-title").textContent, "December");
 });

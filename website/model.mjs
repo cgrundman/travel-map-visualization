@@ -1,3 +1,7 @@
+export function isAspirational(region) {
+  return region?.mode === "aspirational" || region?.id === "ir";
+}
+
 export function entriesFor(region, kind) {
   return (region?.entries ?? []).filter(entry => entry.kind === kind)
     .sort((a, b) => String(b.start ?? b.key).localeCompare(String(a.start ?? a.key)));
