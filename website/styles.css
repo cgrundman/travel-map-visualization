@@ -85,3 +85,5 @@ h1 { font: 500 clamp(26px, 3vw, 38px)/1.15 Georgia, serif; letter-spacing: -.5px
   .controls { grid-template-columns: 1fr; }
   .viewer-header { align-items: start; }
 }
+
+.atlas-footer { color: var(--muted); font-size: 12px; text-align: center; padding: 8px 20px 24px; }

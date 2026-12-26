@@ -214,6 +214,10 @@ async function init() {
     const catalog = await response.json();
     if (catalog.schema_version !== 1 || !Array.isArray(catalog.maps)) throw new Error("Unsupported catalog");
     maps = catalog.maps;
+    if (catalog.atlas_version) {
+      el("atlas-version").textContent = "Atlas v" + catalog.atlas_version;
+      el("atlas-version").hidden = false;
+    }
     if (!maps.length) throw new Error("Empty catalog");
     const initial = maps.find(map => map.id === state.map)
       ?? maps.find(map => map.id === "eu") ?? maps[0];

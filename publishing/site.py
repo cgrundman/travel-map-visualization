@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 
 from publishing.catalog import ASPIRATIONAL_MAPS, ASPIRATIONAL_TITLE, write_catalog
 from utils.output_paths import WEB_ROOT
+from publishing.version import read_version
 
 SITE_ROOT = Path("site")
 SITE_SOURCE = Path(__file__).resolve().parents[1] / "website"
@@ -37,6 +38,7 @@ def prepare_site(asset_root, output, source=SITE_SOURCE, max_bytes=950_000_000):
     catalog = json.loads((asset_root / "catalog.json").read_text(encoding="utf-8"))
     if catalog.get("schema_version") != 1:
         raise ValueError("Unsupported catalog schema.")
+    catalog["atlas_version"] = read_version()
     files = {}
     for region in catalog["maps"]:
         region["entries"] = [entry for entry in region["entries"] if entry["kind"] in KINDS]

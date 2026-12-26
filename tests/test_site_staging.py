@@ -25,7 +25,10 @@ def test_stage_only_manifest_assets_and_replace_managed_site(assets, tmp_path):
     assert (output / ".nojekyll").is_file()
     assert (output / "eu/calendar/year/2026.webp").is_file()
     assert not (output / "eu/calendar/day").exists()
-    assert len(json.loads((output / "catalog.json").read_text())["maps"][0]["entries"]) == 1
+    catalog = json.loads((output / "catalog.json").read_text())
+    from publishing.version import read_version
+    assert catalog["atlas_version"] == read_version()
+    assert len(catalog["maps"][0]["entries"]) == 1
     (output / "stale.txt").write_text("obsolete generated file")
     prepare_site(assets, output)
     assert not (output / "stale.txt").exists()

@@ -34,7 +34,7 @@ test("calendar, trip and animation selections use the catalog and update the vie
     asset: {width: 800, height: 600, bytes: 700000, path: kind + "/" + key + "." + format,
             format, duration_seconds: 18},
   });
-  const catalog = {schema_version: 1, maps: [
+  const catalog = {schema_version: 1, atlas_version: "0.1.0", maps: [
     {id: "eu", name: "Europe", entries: [
       mapEntry("year", "2026", "2026 · Year in review", "2026-01-01", "2026-12-31"),
       mapEntry("month", "2026-12", "December", "2026-12-01", "2026-12-31"),
@@ -54,6 +54,7 @@ test("calendar, trip and animation selections use the catalog and update the vie
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(get("map-title").textContent, "2026 · Year in review");
   assert.equal(get("map-image").hidden, false);
+  assert.equal(get("atlas-version").textContent, "Atlas v0.1.0");
   periods[1].emit("click");
   assert.equal(get("map-title").textContent, "December");
   assert.equal(get("month-field").hidden, false);

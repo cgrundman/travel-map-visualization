@@ -158,3 +158,10 @@ catalogs as well. The map subtitle and website identify it as aspirational.
 python -m publishing.generate --maps ir --kinds overview --apply
 python -m publishing.site
 ```
+
+## Atlas versions (commit 85)
+
+The `VERSION` file and `CHANGELOG.md` identify the next approved release.
+Staging a site adds `atlas_version` to its catalog and displays the version in the
+footer. A source change does not deploy the site. Update VERSION and the changelog
+when preparing another approved release.
