@@ -1,6 +1,7 @@
 """Stage the static Travel Atlas, copying only the assets listed in its catalog."""
 
 import argparse
+from copy import deepcopy
 import json
 import shutil
 from pathlib import Path, PurePosixPath
@@ -26,7 +27,7 @@ def asset_path(root, value):
     return path
 
 
-def prepare_site(asset_root, output, source=SITE_SOURCE, max_bytes=950_000_000):
+def prepare_site(asset_root, output, source=SITE_SOURCE, max_bytes=950_000_000, catalog=None):
     asset_root, output, source = map(Path, (asset_root, output, source))
     if (output.resolve().is_relative_to(asset_root.resolve())
             or asset_root.resolve().is_relative_to(output.resolve())
@@ -35,7 +36,8 @@ def prepare_site(asset_root, output, source=SITE_SOURCE, max_bytes=950_000_000):
         raise ValueError("Site output must be separate from source and asset directories.")
     if output.exists() and (not output.is_dir() or (any(output.iterdir()) and not (output / MARKER).is_file())):
         raise ValueError(f"Refusing to replace unmanaged directory: {output}")
-    catalog = json.loads((asset_root / "catalog.json").read_text(encoding="utf-8"))
+    catalog = (deepcopy(catalog) if catalog is not None else
+               json.loads((asset_root / "catalog.json").read_text(encoding="utf-8")))
     if catalog.get("schema_version") != 1:
         raise ValueError("Unsupported catalog schema.")
     catalog["atlas_version"] = read_version()

@@ -165,3 +165,24 @@ The `VERSION` file and `CHANGELOG.md` identify the next approved release.
 Staging a site adds `atlas_version` to its catalog and displays the version in the
 footer. A source change does not deploy the site. Update VERSION and the changelog
 when preparing another approved release.
+
+## Release packages (commit 86)
+
+Build a complete, versioned static atlas locally from a clean Git checkout.
+Unlike staging a preview, this requires every planned asset in the selected
+profile to be current in the incremental cache. The default `static` profile
+includes year, month, trip and overview maps; `full` also includes MP4
+animations. Iran remains an aspirational overview in both profiles.
+
+```bash
+python -m publishing.release --version 0.1.0 --profile static --check
+python -m publishing.release --version 0.1.0 --profile static
+python -m publishing.verify_release dist/atlas-v0.1.0.zip --version 0.1.0 --commit "$(git rev-parse HEAD)"
+```
+
+The build produces a ZIP and SHA-256 sidecar in ignored `dist/`. The ZIP
+contains the site, its catalog, and `release.json` with the source commit,
+version, profile, asset inventory and per-file SHA-256 hashes. Existing
+versions are never overwritten. The package is limited to 950 MB of extracted
+files. The verifier uses only Python's standard library. The source checkout
+and the generated asset cache are not included in the release.
