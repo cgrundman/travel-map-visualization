@@ -70,7 +70,10 @@
         </div>
         <div class="actions" id="actions" hidden>
           <a id="open-full" class="button secondary" target="_blank" rel="noopener">Open full size ↗</a>
+          <button type="button" class="button secondary" id="copy-link">Copy link</button>
           <a id="download" class="button" download>Download</a>
+          <input id="share-url" type="url" aria-label="Shareable map link" readonly hidden>
+          <span id="share-feedback" role="status"></span>
         </div>
       </div>
       <div class="map-tools" id="map-tools" hidden aria-label="Map controls">

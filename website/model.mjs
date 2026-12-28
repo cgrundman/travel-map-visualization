@@ -60,3 +60,31 @@ export function zoomMap(transform, nextScale, anchor, dimensions) {
   return clampPan({scale, x: anchor.x - (anchor.x - transform.x) * ratio,
                    y: anchor.y - (anchor.y - transform.y) * ratio}, dimensions);
 }
+
+// Accept the old map/view/period/key URLs as well as readable share links.
+export function parseSelection(search) {
+  const params = new URLSearchParams(search);
+  const state = {map: params.get("map"), view: "calendar", period: "year", key: null};
+  if (params.has("trip")) return {...state, view: "trips", key: params.get("trip")};
+  if (params.has("month")) return {...state, period: "month", key: params.get("month")};
+  if (params.has("year")) return {...state, key: params.get("year")};
+  if (params.has("animation")) return {...state, view: "animation", key: params.get("animation")};
+  if (params.has("overview")) return state;
+  if (["trips", "animation"].includes(params.get("view"))) state.view = params.get("view");
+  if (params.get("period") === "month") state.period = "month";
+  state.key = params.get("key");
+  return state;
+}
+
+export function selectionURL(href, state, view = state.view) {
+  const url = new URL(href);
+  for (const name of ["map", "view", "period", "key", "year", "month", "trip", "animation", "overview"]) {
+    url.searchParams.delete(name);
+  }
+  url.searchParams.set("map", state.map);
+  const parameter = view === "overview" ? "overview" : view === "trips" ? "trip" :
+    view === "animation" ? "animation" : state.period;
+  // Preserve the requested view even if a map does not exist in it yet.
+  url.searchParams.set(parameter, view === "overview" ? "1" : state.key ?? "");
+  return url;
+}

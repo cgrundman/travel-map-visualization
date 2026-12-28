@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {entriesFor, selectKey, periodYears, formatMonth, tripOptions, formatDuration, clampPan, zoomMap} from "./model.mjs";
+import {entriesFor, selectKey, periodYears, formatMonth, tripOptions, formatDuration, clampPan, zoomMap, parseSelection, selectionURL} from "./model.mjs";
 
 const region = {entries: [
   {kind: "year", key: "2025", start: "2025-01-01"},
@@ -48,4 +48,15 @@ test("cursor zoom preserves the anchor and clamps pan to the map bounds", () => 
 test("narrow maps stay centered when zoom is smaller than the viewport", () => {
   const dimensions = {width: 800, height: 600, imageWidth: 200, imageHeight: 600};
   assert.deepEqual(clampPan({scale: 2, x: 99, y: 99}, dimensions), {scale: 2, x: 0, y: 99});
+});
+
+test("readable and legacy map URLs round-trip the selected asset", () => {
+  const parsed = parseSelection("?map=eu&month=2026-12");
+  assert.deepEqual(parsed, {map: "eu", period: "month", key: "2026-12", view: "calendar"});
+  assert.deepEqual(parseSelection("?map=eu&view=calendar&period=month&key=2026-12"), parsed);
+  const url = selectionURL("https://example.test/atlas/?map=de&year=2025&view=calendar#map", parsed);
+  assert.equal(url.href, "https://example.test/atlas/?map=eu&month=2026-12#map");
+  assert.equal(parseSelection("?map=eu&trip=malta").key, "malta");
+  assert.equal(parseSelection("?map=eu&animation=history").view, "animation");
+  assert.equal(selectionURL(url, {map: "ir", key: "overview"}, "overview").search, "?map=ir&overview=1");
 });

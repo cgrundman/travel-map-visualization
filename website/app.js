@@ -1,12 +1,7 @@
-import {isAspirational, entriesFor, selectKey, periodYears, formatMonth, formatRange, formatSize, tripOptions, formatDuration, clampPan, zoomMap} from "./model.mjs";
+import {isAspirational, entriesFor, selectKey, periodYears, formatMonth, formatRange, formatSize, tripOptions, formatDuration, clampPan, zoomMap, parseSelection, selectionURL} from "./model.mjs";
 
 const el = id => document.getElementById(id);
-const query = new URLSearchParams(location.search);
-const state = {
-  map: query.get("map"), view: ["trips", "animation"].includes(query.get("view")) ? query.get("view") : "calendar",
-  period: query.get("period") === "month" ? "month" : "year",
-  key: query.get("key"), remembered: {},
-};
+const state = {...parseSelection(location.search), remembered: {}};
 let maps = [];
 const viewport = el("map-viewport"), image = el("map-image");
 let transform = {scale: 1, x: 0, y: 0};
@@ -126,16 +121,30 @@ function setOptions(select, values, value, empty = "Not available") {
   select.disabled = !values.length;
 }
 
-function updateURL(view = state.view) {
-  const url = new URL(location.href);
-  url.searchParams.set("map", state.map);
-  url.searchParams.set("view", view);
-  if (view === "overview") url.searchParams.delete("period");
-  else url.searchParams.set("period", state.period);
-  if (state.key) url.searchParams.set("key", state.key);
-  else url.searchParams.delete("key");
-  history.replaceState(null, "", url);
+function updateURL(view = state.view, mode = "replace") {
+  const url = selectionURL(location.href, state, view);
+  if (location.href !== url.href) {
+    if (mode === "push") history.pushState(null, "", url);
+    else history.replaceState(null, "", url);
+  }
+  el("share-url").value = url.href;
+  el("share-url").hidden = true;
+  el("share-feedback").textContent = "";
 }
+
+el("copy-link").addEventListener("click", async () => {
+  const url = location.href;
+  try {
+    await navigator.clipboard.writeText(url);
+    if (location.href === url) el("share-feedback").textContent = "Link copied.";
+  } catch {
+    const field = el("share-url");
+    field.hidden = false;
+    field.focus();
+    field.select();
+    el("share-feedback").textContent = "Copy the selected link.";
+  }
+});
 
 function resetVideo() {
   const video = el("map-video");
@@ -258,7 +267,7 @@ function renderTrips(region) {
   showEntry(region, selected);
 }
 
-function render() {
+function render(mode = "replace") {
   const region = maps.find(item => item.id === state.map);
   if (!region) return;
   const aspirational = isAspirational(region);
@@ -269,7 +278,7 @@ function render() {
     const entry = selectKey(entriesFor(region, "overview"), "overview");
     state.key = entry?.key ?? null;
     showEntry(region, entry);
-    updateURL("overview");
+    updateURL("overview", mode);
     return;
   }
   el("calendar-controls").hidden = state.view !== "calendar";
@@ -282,14 +291,14 @@ function render() {
     showEntry(region, entry);
   } else if (state.view === "trips") renderTrips(region);
   else renderCalendar(region);
-  updateURL();
+  updateURL(state.view, mode);
 }
 
 el("region").addEventListener("change", event => {
   state.map = event.target.value;
   state.key = null;
   state.remembered = {};
-  render();
+  render("push");
 });
 document.querySelectorAll("[data-period]").forEach(button => button.addEventListener("click", () => {
   if (state.period === button.dataset.period) return;
@@ -298,26 +307,35 @@ document.querySelectorAll("[data-period]").forEach(button => button.addEventList
   const region = maps.find(item => item.id === state.map);
   const entries = entriesFor(region, state.period);
   state.key = entries.find(entry => entry.key.slice(0, 4) === previousYear)?.key ?? null;
-  render();
+  render("push");
 }));
 document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => {
   if (state.view === button.dataset.view) return;
   state.remembered[state.view] = state.key;
   state.view = button.dataset.view;
   state.key = state.remembered[state.view] ?? null;
-  render();
+  render("push");
 }));
 el("trip").addEventListener("change", event => {
   state.key = event.target.value;
-  render();
+  render("push");
 });
 el("year").addEventListener("change", event => {
   const region = maps.find(item => item.id === state.map);
   state.key = entriesFor(region, state.period).find(entry => entry.key.slice(0, 4) === event.target.value)?.key;
-  render();
+  render("push");
 });
 el("month").addEventListener("change", event => {
   state.key = event.target.value;
+  render("push");
+});
+
+window.addEventListener("popstate", () => {
+  if (!maps.length) return;
+  Object.assign(state, parseSelection(location.search), {remembered: {}});
+  const region = maps.find(item => item.id === state.map) ?? maps.find(item => item.id === "eu") ?? maps[0];
+  state.map = region.id;
+  el("region").value = state.map;
   render();
 });
 

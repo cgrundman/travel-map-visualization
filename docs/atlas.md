@@ -244,3 +244,18 @@ devices can use the buttons and drag after zooming. Fit map resets the view.
 Fullscreen uses the browser API when supported and an expanded in-page
 viewer otherwise (Escape exits). Original download and full-size links remain
 available; this changes only presentation, never raster resolution.
+
+## Shareable selections (commit 92)
+
+The website uses readable, catalog-backed links for each selection:
+
+- `?map=eu&year=2026`
+- `?map=de&month=2026-12`
+- `?map=eu&trip=TRIP-ID`
+- `?map=eu&animation=history`
+- `?map=ir&overview=1`
+
+Copy link copies the current selection (or exposes a selectable URL if
+clipboard access is unavailable). Browser back/forward restores selections.
+Legacy `map/view/period/key` links continue to work and are normalized;
+unknown IDs fall back to the available catalog entries, not guessed files.

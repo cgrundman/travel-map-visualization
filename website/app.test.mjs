@@ -32,7 +32,12 @@ test("calendar, trip and animation selections use the catalog and update the vie
   const periods = ["year", "month"].map(period => Object.assign(new Element(), {dataset: {period}}));
   globalThis.document = {getElementById: get, querySelectorAll: selector => selector === "[data-view]" ? views : periods, addEventListener() {}, body: new Element()};
   globalThis.location = {search: "?map=eu&key=2026", href: "https://example.test/?map=eu&key=2026"};
-  globalThis.history = {replaceState: (_state, _title, url) => { globalThis.location.href = url.href; }};
+  const updateLocation = url => { globalThis.location.href = url.href; globalThis.location.search = url.search; };
+  const historyCalls = [];
+  globalThis.history = {replaceState: (_state, _title, url) => updateLocation(url),
+    pushState: (_state, _title, url) => { historyCalls.push(url.href); updateLocation(url); }};
+  const windowEvents = {};
+  globalThis.window = {addEventListener: (name, callback) => { windowEvents[name] = callback; }};
   globalThis.Option = class { constructor(label, value) { this.label = label; this.value = value; }};
   const mapEntry = (kind, key, title, start, end, format="webp") => ({
     kind, key, title, start, end, new_destinations: 4,
@@ -81,7 +86,7 @@ test("calendar, trip and animation selections use the catalog and update the vie
   assert.equal(get("map-image").hidden, true);
   assert.equal(get("map-tools").hidden, true);
   assert.equal(get("destination-label").textContent, "Recorded destinations");
-  assert.match(globalThis.location.href, /view=animation/);
+  assert.match(globalThis.location.href, /animation=history/);
   views[0].emit("click");
   assert.equal(get("map-title").textContent, "December");
   assert.equal(get("map-video").hidden, true);
@@ -100,11 +105,17 @@ test("calendar, trip and animation selections use the catalog and update the vie
   assert.equal(get("trip-controls").hidden, true);
   assert.equal(get("animation-controls").hidden, true);
   assert.equal(get("aspirational-controls").hidden, false);
-  assert.match(globalThis.location.href, /view=overview/);
+  assert.match(globalThis.location.href, /overview=1/);
   get("region").value = "eu";
   get("region").emit("change");
   assert.equal(get("view-nav").hidden, false);
   assert.equal(get("aspirational-controls").hidden, true);
   assert.equal(get("summary").hidden, false);
   assert.equal(get("map-title").textContent, "December");
+  assert.match(globalThis.location.href, /month=2026-12/);
+  assert.ok(historyCalls.length > 0);
+  updateLocation(new URL("https://example.test/?map=eu&trip=malta"));
+  windowEvents.popstate();
+  assert.equal(get("map-title").textContent, "Malta");
+  assert.equal(get("trip").value, "malta");
 });
