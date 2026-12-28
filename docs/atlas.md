@@ -300,3 +300,29 @@ asset dimensions. Quality warnings are not a replacement for visual review.
 The static website hides animation navigation when no animation is published.
 GitHub Actions runs the website interaction tests independently of Python tests.
 See [releasing.md](releasing.md) for the manual sign-off and publication steps.
+
+## Cumulative monthly snapshots (commit 95)
+
+The published monthly Calendar selection now depicts travel history through
+the last day of the selected month, using a distinct canonical path
+`web_exports/{map}/history/month/{YYYY-MM}.webp`. It counts each unique
+destination once, preserves unvisited destinations in the denominator, and
+uses the existing progressive regional shading. Prior and new visits appear
+as visited markers, without a map full of labels. Annual review and trip
+assets retain their first-visit period semantics and old paths. Local
+`main.py --month` is still the separate month-in-review renderer.
+
+The new plan contains months with recorded first visits; unused months are
+not separately rendered. The catalog describes both new visits in the month
+and cumulative visited/total counts. Old monthly period-review assets are
+not accepted as cumulative history. Generate the new snapshots incrementally:
+
+```bash
+python -m publishing.generate --maps eu --kinds month --key 2026-12 --apply
+python -m publishing.generate --kinds month --apply
+```
+
+Only monthly website snapshots need rerendering; older local period-review
+images remain untouched. Existing regional and flag shading behavior is
+reused; the monthly-only marker colors can be overridden with `History.Colors`
+in map metadata.

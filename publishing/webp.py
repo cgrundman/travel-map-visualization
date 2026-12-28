@@ -7,7 +7,8 @@ from time import perf_counter
 
 from PIL import Image, ImageChops, ImageStat
 
-from utils.output_paths import WEB_ROOT, web_asset_path
+from utils.output_paths import WEB_ROOT
+from publishing.history import publication_asset_path
 
 
 def encode(source, target, *, lossless, quality):
@@ -70,7 +71,7 @@ def main(argv=None):
         parser.error("--lossy-quality must be between 1 and 100.")
     if not args.key or "/" in args.key or "\\" in args.key or args.key in (".", ".."):
         parser.error("Use a canonical asset key.")
-    source = args.asset_dir / web_asset_path(args.map, args.kind, args.key)
+    source = args.asset_dir / publication_asset_path(args.map, args.kind, args.key)
     try:
         if not source.resolve().is_relative_to(args.asset_dir.resolve()):
             raise ValueError("Source must remain inside asset directory.")

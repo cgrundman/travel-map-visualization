@@ -15,8 +15,10 @@ from data.trips_loader import DEFAULT_TRIP_FILE, MAP_CODES, load_trips
 from main import parse_args
 from plotting.assets import AssetCache
 from plotting.render import render_single_map
+from metadata.meta_loader import MetaLoader
+from publishing.history import month_snapshot, snapshot_metadata
 from publishing.catalog import build_catalog, build_plan, inspect_asset, write_catalog
-from utils.output_paths import WEB_ROOT
+from utils.output_paths import WEB_ROOT, build_output_path
 
 KINDS = ("year", "month", "trip", "overview", "animation")
 CACHE_VERSION = 1
@@ -61,16 +63,21 @@ def map_fingerprint(root, code):
 
 def entry_fingerprint(entry, points, renderer_hash, map_hash, trips):
     """Earlier periods stay cached when an existing site's future date changes."""
-    if entry.kind in ("year", "month", "trip"):
+    if entry.kind == "month":
+        points = month_snapshot(points, entry.end)
+    elif entry.kind in ("year", "trip"):
         points = date_range_destinations(points, entry.start, entry.end)
     # Rendering derives geometry from latitude/longitude; no shapely serialization.
     columns = [column for column in points.columns if column != "geometry"]
     payload = points[columns].to_json(orient="split", index=False,
                                      date_format="iso", double_precision=15)
     trip = asdict(trips[entry.key]) if entry.kind == "trip" else None
-    return digest_json({"cache_version": CACHE_VERSION, "renderer": renderer_hash, "map": map_hash,
-                        "entry": entry.metadata(), "args": entry.render_args,
-                        "trip": trip, "points": payload})
+    fingerprint = {"cache_version": CACHE_VERSION, "renderer": renderer_hash, "map": map_hash,
+                   "entry": entry.metadata(), "args": entry.render_args,
+                   "trip": trip, "points": payload}
+    if entry.kind == "month":
+        fingerprint["history_policy"] = file_digest(Path(__file__).with_name("history.py"))
+    return digest_json(fingerprint)
 
 
 def read_cache(path):
@@ -102,12 +109,19 @@ def render_asset(entry, points, root, trip_file, assets, diagnostics=None):
         args = [*entry.render_args, "--output-dir", temporary]
         if entry.kind == "trip":
             args.extend(["--trip-file", str(trip_file)])
-        report = render_single_map(points, parse_args(args), assets=assets)
+        request = parse_args(args)
+        if entry.kind == "month":
+            metadata = snapshot_metadata(MetaLoader(entry.map).load(), entry.map, entry.key)
+            report = render_single_map(month_snapshot(points, entry.end), request,
+                                       assets=assets, metadata=metadata)
+            candidate = build_output_path(request, "webp")
+        else:
+            report = render_single_map(points, request, assets=assets)
+            candidate = Path(temporary) / entry.path
         if diagnostics is not None and report is not None and entry.kind != "animation":
             diagnostics.update({key: int(report[key]) for key in
                                 ("placed", "moved", "overlap_pairs", "leaders_suppressed")})
             diagnostics["unresolved"] = len(report["unresolved"])
-        candidate = Path(temporary) / entry.path
         inspect_asset(candidate)
         checksum = file_digest(candidate)
         destination = root / entry.path

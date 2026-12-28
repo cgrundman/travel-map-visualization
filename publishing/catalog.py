@@ -16,7 +16,8 @@ from analysis.periods import parse_month, selected_period
 from analysis.travel_stats import first_visits
 from data.points_loader import PointsLoader
 from data.trips_loader import DEFAULT_TRIP_FILE, MAP_CODES, load_trips
-from utils.output_paths import WEB_ROOT, web_asset_path
+from utils.output_paths import WEB_ROOT
+from publishing.history import publication_asset_path
 
 MAP_NAMES = {"eu": "Europe", "de": "Germany", "us": "United States", "ir": "Iran"}
 ASPIRATIONAL_MAPS = frozenset({"ir"})
@@ -33,31 +34,45 @@ class PlannedMap:
     end: date | None
     new_destinations: int
     render_args: tuple[str, ...]
+    visited_destinations: int | None = None
+    total_destinations: int | None = None
 
     @property
     def path(self):
-        return web_asset_path(self.map, self.kind, self.key)
+        return publication_asset_path(self.map, self.kind, self.key)
 
     def metadata(self):
-        return {
+        result = {
             "id": f"{self.map}:{self.kind}:{self.key}",
             "kind": self.kind, "key": self.key, "title": self.title,
             "start": self.start.isoformat() if self.start else None,
             "end": self.end.isoformat() if self.end else None,
             "new_destinations": self.new_destinations,
         }
+        if self.kind == "month":
+            result.update(mode="cumulative", visited_destinations=self.visited_destinations,
+                          total_destinations=self.total_destinations)
+        return result
 
 
-def calendar_entries(code, dates):
-    """Plan month/year entries with first visits; daily publishing is deferred."""
+def calendar_entries(code, dates, total):
+    """Plan cumulative month-end snapshots and individual annual reviews."""
+
     for kind, frequency in (("month", "M"), ("year", "Y")):
         periods = dates.dt.to_period(frequency)
         for key, count in periods.value_counts(sort=False).sort_index().items():
             value = str(key)
             selection = {"month": parse_month, "year": int}[kind](value)
             period = selected_period(SimpleNamespace(**{kind: selection}))
-            yield PlannedMap(code, kind, value, period.subtitle, period.start, period.end,
-                             int(count), ("-m", code, "--web", f"--{kind}", value))
+            if kind == "month":
+                yield PlannedMap(code, kind, value, f"{value} · Travel history",
+                                 period.start, period.end, int(count),
+                                 ("-m", code, "--web", "--date", period.end.isoformat(),
+                                  "--color-mode", "progressive", "--labels", "none"),
+                                 int(dates.le(pd.Timestamp(period.end)).sum()), total)
+            else:
+                yield PlannedMap(code, kind, value, period.subtitle, period.start, period.end,
+                                 int(count), ("-m", code, "--web", f"--{kind}", value))
 
 
 def build_plan(points_by_map, trips):
@@ -70,8 +85,9 @@ def build_plan(points_by_map, trips):
                                       None, None, 0,
                                       ("-m", code, "--web", "--color-mode", "progressive")))
             continue
-        dates = first_visits(points).dropna()
-        entries.extend(calendar_entries(code, dates))
+        sites = first_visits(points)
+        dates = sites.dropna()
+        entries.extend(calendar_entries(code, dates, len(sites)))
         for trip in sorted(trips.values(), key=lambda item: (item.start, item.key)):
             if trip.map != code:
                 continue

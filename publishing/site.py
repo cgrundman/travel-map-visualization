@@ -44,7 +44,7 @@ def prepare_site(asset_root, output, source=SITE_SOURCE, max_bytes=950_000_000, 
     catalog["atlas_version"] = read_version()
     files = {}
     for region in catalog["maps"]:
-        region["entries"] = [entry for entry in region["entries"] if entry["kind"] in KINDS]
+        region["entries"] = [entry for entry in region["entries"] if entry["kind"] in KINDS and (entry["kind"] != "month" or entry.get("mode") == "cumulative")]
         if region["id"] in ASPIRATIONAL_MAPS:
             # Old catalogs must not put simulated histories into the staged site.
             region["mode"] = "aspirational"
