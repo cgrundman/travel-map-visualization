@@ -59,11 +59,35 @@ assets than the chosen release profile.
 
 ### 3. Create and verify the package
 
+Run the quality audit and inventory gate first. The local reports are ignored
+by Git. Missing diagnostics require visual review, not automatic rejection.
+
+```bash
+python -m publishing.quality --profile static --output-dir reports/atlas
+python -m publishing.preflight --profile static
+```
+
+For a previously built **unpublished candidate** at the same version, first
+move its ZIP and sidecar together to a separate directory. A candidate built
+before subsequent commits cannot pass the current source-commit check.
+Never move or overwrite a published GitHub tag or its assets.
+
+```bash
+mkdir -p dist/candidates
+# If this directory already exists, choose another unique name.
+mkdir dist/candidates/before-viewer-update
+mv dist/atlas-v0.1.0.zip dist/atlas-v0.1.0.sha256 dist/candidates/before-viewer-update/
+```
+
+Only run the move if both candidate files exist and have not been published.
+
+
 ```bash
 python -m publishing.release --version 0.1.0 --profile static --check
 python -m publishing.release --version 0.1.0 --profile static
 python -m publishing.verify_release dist/atlas-v0.1.0.zip \
     --version 0.1.0 --commit "$(git rev-parse HEAD)"
+python -m publishing.preflight --profile static --archive dist/atlas-v0.1.0.zip
 
 # Optional: inspect exactly what will be deployed.
 python -m publishing.verify_release dist/atlas-v0.1.0.zip --extract dist/review-v0.1.0

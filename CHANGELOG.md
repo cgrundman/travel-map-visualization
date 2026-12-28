@@ -9,5 +9,8 @@ The published site stays on its last approved version until a new package is dep
 - Optional MP4 histories and a separate aspirational Iran overview.
 - Map-specific typography, geographic inset layout and incremental rendering.
 - Versioned static-site release packaging and controlled deployment.
+- Publication asset audits and final candidate verification.
+- Interactive map zoom, pan, fullscreen, and shareable calendar/trip links.
+- Optional pixel-identical WebP recompression of publication copies.
 
 The first release is not published yet.

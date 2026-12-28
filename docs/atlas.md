@@ -285,3 +285,18 @@ Normal release generation keeps the existing images, and the original high-DPI
 render assets stay untouched. The release preflight conservatively checks the
 original media budget. The browser requests the selected image or video, not
 every catalog asset; previous image sources are cleared on empty/video views.
+
+## Final release preflight (commit 94)
+
+```bash
+python -m publishing.preflight --profile static
+python -m publishing.preflight --profile static --archive dist/atlas-v0.1.0.zip
+```
+
+The first command checks the clean source checkout and required current
+assets/catalog coverage. The second additionally checks the candidate's
+version, source commit, package integrity, website files, planned entries and
+asset dimensions. Quality warnings are not a replacement for visual review.
+The static website hides animation navigation when no animation is published.
+GitHub Actions runs the website interaction tests independently of Python tests.
+See [releasing.md](releasing.md) for the manual sign-off and publication steps.

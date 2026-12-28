@@ -287,7 +287,14 @@ function render(mode = "replace") {
   el("calendar-controls").hidden = state.view !== "calendar";
   el("trip-controls").hidden = state.view !== "trips";
   el("animation-controls").hidden = state.view !== "animation";
-  document.querySelectorAll("[data-view]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.view === state.view)));
+  const animationAvailable = maps.some(map => !isAspirational(map) && entriesFor(map, "animation").length);
+  document.querySelectorAll("[data-view]").forEach(button => {
+    button.setAttribute("aria-pressed", String(button.dataset.view === state.view));
+    if (button.dataset.view === "animation") {
+      button.hidden = !animationAvailable;
+      button.disabled = !entriesFor(region, "animation").length;
+    }
+  });
   if (state.view === "animation") {
     const entry = selectKey(entriesFor(region, "animation"), state.key);
     state.key = entry?.key ?? null;

@@ -46,3 +46,15 @@ jobs:
       - name: Run rendering integration tests
         run: |
           python -m pytest -v -m render
+
+  website:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run website interaction tests
+        run: node --test website/*.test.mjs

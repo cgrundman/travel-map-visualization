@@ -110,3 +110,5 @@ body.viewer-expanded .masthead, body.viewer-expanded .controls, body.viewer-expa
 #share-url { border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 6px; padding: 8px; width: min(100%, 300px); }
 #share-feedback { font-size: 12px; color: var(--muted); align-self: center; }
 #share-feedback:empty { display: none; }
+
+.view-nav button:disabled { opacity: .45; cursor: default; }
