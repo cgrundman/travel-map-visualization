@@ -234,3 +234,13 @@ Future static renders record available label layout counters in the cache;
 older missing counters remain unknown, not zero. Animation diagnostics are
 not treated as whole-video statistics. The audit never rerenders maps or
 changes the catalog, and the CSV/JSON reports stay local under `reports/`.
+
+## Interactive map viewing (commit 91)
+
+The static map viewer fits each image inside its viewport. Plus/minus buttons
+and keyboard shortcuts zoom it up to 800% of its fitted size. Focus the map
+and scroll to zoom around the cursor; drag or use arrow keys to pan. Touch
+devices can use the buttons and drag after zooming. Fit map resets the view.
+Fullscreen uses the browser API when supported and an expanded in-page
+viewer otherwise (Escape exits). Original download and full-size links remain
+available; this changes only presentation, never raster resolution.

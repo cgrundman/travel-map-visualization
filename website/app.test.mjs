@@ -3,7 +3,11 @@ import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 
 class Element {
-  constructor() { this.hidden = false; this.value = ""; this.options = []; this.attributes = {}; this.events = {}; }
+  constructor() { this.hidden = false; this.value = ""; this.options = []; this.attributes = {}; this.events = {}; this.style = {}; this.clientWidth = this.offsetWidth = 800;
+    this.clientHeight = this.offsetHeight = 600; this.parentElement = {hidden: false};
+    const classes = new Set();
+    this.classList = {contains: name => classes.has(name),
+      toggle: (name, enabled) => enabled ? classes.add(name) : classes.delete(name)}; }
   replaceChildren() { this.options = []; }
   add(option) { this.options.push(option); }
   setAttribute(name, value) { this.attributes[name] = value; }
@@ -16,6 +20,7 @@ class Element {
   get src() { return this.getAttribute("src"); }
   pause() { this.paused = true; }
   load() {}
+  focus() {}
 }
 
 test("calendar, trip and animation selections use the catalog and update the viewer", async () => {
@@ -25,7 +30,7 @@ test("calendar, trip and animation selections use the catalog and update the vie
   };
   const views = ["calendar", "trips", "animation"].map(view => Object.assign(new Element(), {dataset: {view}}));
   const periods = ["year", "month"].map(period => Object.assign(new Element(), {dataset: {period}}));
-  globalThis.document = {getElementById: get, querySelectorAll: selector => selector === "[data-view]" ? views : periods};
+  globalThis.document = {getElementById: get, querySelectorAll: selector => selector === "[data-view]" ? views : periods, addEventListener() {}, body: new Element()};
   globalThis.location = {search: "?map=eu&key=2026", href: "https://example.test/?map=eu&key=2026"};
   globalThis.history = {replaceState: (_state, _title, url) => { globalThis.location.href = url.href; }};
   globalThis.Option = class { constructor(label, value) { this.label = label; this.value = value; }};
@@ -54,6 +59,15 @@ test("calendar, trip and animation selections use the catalog and update the vie
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(get("map-title").textContent, "2026 · Year in review");
   assert.equal(get("map-image").hidden, false);
+  assert.equal(get("map-tools").hidden, false);
+  get("zoom-in").emit("click");
+  assert.equal(get("zoom-level").textContent, "150%");
+  get("zoom-reset").emit("click");
+  assert.equal(get("zoom-level").textContent, "100%");
+  get("fullscreen").emit("click");
+  assert.equal(get("fullscreen").getAttribute("aria-pressed"), "true");
+  get("fullscreen").emit("click");
+  assert.equal(get("fullscreen").getAttribute("aria-pressed"), "false");
   assert.equal(get("atlas-version").textContent, "Atlas v0.1.0");
   periods[1].emit("click");
   assert.equal(get("map-title").textContent, "December");
@@ -65,6 +79,7 @@ test("calendar, trip and animation selections use the catalog and update the vie
   assert.equal(get("map-video").hidden, false);
   assert.equal(get("map-video").src, "animation/history.mp4");
   assert.equal(get("map-image").hidden, true);
+  assert.equal(get("map-tools").hidden, true);
   assert.equal(get("destination-label").textContent, "Recorded destinations");
   assert.match(globalThis.location.href, /view=animation/);
   views[0].emit("click");

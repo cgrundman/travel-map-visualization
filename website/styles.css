@@ -87,3 +87,22 @@ h1 { font: 500 clamp(26px, 3vw, 38px)/1.15 Georgia, serif; letter-spacing: -.5px
 }
 
 .atlas-footer { color: var(--muted); font-size: 12px; text-align: center; padding: 8px 20px 24px; }
+
+.map-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.zoom-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+#zoom-level { color: var(--muted); min-width: 46px; text-align: center; font-variant-numeric: tabular-nums; }
+.map-tools button:disabled { opacity: .4; cursor: default; }
+.map-viewport { width: 100%; height: clamp(300px, 72dvh, 1050px); display: grid; place-items: center; overflow: hidden; position: relative; }
+.map-viewport img { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; transform-origin: center; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+.map-viewport.zoomed { cursor: grab; touch-action: none; }
+.map-viewport.zoomed:active { cursor: grabbing; }
+.map-hint { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
+.viewer:fullscreen, .viewer.expanded { background: var(--bg); padding: 18px; overflow: auto; width: 100%; height: 100%; }
+.viewer.expanded { position: fixed; inset: 0; z-index: 20; }
+.viewer:fullscreen .map-viewport, .viewer.expanded .map-viewport { height: max(240px, calc(100dvh - 200px)); }
+body.viewer-expanded { overflow: hidden; }
+body.viewer-expanded .masthead, body.viewer-expanded .controls, body.viewer-expanded .atlas-footer { visibility: hidden; }
+@media (max-width: 820px) {
+  .map-viewport { height: clamp(300px, 64dvh, 850px); }
+  .viewer:fullscreen, .viewer.expanded { padding: 10px; }
+}

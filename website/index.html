@@ -61,7 +61,7 @@
           <div><dt>Period</dt><dd id="date-range"></dd></div></dl>
       </section>
     </aside>
-    <section class="viewer" aria-labelledby="map-title">
+    <section class="viewer" id="viewer" aria-labelledby="map-title">
       <div class="viewer-header">
         <div>
           <p class="region-name" id="region-name">Travel Atlas</p>
@@ -73,11 +73,25 @@
           <a id="download" class="button" download>Download</a>
         </div>
       </div>
+      <div class="map-tools" id="map-tools" hidden aria-label="Map controls">
+        <div class="zoom-tools">
+          <button type="button" class="button secondary" id="zoom-out" aria-label="Zoom out">−</button>
+          <output id="zoom-level" aria-live="polite">100%</output>
+          <button type="button" class="button secondary" id="zoom-in" aria-label="Zoom in">+</button>
+          <button type="button" class="button secondary" id="zoom-reset">Fit map</button>
+        </div>
+        <button type="button" class="button secondary" id="fullscreen" aria-pressed="false">Fullscreen</button>
+      </div>
       <div class="map-stage" id="map-stage" aria-busy="true">
         <p id="status" role="status">Loading atlas…</p>
-        <img id="map-image" alt="" hidden>
+        <div id="map-viewport" class="map-viewport" tabindex="0" hidden
+             aria-label="Map viewer. Use plus and minus to zoom, arrow keys to pan, zero to fit."
+             aria-describedby="map-hint">
+          <img id="map-image" alt="" draggable="false" hidden>
+        </div>
         <video id="map-video" controls playsinline preload="metadata" hidden aria-label="Animated travel history"></video>
       </div>
+      <p class="map-hint" id="map-hint" hidden>Focus the map to scroll-zoom, or use the controls. Drag to pan when zoomed.</p>
     </section>
   </main>
   <footer class="atlas-footer" id="atlas-version" hidden></footer>

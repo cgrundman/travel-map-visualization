@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {entriesFor, selectKey, periodYears, formatMonth, tripOptions, formatDuration} from "./model.mjs";
+import {entriesFor, selectKey, periodYears, formatMonth, tripOptions, formatDuration, clampPan, zoomMap} from "./model.mjs";
 
 const region = {entries: [
   {kind: "year", key: "2025", start: "2025-01-01"},
@@ -34,4 +34,18 @@ test("video duration label is in minutes and seconds", () => {
   assert.equal(formatDuration(75.4), "1:15");
   assert.equal(formatDuration(9.8), "0:10");
   assert.equal(formatDuration(undefined), "");
+});
+
+test("cursor zoom preserves the anchor and clamps pan to the map bounds", () => {
+  const dimensions = {width: 800, height: 600, imageWidth: 800, imageHeight: 600};
+  const start = {scale: 1, x: 0, y: 0};
+  const zoomed = zoomMap(start, 2, {x: 100, y: -50}, dimensions);
+  assert.deepEqual(zoomed, {scale: 2, x: -100, y: 50});
+  assert.deepEqual(clampPan({scale: 2, x: -1000, y: 1000}, dimensions), {scale: 2, x: -400, y: 300});
+  assert.deepEqual(zoomMap(zoomed, 0, {x: 100, y: 50}, dimensions), start);
+});
+
+test("narrow maps stay centered when zoom is smaller than the viewport", () => {
+  const dimensions = {width: 800, height: 600, imageWidth: 200, imageHeight: 600};
+  assert.deepEqual(clampPan({scale: 2, x: 99, y: 99}, dimensions), {scale: 2, x: 0, y: 99});
 });
