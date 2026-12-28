@@ -200,3 +200,22 @@ ZIP checksum, source commit, version, inventory and catalog, then deploys
 only the extracted site. No maps are rendered in GitHub Actions; ordinary
 commits do not change the live site. A previously published release can be
 redeployed using its original tag.
+
+## Draft GitHub releases (commit 88)
+
+Use the GitHub CLI (`gh`) for an explicit, draft-only upload. The default
+invocation performs local verification and makes no network writes.
+
+```bash
+python -m publishing.draft_release dist/atlas-v0.1.0.zip
+# After inspecting the verified package and committing all source changes:
+git tag -a v0.1.0 -m "Travel Atlas v0.1.0"
+git push origin v0.1.0
+gh auth status
+python -m publishing.draft_release dist/atlas-v0.1.0.zip --apply
+```
+
+The upload checks that the package version and source commit match both
+the local and remote tags. It creates a draft release with the ZIP and
+checksum, not a live publication. Review and publish the draft in GitHub
+before selecting its tag in the Pages workflow.
