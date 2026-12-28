@@ -22,7 +22,7 @@ def audit_assets(root, plan, points, trips, cache):
     hashes = {code: map_fingerprint(Path("."), code) for code in points}
     catalog_path = root / "catalog.json"
     catalog = json.loads(catalog_path.read_text(encoding="utf-8")) if catalog_path.is_file() else {"maps": []}
-    listed = {entry["asset"]["path"]: entry["asset"]
+    listed = {entry["asset"]["path"]: entry
               for region in catalog["maps"] for entry in region["entries"]}
     rows = []
     for entry in plan:
@@ -30,7 +30,8 @@ def audit_assets(root, plan, points, trips, cache):
         path = root / entry.path
         fingerprint = entry_fingerprint(entry, points[entry.map], renderer_hash, hashes[entry.map], trips)
         status = entry_status(root, entry, fingerprint, cache)
-        asset = listed.get(relative, {})
+        published = listed.get(relative, {})
+        asset = published.get("asset", {})
         width, height, size = None, None, None
         if status != "missing":
             size = path.stat().st_size
@@ -46,12 +47,18 @@ def audit_assets(root, plan, points, trips, cache):
                 width, height = asset.get("width"), asset.get("height")
         catalog_matches = bool(asset) and size == asset.get("bytes") and (
             width == asset.get("width") and height == asset.get("height"))
+        if entry.kind == "month":
+            catalog_matches = catalog_matches and all(
+                published.get(field) == entry.metadata()[field]
+                for field in ("mode", "visited_destinations", "total_destinations", "new_destinations"))
         info = cache["entries"].get(relative, {})
         diagnostics = info.get("label_diagnostics") if status == "current" else None
         rows.append({"map": entry.map, "kind": entry.kind, "key": entry.key,
                      "path": relative, "status": status, "catalog_matches": catalog_matches,
                      "width": width, "height": height, "bytes": size,
                      "new_destinations": entry.new_destinations,
+                     "visited_destinations": entry.visited_destinations,
+                     "total_destinations": entry.total_destinations,
                      "labels_placed": diagnostics.get("placed") if diagnostics else None,
                      "labels_moved": diagnostics.get("moved") if diagnostics else None,
                      "unresolved": diagnostics.get("unresolved") if diagnostics else None,

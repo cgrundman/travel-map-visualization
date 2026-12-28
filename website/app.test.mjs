@@ -16,7 +16,12 @@ class Element {
   removeAttribute(name) { delete this.attributes[name]; }
   addEventListener(name, callback) { this.events[name] = callback; }
   emit(name) { this.events[name]?.({target: this}); }
-  set src(value) { this.setAttribute("src", value); this.complete = true; this.naturalWidth = 100; this.onload?.(); }
+  set src(value) {
+    this.setAttribute("src", value);
+    if (this.deferLoad) { this.complete = false; this.naturalWidth = 0; return; }
+    this.finishLoad();
+  }
+  finishLoad() { this.complete = true; this.naturalWidth = 100; this.onload?.(); }
   get src() { return this.getAttribute("src"); }
   pause() { this.paused = true; }
   load() {}
@@ -86,13 +91,30 @@ test("calendar, trip and animation selections use the catalog and update the vie
   assert.equal(get("timeline-slider").value, "1");
   assert.equal(get("destination-count").textContent, "12 / 30");
   assert.equal(get("history-percent").textContent, "40.0%");
-  get("timeline-play").emit("click");
-  assert.equal(get("map-title").textContent, "March 2025");
-  assert.equal(get("timeline-play").textContent, "Pause");
-  assert.equal(get("timeline-slider").value, "0");
-  get("timeline-play").emit("click");
-  get("timeline-next").emit("click");
-  assert.equal(get("map-title").textContent, "December");
+  const originalSetTimeout = globalThis.setTimeout, originalClearTimeout = globalThis.clearTimeout;
+  let timer = null;
+  try {
+    globalThis.setTimeout = callback => { timer = callback; return 123; };
+    globalThis.clearTimeout = () => { timer = null; };
+    get("zoom-in").emit("click");
+    get("map-image").deferLoad = true;
+    get("timeline-play").emit("click");
+    assert.equal(get("map-title").textContent, "March 2025");
+    assert.equal(get("timeline-play").textContent, "Pause");
+    assert.equal(get("timeline-slider").value, "0");
+    assert.equal(timer, null, "wait for the actual frame to load");
+    get("map-image").finishLoad();
+    assert.equal(get("zoom-level").textContent, "150%", "preserve zoom between monthly frames");
+    assert.equal(typeof timer, "function");
+    get("map-image").deferLoad = false;
+    timer();
+    assert.equal(get("map-title").textContent, "December");
+    assert.equal(get("timeline-play").textContent, "Play", "stop at the last frame");
+    assert.equal(timer, null);
+  } finally {
+    globalThis.setTimeout = originalSetTimeout;
+    globalThis.clearTimeout = originalClearTimeout;
+  }
   get("timeline-slider").value = "0";
   get("timeline-slider").emit("input");
   assert.equal(get("map-title").textContent, "March 2025");

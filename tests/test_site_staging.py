@@ -75,3 +75,24 @@ def test_staging_omits_old_iran_history_even_when_catalog_contains_it(assets, tm
     assert (output / "ir/overview.webp").is_file()
     assert not (output / "ir/calendar").exists()
     assert not (output / "ir/animation").exists()
+
+
+def test_staging_excludes_legacy_month_review(assets, tmp_path):
+    catalog = json.loads((assets / "catalog.json").read_text())
+    root = assets / "eu/history/month"
+    root.mkdir(parents=True)
+    path = root / "2026-12.webp"
+    Image.new("RGB", (10, 10), "navy").save(path, "WEBP")
+    catalog["maps"][0]["entries"].extend([
+        {"kind": "month", "key": "2026-11",
+         "asset": {"path": "eu/calendar/month/2026-11.webp", "bytes": 20}},
+        {"kind": "month", "key": "2026-12", "mode": "cumulative",
+         "asset": {"path": "eu/history/month/2026-12.webp", "bytes": path.stat().st_size}},
+    ])
+    stage = tmp_path / "site"
+    prepare_site(assets, stage, catalog=catalog)
+    entries = json.loads((stage / "catalog.json").read_text())["maps"][0]["entries"]
+    assert [entry["kind"] for entry in entries] == ["year", "month"]
+    assert entries[-1]["mode"] == "cumulative"
+    assert (stage / "eu/history/month/2026-12.webp").exists()
+    assert not (stage / "eu/calendar/month/2026-11.webp").exists()

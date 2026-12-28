@@ -338,3 +338,13 @@ loads before advancing and preserves zoom/pan between consecutive frames.
 History statistics distinguish cumulative visited/total, completion ratio
 and new visits in the selected month. Year and Trips retain their existing
 review semantics. `?map=eu&month=2026-12` opens December 2026 directly.
+
+## Monthly history release checks (commit 97)
+
+The quality report includes cumulative counts and rejects inconsistent
+monthly catalog counts. Legacy period-review images are not staged as
+history. Playback tests verify that it waits for a frame to load, preserves
+zoom, advances chronologically, and stops at the last frame.
+For an existing unpublished release candidate, archive its ZIP/checksum
+pair, generate the monthly history snapshots, visually review the new
+timeline, and then rebuild and verify the release from the new clean HEAD.

@@ -249,6 +249,7 @@ function showStatus(message) {
   showMapTools(false);
   resetVideo();
   el("status").textContent = message;
+  el("status").classList.toggle("loading-frame", false);
   el("status").hidden = false;
   el("map-stage").setAttribute("aria-busy", "false");
 }
@@ -313,8 +314,9 @@ function showEntry(region, entry) {
     image.hidden = true;
     showMapTools(false);
   }
-  el("status").hidden = sameTimeline;
-  el("status").textContent = "Loading map…";
+  el("status").classList.toggle("loading-frame", sameTimeline);
+  el("status").hidden = false;
+  el("status").textContent = sameTimeline ? "Loading next map…" : "Loading map…";
   el("map-stage").setAttribute("aria-busy", "true");
   image.onload = () => {
     image.hidden = false;
@@ -327,6 +329,7 @@ function showEntry(region, entry) {
     displayedFrame = {region: region.id, kind: entry.kind};
     frameReady = true;
     el("status").hidden = true;
+    el("status").classList.toggle("loading-frame", false);
     el("map-stage").setAttribute("aria-busy", "false");
     schedulePlayback();
   };

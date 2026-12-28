@@ -11,6 +11,7 @@ The published site stays on its last approved version until a new package is dep
 - Versioned static-site release packaging and controlled deployment.
 - Publication asset audits and final candidate verification.
 - Interactive map zoom, pan, fullscreen, and shareable calendar/trip links.
+- Cumulative month-end history snapshots with proportional regional shading and a chronological play/seek timeline.
 - Optional pixel-identical WebP recompression of publication copies.
 
 The first release is not published yet.

@@ -127,3 +127,8 @@ body.viewer-expanded .masthead, body.viewer-expanded .controls, body.viewer-expa
   .timeline { padding: 10px; }
   #timeline-date { font-size: 13px; }
 }
+
+.map-stage { position: relative; }
+.map-stage #status.loading-frame { position: absolute; z-index: 1; bottom: 8px; right: 12px; margin: 0; padding: 6px 10px; background: var(--surface); border-radius: 6px; border: 1px solid var(--line); font-size: 12px; pointer-events: none; }
+.viewer:fullscreen:has(.timeline:not([hidden])) .map-viewport,
+.viewer.expanded:has(.timeline:not([hidden])) .map-viewport { height: max(240px, calc(100dvh - 325px)); }

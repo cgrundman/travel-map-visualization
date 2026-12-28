@@ -43,8 +43,12 @@ python -m publishing.site
 python -m http.server 8000 --directory site
 ```
 
-Visit http://localhost:8000. Inspect the map selector, calendar year/month
-selectors, trip selector, zoom, labels, inset placement and overview images.
+Visit http://localhost:8000. Inspect the map selector, annual selector, cumulative monthly timeline,
+trip selector, zoom, labels, inset placement and overview images. Check that
+playback starts at the earliest available month, waits for each frame,
+and stops at the last month. The monthly completion counts should never
+decrease as the timeline advances; annual reviews remain independent.
+Legacy month-in-review assets do not satisfy the new history inventory.
 Iran must expose only its aspirational overview. Stop the local server with
 Ctrl+C. For this first release, MP4 animation generation is optional:
 
