@@ -186,3 +186,17 @@ version, profile, asset inventory and per-file SHA-256 hashes. Existing
 versions are never overwritten. The package is limited to 950 MB of extracted
 files. The verifier uses only Python's standard library. The source checkout
 and the generated asset cache are not included in the release.
+
+## GitHub Pages deployment (commit 87)
+
+Enable GitHub Pages once in repository Settings → Pages → Build and
+deployment → Source → GitHub Actions. Restrict the `github-pages`
+deployment environment to the default branch.
+
+The `Deploy Travel Atlas release` workflow is manual only. In the Actions tab
+select the workflow, select the default branch, and enter a published stable
+tag such as `v0.1.0`. It downloads the two named release assets, verifies the
+ZIP checksum, source commit, version, inventory and catalog, then deploys
+only the extracted site. No maps are rendered in GitHub Actions; ordinary
+commits do not change the live site. A previously published release can be
+redeployed using its original tag.
