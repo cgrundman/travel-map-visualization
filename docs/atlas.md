@@ -259,3 +259,29 @@ Copy link copies the current selection (or exposes a selectable URL if
 clipboard access is unavailable). Browser back/forward restores selections.
 Legacy `map/view/period/key` links continue to work and are normalized;
 unknown IDs fall back to the available catalog entries, not guessed files.
+
+## WebP size comparison and optional optimization (commit 93)
+
+Benchmark an actual map before changing publication compression:
+
+```bash
+python -m publishing.webp --map eu --kind year --key 2026 --lossy-quality 95 --output-dir reports/webp-eu-2026
+```
+
+The comparison reports byte savings, pixel equality, RGB error and encoding
+time while preserving the original dimensions. The optional lossy sample is
+for visual inspection only; average RGB error is not proof of label readability.
+No generated map or cache entry is modified.
+
+```bash
+python -m publishing.site --optimize-webp
+python -m publishing.release --version 0.1.0 --profile static --optimize-webp
+```
+
+These opt-in commands try a more expensive lossless encoding on staged WebP
+copies and retain it only when smaller and exactly pixel-identical (including
+alpha). Catalog sizes and package checksums reflect the actual copied files.
+Normal release generation keeps the existing images, and the original high-DPI
+render assets stay untouched. The release preflight conservatively checks the
+original media budget. The browser requests the selected image or video, not
+every catalog asset; previous image sources are cleared on empty/video views.

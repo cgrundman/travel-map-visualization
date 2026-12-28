@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 from publishing.catalog import ASPIRATIONAL_MAPS, ASPIRATIONAL_TITLE, write_catalog
 from utils.output_paths import WEB_ROOT
 from publishing.version import read_version
+from publishing.webp import optimize_staged_webp
 
 SITE_ROOT = Path("site")
 SITE_SOURCE = Path(__file__).resolve().parents[1] / "website"
@@ -27,7 +28,7 @@ def asset_path(root, value):
     return path
 
 
-def prepare_site(asset_root, output, source=SITE_SOURCE, max_bytes=950_000_000, catalog=None):
+def prepare_site(asset_root, output, source=SITE_SOURCE, max_bytes=950_000_000, catalog=None, optimize_webp=False):
     asset_root, output, source = map(Path, (asset_root, output, source))
     if (output.resolve().is_relative_to(asset_root.resolve())
             or asset_root.resolve().is_relative_to(output.resolve())
@@ -58,7 +59,7 @@ def prepare_site(asset_root, output, source=SITE_SOURCE, max_bytes=950_000_000, 
                 raise ValueError(f"Missing or changed catalog asset: {path}")
             files[asset["path"]] = path
     total_bytes = sum(path.stat().st_size for path in files.values())
-    if total_bytes > max_bytes:
+    if total_bytes > max_bytes and not optimize_webp:
         raise ValueError(f"Catalog assets total {total_bytes:,} bytes; budget is {max_bytes:,}.")
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix=".atlas-site-", dir=output.parent) as temp:
@@ -70,6 +71,19 @@ def prepare_site(asset_root, output, source=SITE_SOURCE, max_bytes=950_000_000, 
             dest = stage / relative
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(path, dest)
+        if optimize_webp:
+            saved = 0
+            for relative in files:
+                if relative.endswith(".webp"):
+                    saved += optimize_staged_webp(stage / relative)
+            for region in catalog["maps"]:
+                for entry in region["entries"]:
+                    asset = entry["asset"]
+                    asset["bytes"] = (stage / asset["path"]).stat().st_size
+            total_bytes -= saved
+            print(f"Lossless staged optimization saved {saved:,} bytes.")
+        if total_bytes > max_bytes:
+            raise ValueError(f"Catalog assets total {total_bytes:,} bytes; budget is {max_bytes:,}.")
         write_catalog(catalog, stage / "catalog.json")
         (stage / MARKER).write_text("Generated Travel Atlas site\n", encoding="utf-8")
         (stage / ".nojekyll").touch()
@@ -91,9 +105,10 @@ def main(argv=None):
     parser.add_argument("--asset-dir", type=Path, default=WEB_ROOT)
     parser.add_argument("--output", type=Path, default=SITE_ROOT)
     parser.add_argument("--max-bytes", type=int, default=950_000_000)
+    parser.add_argument("--optimize-webp", action="store_true", help="Optional pixel-identical recompression of staged copies.")
     args = parser.parse_args(argv)
     try:
-        prepare_site(args.asset_dir, args.output, max_bytes=args.max_bytes)
+        prepare_site(args.asset_dir, args.output, max_bytes=args.max_bytes, optimize_webp=args.optimize_webp)
     except (OSError, ValueError, KeyError) as exc:
         parser.exit(1, f"Site staging stopped: {exc}\n")
 

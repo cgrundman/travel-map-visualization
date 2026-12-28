@@ -107,7 +107,7 @@ def build_release(args):
         return
     with TemporaryDirectory(prefix="atlas-package-") as temp:
         site = Path(temp) / "site"
-        prepare_site(root, site, catalog=catalog)
+        prepare_site(root, site, catalog=catalog, optimize_webp=args.optimize_webp)
         if clean_commit() != commit:
             raise ValueError("Source changed during packaging.")
         package_site(site, args.output_dir, version, commit, args.profile)
@@ -120,6 +120,7 @@ def main(argv=None):
     parser.add_argument("--asset-dir", type=Path, default=WEB_ROOT)
     parser.add_argument("--output-dir", type=Path, default=Path("dist"))
     parser.add_argument("--check", action="store_true", help="Check all required assets without writing a package.")
+    parser.add_argument("--optimize-webp", action="store_true", help="Optional pixel-identical recompression of packaged copies.")
     args = parser.parse_args(argv)
     try:
         build_release(args)

@@ -164,6 +164,7 @@ function showStatus(message) {
   image.onload = null;
   image.onerror = null;
   image.hidden = true;
+  image.removeAttribute("src");
   showMapTools(false);
   resetVideo();
   el("status").textContent = message;
@@ -203,6 +204,7 @@ function showEntry(region, entry) {
   resetVideo();
   el("open-full").textContent = "Open full size ↗";
   const image = el("map-image");
+  image.decoding = "async";
   image.alt = region.name + " — " + entry.title;
   image.width = asset.width;
   image.height = asset.height;
@@ -228,6 +230,7 @@ function showVideo(region, entry) {
   image.onload = null;
   image.onerror = null;
   image.hidden = true;
+  image.removeAttribute("src");
   showMapTools(false);
   resetVideo();
   const asset = entry.asset;
