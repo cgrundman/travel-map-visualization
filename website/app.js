@@ -1,8 +1,86 @@
-import {isAspirational, entriesFor, selectKey, periodYears, formatMonth, formatRange, formatSize, tripOptions, formatDuration, clampPan, zoomMap, parseSelection, selectionURL} from "./model.mjs";
+import {isAspirational, entriesFor, selectKey, periodYears, formatRange, formatSize, tripOptions, formatDuration, clampPan, zoomMap, parseSelection, selectionURL, historyEntries, formatHistoryMonth} from "./model.mjs";
 
 const el = id => document.getElementById(id);
 const state = {...parseSelection(location.search), remembered: {}};
 let maps = [];
+let timelineEntries = [], playing = false, playbackTimer = null, frameReady = false;
+let displayedFrame = null;
+const FRAME_DELAY = 1200;
+
+function stopPlayback() {
+  playing = false;
+  clearTimeout(playbackTimer);
+  playbackTimer = null;
+  el("timeline-play").textContent = "Play";
+  el("timeline-play").setAttribute("aria-label", "Play history");
+  el("timeline-play").setAttribute("aria-pressed", "false");
+}
+
+function timelineIndex() {
+  return timelineEntries.findIndex(entry => entry.key === state.key);
+}
+
+function showTimeline(entries, selected) {
+  timelineEntries = entries;
+  const index = Math.max(0, entries.findIndex(entry => entry.key === selected?.key));
+  el("month-timeline").hidden = !entries.length;
+  const slider = el("timeline-slider");
+  slider.max = String(Math.max(0, entries.length - 1));
+  slider.value = String(index);
+  slider.disabled = entries.length < 2;
+  slider.setAttribute("aria-valuetext", formatHistoryMonth(selected?.key));
+  el("timeline-date").textContent = formatHistoryMonth(selected?.key);
+  el("timeline-first").textContent = formatHistoryMonth(entries[0]?.key);
+  el("timeline-last").textContent = formatHistoryMonth(entries.at(-1)?.key);
+  el("timeline-prev").disabled = index <= 0;
+  el("timeline-next").disabled = index >= entries.length - 1;
+  el("timeline-play").disabled = entries.length < 2;
+}
+
+function moveTimeline(index, mode = "replace") {
+  const entry = timelineEntries[index];
+  if (!entry || entry.key === state.key) return;
+  state.key = entry.key;
+  render(mode);
+}
+
+function schedulePlayback() {
+  clearTimeout(playbackTimer);
+  playbackTimer = null;
+  if (!playing || !frameReady) return;
+  const index = timelineIndex();
+  if (index < 0 || index >= timelineEntries.length - 1) {
+    stopPlayback();
+    return;
+  }
+  // Start the delay after the actual image loads; slow requests never skip frames.
+  playbackTimer = setTimeout(() => {
+    if (playing && timelineIndex() === index) moveTimeline(index + 1);
+  }, FRAME_DELAY);
+}
+
+el("timeline-slider").addEventListener("input", event => {
+  stopPlayback();
+  moveTimeline(Number(event.target.value));
+});
+el("timeline-prev").addEventListener("click", () => {
+  stopPlayback();
+  moveTimeline(timelineIndex() - 1, "push");
+});
+el("timeline-next").addEventListener("click", () => {
+  stopPlayback();
+  moveTimeline(timelineIndex() + 1, "push");
+});
+el("timeline-play").addEventListener("click", () => {
+  if (playing) { stopPlayback(); return; }
+  if (timelineEntries.length < 2) return;
+  playing = true;
+  el("timeline-play").textContent = "Pause";
+  el("timeline-play").setAttribute("aria-label", "Pause history");
+  el("timeline-play").setAttribute("aria-pressed", "true");
+  if (timelineIndex() === timelineEntries.length - 1) moveTimeline(0);
+  else schedulePlayback();
+});
 const viewport = el("map-viewport"), image = el("map-image");
 let transform = {scale: 1, x: 0, y: 0};
 let drag = null;
@@ -160,6 +238,9 @@ function resetVideo() {
 }
 
 function showStatus(message) {
+  stopPlayback();
+  frameReady = false;
+  displayedFrame = null;
   const image = el("map-image");
   image.onload = null;
   image.onerror = null;
@@ -184,14 +265,30 @@ function showEntry(region, entry) {
   el("summary").hidden = !entry || aspirational;
   el("actions").hidden = !entry;
   el("asset-detail").textContent = "";
+  frameReady = false;
+  const cumulative = entry?.kind === "month" && entry.mode === "cumulative";
+  el("history-new").hidden = !cumulative;
+  el("history-completion").hidden = !cumulative;
+  el("period-label").textContent = cumulative ? "As of" : "Period";
   if (!entry) {
     showStatus(aspirational ? "The aspirational overview has not been published yet." : state.view === "animation" ? "No animation has been published for this region." : state.view === "trips" ? "No trip maps have been published for this region." :
       "No " + (state.period === "year" ? "annual" : "monthly") + " maps have been published for this region.");
     return;
   }
-  el("destination-label").textContent = state.view === "animation" ? "Recorded destinations" : "New destinations";
-  el("destination-count").textContent = entry.new_destinations;
-  el("date-range").textContent = formatRange(entry.start, entry.end);
+  if (cumulative) {
+    const total = entry.total_destinations;
+    const visited = entry.visited_destinations;
+    const percent = total > 0 ? 100 * visited / total : 0;
+    el("destination-label").textContent = "Visited destinations";
+    el("destination-count").textContent = visited + " / " + total;
+    el("history-new-count").textContent = entry.new_destinations;
+    el("history-percent").textContent = percent.toFixed(1) + "%";
+    el("history-progress").value = percent;
+  } else {
+    el("destination-label").textContent = state.view === "animation" ? "Recorded destinations" : "New destinations";
+    el("destination-count").textContent = entry.new_destinations;
+  }
+  el("date-range").textContent = cumulative ? formatRange(entry.end, entry.end) : formatRange(entry.start, entry.end);
   const asset = entry.asset;
   el("asset-detail").textContent = asset.width.toLocaleString() + " × " + asset.height.toLocaleString() + " px · " + formatSize(asset.bytes);
   el("open-full").href = asset.path;
@@ -206,19 +303,32 @@ function showEntry(region, entry) {
   const image = el("map-image");
   image.decoding = "async";
   image.alt = region.name + " — " + entry.title;
+  const sameTimeline = cumulative && displayedFrame?.region === region.id &&
+    displayedFrame.kind === "month" && !image.hidden;
   image.width = asset.width;
   image.height = asset.height;
-  image.hidden = true;
-  showMapTools(false);
-  el("status").hidden = false;
+  // Keep the viewport, zoom and pan during successive frames rather than
+  // collapsing the page to a loading placeholder for each month.
+  if (!sameTimeline) {
+    image.hidden = true;
+    showMapTools(false);
+  }
+  el("status").hidden = sameTimeline;
   el("status").textContent = "Loading map…";
   el("map-stage").setAttribute("aria-busy", "true");
   image.onload = () => {
     image.hidden = false;
     showMapTools(true);
-    resetZoom();
+    if (!sameTimeline) resetZoom();
+    else {
+      transform = clampPan(transform, dimensions());
+      paintTransform();
+    }
+    displayedFrame = {region: region.id, kind: entry.kind};
+    frameReady = true;
     el("status").hidden = true;
     el("map-stage").setAttribute("aria-busy", "false");
+    schedulePlayback();
   };
   image.onerror = () => showStatus("This map could not be loaded.");
   if (image.getAttribute("src") === asset.path && image.complete && image.naturalWidth) image.onload();
@@ -247,17 +357,21 @@ function showVideo(region, entry) {
   video.src = asset.path;
 }
 
+function calendarEntries(region) {
+  return state.period === "month" ? historyEntries(region).slice().reverse() : entriesFor(region, "year");
+}
+
 function renderCalendar(region) {
-  const entries = entriesFor(region, state.period);
+  const entries = calendarEntries(region);
   const selected = selectKey(entries, state.key);
   state.key = selected?.key ?? null;
-  const years = periodYears(entries);
-  const year = state.key?.slice(0, 4);
-  setOptions(el("year"), years.map(value => ({value, label: value})), year);
-  el("month-field").hidden = state.period !== "month";
-  if (state.period === "month") {
-    const months = entries.filter(entry => entry.key.startsWith(year + "-"));
-    setOptions(el("month"), months.map(entry => ({value: entry.key, label: formatMonth(entry.key)})), state.key);
+  const monthly = state.period === "month";
+  el("year-field").hidden = monthly;
+  el("history-note").hidden = !monthly;
+  if (monthly) showTimeline(historyEntries(region), selected);
+  else {
+    const years = periodYears(entries);
+    setOptions(el("year"), years.map(value => ({value, label: value})), state.key);
   }
   document.querySelectorAll("[data-period]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.period === state.period)));
   showEntry(region, selected);
@@ -274,6 +388,11 @@ function render(mode = "replace") {
   const region = maps.find(item => item.id === state.map);
   if (!region) return;
   const aspirational = isAspirational(region);
+  if (aspirational || state.view !== "calendar" || state.period !== "month") {
+    stopPlayback();
+    el("month-timeline").hidden = true;
+    timelineEntries = [];
+  }
   el("view-nav").hidden = aspirational;
   el("aspirational-controls").hidden = !aspirational;
   if (aspirational) {
@@ -305,6 +424,7 @@ function render(mode = "replace") {
 }
 
 el("region").addEventListener("change", event => {
+  stopPlayback();
   state.map = event.target.value;
   state.key = null;
   state.remembered = {};
@@ -312,15 +432,17 @@ el("region").addEventListener("change", event => {
 });
 document.querySelectorAll("[data-period]").forEach(button => button.addEventListener("click", () => {
   if (state.period === button.dataset.period) return;
+  stopPlayback();
   const previousYear = state.key?.slice(0, 4);
   state.period = button.dataset.period;
   const region = maps.find(item => item.id === state.map);
-  const entries = entriesFor(region, state.period);
+  const entries = calendarEntries(region);
   state.key = entries.find(entry => entry.key.slice(0, 4) === previousYear)?.key ?? null;
   render("push");
 }));
 document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => {
   if (state.view === button.dataset.view) return;
+  stopPlayback();
   state.remembered[state.view] = state.key;
   state.view = button.dataset.view;
   state.key = state.remembered[state.view] ?? null;
@@ -335,12 +457,9 @@ el("year").addEventListener("change", event => {
   state.key = entriesFor(region, state.period).find(entry => entry.key.slice(0, 4) === event.target.value)?.key;
   render("push");
 });
-el("month").addEventListener("change", event => {
-  state.key = event.target.value;
-  render("push");
-});
 
 window.addEventListener("popstate", () => {
+  stopPlayback();
   if (!maps.length) return;
   Object.assign(state, parseSelection(location.search), {remembered: {}});
   const region = maps.find(item => item.id === state.map) ?? maps.find(item => item.id === "eu") ?? maps[0];

@@ -326,3 +326,15 @@ Only monthly website snapshots need rerendering; older local period-review
 images remain untouched. Existing regional and flag shading behavior is
 reused; the monthly-only marker colors can be overridden with `History.Colors`
 in map metadata.
+
+## Monthly travel-history player (commit 96)
+
+Calendar → History replaces the old year/month dropdown pair with a single
+horizontal timeline across the selected map's complete recorded history.
+Frames run chronologically from the earliest published first-visit month to
+the latest; play, pause, previous, next and the slider all select the actual
+monthly WebP files. No GIF or MP4 is needed. The player waits until the image
+loads before advancing and preserves zoom/pan between consecutive frames.
+History statistics distinguish cumulative visited/total, completion ratio
+and new visits in the selected month. Year and Trips retain their existing
+review semantics. `?map=eu&month=2026-12` opens December 2026 directly.

@@ -47,7 +47,11 @@ test("calendar, trip and animation selections use the catalog and update the vie
   const catalog = {schema_version: 1, atlas_version: "0.1.0", maps: [
     {id: "eu", name: "Europe", entries: [
       mapEntry("year", "2026", "2026 · Year in review", "2026-01-01", "2026-12-31"),
-      mapEntry("month", "2026-12", "December", "2026-12-01", "2026-12-31"),
+      {...mapEntry("month", "2026-12", "December", "2026-12-01", "2026-12-31"),
+        mode: "cumulative", visited_destinations: 12, total_destinations: 30},
+      {...mapEntry("month", "2025-03", "March 2025", "2025-03-01", "2025-03-31"),
+        mode: "cumulative", visited_destinations: 4, total_destinations: 30},
+      mapEntry("month", "2024-01", "Old period review", "2024-01-01", "2024-01-31"),
       mapEntry("trip", "malta", "Malta", "2026-12-22", "2026-12-31"),
       mapEntry("animation", "history", "Animated travel history", "2021-01-01", "2026-12-31", "mp4"),
     ]},
@@ -76,10 +80,30 @@ test("calendar, trip and animation selections use the catalog and update the vie
   assert.equal(get("atlas-version").textContent, "Atlas v0.1.0");
   periods[1].emit("click");
   assert.equal(get("map-title").textContent, "December");
-  assert.equal(get("month-field").hidden, false);
+  assert.equal(get("month-timeline").hidden, false);
+  assert.equal(get("year-field").hidden, true);
+  assert.equal(get("timeline-slider").max, "1");
+  assert.equal(get("timeline-slider").value, "1");
+  assert.equal(get("destination-count").textContent, "12 / 30");
+  assert.equal(get("history-percent").textContent, "40.0%");
+  get("timeline-play").emit("click");
+  assert.equal(get("map-title").textContent, "March 2025");
+  assert.equal(get("timeline-play").textContent, "Pause");
+  assert.equal(get("timeline-slider").value, "0");
+  get("timeline-play").emit("click");
+  get("timeline-next").emit("click");
+  assert.equal(get("map-title").textContent, "December");
+  get("timeline-slider").value = "0";
+  get("timeline-slider").emit("input");
+  assert.equal(get("map-title").textContent, "March 2025");
+  get("timeline-slider").value = "1";
+  get("timeline-slider").emit("input");
+  assert.equal(get("map-title").textContent, "December");
   views[1].emit("click");
   assert.equal(get("map-title").textContent, "Malta");
   assert.equal(get("trip").value, "malta");
+  assert.equal(get("month-timeline").hidden, true);
+  assert.equal(get("history-completion").hidden, true);
   views[2].emit("click");
   assert.equal(get("map-video").hidden, false);
   assert.equal(get("map-video").src, "animation/history.mp4");

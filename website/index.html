@@ -30,16 +30,13 @@
         <h2>Calendar</h2>
         <div class="segment" aria-label="Calendar period">
           <button type="button" data-period="year" aria-pressed="true">Year</button>
-          <button type="button" data-period="month" aria-pressed="false">Month</button>
+          <button type="button" data-period="month" aria-pressed="false">History</button>
         </div>
-        <div class="field">
+        <div class="field" id="year-field">
           <label for="year">Year</label>
           <select id="year" disabled></select>
         </div>
-        <div class="field" id="month-field" hidden>
-          <label for="month">Month</label>
-          <select id="month" disabled></select>
-        </div>
+        <p id="history-note" class="playback-note" hidden>All destinations visited through the selected month. Regional shading shows the share of listed sites visited.</p>
       </section>
       <section id="trip-controls" class="control-section" hidden>
         <h2>Trips</h2>
@@ -58,7 +55,10 @@
       </section>
       <section class="summary" id="summary" hidden aria-label="Selected map statistics">
         <dl><div><dt id="destination-label">New destinations</dt><dd id="destination-count"></dd></div>
-          <div><dt>Period</dt><dd id="date-range"></dd></div></dl>
+          <div id="history-new" hidden><dt>New this month</dt><dd id="history-new-count"></dd></div>
+          <div id="history-completion" hidden><dt>Completion</dt><dd id="history-percent"></dd>
+            <progress id="history-progress" max="100" value="0" aria-label="Destination completion"></progress></div>
+          <div><dt id="period-label">Period</dt><dd id="date-range"></dd></div></dl>
       </section>
     </aside>
     <section class="viewer" id="viewer" aria-labelledby="map-title">
@@ -85,6 +85,17 @@
         </div>
         <button type="button" class="button secondary" id="fullscreen" aria-pressed="false">Fullscreen</button>
       </div>
+      <section id="month-timeline" class="timeline" aria-label="Monthly travel history" hidden>
+        <div class="timeline-controls">
+          <button type="button" class="button secondary" id="timeline-prev" aria-label="Previous month">‹</button>
+          <button type="button" class="button" id="timeline-play" aria-label="Play history" aria-pressed="false">Play</button>
+          <button type="button" class="button secondary" id="timeline-next" aria-label="Next month">›</button>
+          <output id="timeline-date" for="timeline-slider"></output>
+        </div>
+        <input id="timeline-slider" type="range" min="0" max="0" value="0" step="1" aria-label="Select month">
+        <div class="timeline-dates"><span id="timeline-first"></span><span id="timeline-last"></span></div>
+        <p class="timeline-note">Months with new visits · chronological order</p>
+      </section>
       <div class="map-stage" id="map-stage" aria-busy="true">
         <p id="status" role="status">Loading atlas…</p>
         <div id="map-viewport" class="map-viewport" tabindex="0" hidden

@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {entriesFor, selectKey, periodYears, formatMonth, tripOptions, formatDuration, clampPan, zoomMap, parseSelection, selectionURL} from "./model.mjs";
+import {entriesFor, selectKey, periodYears, formatMonth, tripOptions, formatDuration, clampPan, zoomMap, parseSelection, selectionURL, historyEntries, formatHistoryMonth} from "./model.mjs";
 
 const region = {entries: [
   {kind: "year", key: "2025", start: "2025-01-01"},
@@ -59,4 +59,15 @@ test("readable and legacy map URLs round-trip the selected asset", () => {
   assert.equal(parseSelection("?map=eu&trip=malta").key, "malta");
   assert.equal(parseSelection("?map=eu&animation=history").view, "animation");
   assert.equal(selectionURL(url, {map: "ir", key: "overview"}, "overview").search, "?map=ir&overview=1");
+});
+
+test("history slider shows only cumulative monthly frames in chronological order", () => {
+  const local = {entries: [
+    {kind: "month", key: "2026-12", mode: "cumulative"},
+    {kind: "month", key: "2024-02", mode: "cumulative"},
+    {kind: "month", key: "2025-01"},
+    {kind: "year", key: "2026"},
+  ]};
+  assert.deepEqual(historyEntries(local).map(entry => entry.key), ["2024-02", "2026-12"]);
+  assert.equal(formatHistoryMonth("2026-12"), "December 2026");
 });

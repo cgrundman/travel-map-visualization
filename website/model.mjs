@@ -88,3 +88,15 @@ export function selectionURL(href, state, view = state.view) {
   url.searchParams.set(parameter, view === "overview" ? "1" : state.key ?? "");
   return url;
 }
+
+export function historyEntries(region) {
+  // Old month-in-review catalog entries must not appear as cumulative history.
+  return entriesFor(region, "month").filter(entry => entry.mode === "cumulative")
+    .sort((a, b) => a.key.localeCompare(b.key));
+}
+
+export function formatHistoryMonth(key) {
+  if (!key) return "—";
+  return new Intl.DateTimeFormat("en", {month: "long", year: "numeric", timeZone: "UTC"})
+    .format(new Date(key + "-01T00:00:00Z"));
+}
