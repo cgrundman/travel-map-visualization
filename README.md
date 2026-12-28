@@ -391,3 +391,9 @@ PNG export crops the raw rendered RGBA buffer and encodes the final output once,
 without an intermediate full-size PNG. Output dimensions, cropping and lossless
 PNG compression are unchanged. Use `--profile-render` to measure the export
 stage on your machine.
+
+### Publishing the Travel Atlas
+
+See [the atlas publishing guide](docs/atlas.md) for asset generation and
+[the release checklist](docs/releasing.md) for versioned GitHub Releases and
+manual GitHub Pages deployment. Development commits do not publish the site.
