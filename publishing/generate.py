@@ -96,13 +96,17 @@ def entry_status(root, entry, fingerprint, cache):
     return "current" if stored.get("sha256") == file_digest(path) else "modified"
 
 
-def render_asset(entry, points, root, trip_file, assets):
+def render_asset(entry, points, root, trip_file, assets, diagnostics=None):
     """Render into a temporary directory, validate, then atomically replace."""
     with TemporaryDirectory(prefix=".render-", dir=root) as temporary:
         args = [*entry.render_args, "--output-dir", temporary]
         if entry.kind == "trip":
             args.extend(["--trip-file", str(trip_file)])
-        render_single_map(points, parse_args(args), assets=assets)
+        report = render_single_map(points, parse_args(args), assets=assets)
+        if diagnostics is not None and report is not None and entry.kind != "animation":
+            diagnostics.update({key: int(report[key]) for key in
+                                ("placed", "moved", "overlap_pairs", "leaders_suppressed")})
+            diagnostics["unresolved"] = len(report["unresolved"])
         candidate = Path(temporary) / entry.path
         inspect_asset(candidate)
         checksum = file_digest(candidate)
@@ -159,8 +163,11 @@ def generate(args):
             path = entry.path.as_posix()
             print(f"[{index}/{len(jobs)}] {path}", flush=True)
             assets = assets_by_map.setdefault(entry.map, AssetCache())
-            checksum = render_asset(entry, points[entry.map], root, args.trip_file, assets)
+            diagnostics = {}
+            checksum = render_asset(entry, points[entry.map], root, args.trip_file, assets, diagnostics)
             cache["entries"][path] = {"fingerprint": fingerprints[path], "sha256": checksum}
+            if diagnostics:
+                cache["entries"][path]["label_diagnostics"] = diagnostics
             write_catalog(cache, cache_path)
             states[path] = "current"
     finally:

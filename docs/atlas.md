@@ -219,3 +219,18 @@ The upload checks that the package version and source commit match both
 the local and remote tags. It creates a draft release with the ZIP and
 checksum, not a live publication. Review and publish the draft in GitHub
 before selecting its tag in the Pages workflow.
+
+## Publication quality audit (commit 90)
+
+```bash
+python -m publishing.quality --profile static --output-dir reports/atlas
+```
+
+The report matches the current first-visit/trip plan to existing files,
+render-cache fingerprints and catalog entries. It reports map dimensions,
+sizes, destination counts, missing/stale/modified assets and the largest
+files. Empty periods with no first visits are intentionally not required.
+Future static renders record available label layout counters in the cache;
+older missing counters remain unknown, not zero. Animation diagnostics are
+not treated as whole-video statistics. The audit never rerenders maps or
+changes the catalog, and the CSV/JSON reports stay local under `reports/`.
