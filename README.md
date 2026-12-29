@@ -1,32 +1,39 @@
 # Travel Map Visualization
 
-[![Python Tests](https://github.com/cgrundman/travel-map-visualization/actions/workflows/tests.yml/badge.svg)](https://github.com/cgrundman/travel-map-visualization/actions/workflows/tests.yml)
+[![Tests](https://github.com/cgrundman/travel-map-visualization/actions/workflows/tests.yml/badge.svg)](https://github.com/cgrundman/travel-map-visualization/actions/workflows/tests.yml)
 
-This repo features visualization code for travel. Using a collection of submaps and metadata, plots are created with location goals. The submaps are colored based on "completion" and the points are highlighted in 3 modes: unvisited, active (latest data), and visited. Examples of images can be seen below:
+**[Explore the Travel Atlas](https://cgrundman.github.io/travel-map-visualization/)** · [Releases](https://github.com/cgrundman/travel-map-visualization/releases) · [Publication guide](docs/atlas.md)
 
-<table style="width:100%; table-layout:fixed;">
+An interactive personal travel atlas and Python cartography toolkit. The maps
+combine geographic boundaries, curated destinations, first-visit dates, regional
+completion, map-specific typography, and detailed geographic expansions.
+
+The website offers:
+
+- **History:** scrub or play month-end maps in chronological order. Each frame
+  includes every destination visited by that date and shades regions by the
+  proportion of their listed destinations visited.
+- **Year:** annual reviews highlighting destinations first visited that year.
+- **Trips:** named trips with the destinations first visited during their dates.
+- High-resolution map zoom, pan, fullscreen, downloadable maps and shareable
+  selection links.
+
+Europe, Germany and the United States represent recorded travel history. Iran is
+an aspirational development map of potential destinations; it is not a record
+of visits.
+
+<table>
   <tr>
-    <td align="center">
-      <img src="docs/examples/us.webp" height="150"/>
-      <br><b><a href="docs/examples/us.webp">Example image</a></b>
-    </td>
-    <td align="center">
-      <img src="docs/examples/de.webp" height="150"/>
-      <br><b><a href="docs/examples/de.webp">Example image</a></b>
-    </td>
-    <td align="center">
-      <img src="docs/examples/eu.webp" height="150"/>
-      <br><b><a href="docs/examples/eu.webp">Example image</a></b>
-    </td>
-    <td align="center">
-      <img src="docs/examples/ir.webp" height="150"/>
-      <br><b><a href="docs/examples/ir.webp">Example image</a></b>
-    </td>
+    <td align="center"><a href="docs/examples/eu.webp"><img src="docs/examples/eu.webp" alt="Europe travel history" height="180"></a><br><b>Europe</b></td>
+    <td align="center"><a href="docs/examples/de.webp"><img src="docs/examples/de.webp" alt="Germany travel overview" height="180"></a><br><b>Germany</b></td>
+    <td align="center"><a href="docs/examples/us.webp"><img src="docs/examples/us.webp" alt="United States travel overview" height="180"></a><br><b>United States</b></td>
+    <td align="center"><a href="docs/examples/ir.webp"><img src="docs/examples/ir.webp" alt="Iran aspirational destinations" height="180"></a><br><b>Iran · Aspirational</b></td>
   </tr>
-
 </table>
 
-Visited locations include dates. For an animated history, the renderer creates an image for each distinct visit date, including initial and final states, and encodes the numbered PNG frames into an MP4 video.
+These compressed examples are included in Git for illustration. The atlas uses
+full-resolution WebP maps from versioned release packages rather than tracking
+every generated image in the repository.
 
 ## Installation
 
@@ -79,7 +86,10 @@ python main.py
 | `videos/` | Generated H.264 MP4 animations (local outputs) |
 | `gifs/` | Legacy GIF animations |
 | `analysis/` | Travel statistics and period filters |
-| `publishing/` | Web asset catalog and publication planning |
+| `publishing/` | Incremental asset generation, quality audits, versioned release packaging |
+| `website/` | Static Travel Atlas frontend |
+| `site/` | Staged website for local review (ignored) |
+| `dist/` | Verified release archives and checksums (ignored) |
 | `web_exports/` | Generated WebP maps, MP4 videos and catalog (local output) |
 | `eu/` | Europe map configuration and locations |
 | `de/` | Germany map configuration and locations |
@@ -168,7 +178,7 @@ python main.py -m eu --chart reports/eu.png
 
 Destination labels are independent of scale. Standard and historical PNG maps default to markers only; calendar-period and trip maps label their selected first visits; MP4 frames label the current visit day. Use `--labels none`, `active`, `period` (calendar-period/trip only), or `all` (all visited within the selected map data) to override. Unlabelled destinations retain their markers. A single-day trip can use the same start and end date.
 
-Trip and annual maps highlight destinations first visited during the selected period, retaining other destinations as unvisited markers. The underlying data does not represent a complete log of repeat visits or actual travel routes. Historical, annual and trip maps currently export PNG only.
+Trip and annual maps highlight destinations first visited during the selected period; earlier visits remain visited markers and later or unknown visits remain unvisited. The data does not represent a complete log of repeat visits or actual routes. Historical, annual and trip maps support PNG output and WebP export with `--web`.
 
 ### Named trips
 
@@ -246,22 +256,47 @@ MP4 files are written to `videos/` by default and ignored by Git. Legacy GIFs an
 
 ## Travel Atlas publication
 
-Calendar and trip maps share a first-visit period filter. Prior visits are
-shown as visited markers, while new discoveries are labeled. The original
-as-of snapshot remains available with `--date`.
+The website is a static HTML, CSS and JavaScript viewer; it does not run Python
+in the browser. The static release includes cumulative monthly history
+snapshots, annual reviews, named trips and overviews. Monthly snapshots are
+generated using progressive regional completion; local `main.py --month`
+continues to produce an individual month-in-review map.
+
+Generate the publication inventory incrementally and preview the website:
 
 ```bash
-python main.py -m eu --month 2026-12 --web
-python main.py -m eu --year 2026 --web
-python main.py --all-trips --web
-python -m publishing.catalog
+# Dry run: show which assets need rendering.
+python -m publishing.generate --kinds year month trip overview
+
+# Render only missing or stale assets and refresh the catalog.
+python -m publishing.generate --kinds year month trip overview --apply
+
+# Audit and stage the website for review.
+python -m publishing.quality --output-dir reports/atlas
+python -m publishing.site
+python -m http.server 8000 --directory site
 ```
 
-The initial publication catalog includes monthly and annual calendar maps,
-saved trips, overviews and animations. Daily maps remain available locally
-but are not included in the website catalog. The catalog lists the existing
-validated web assets in `web_exports/catalog.json`; it does not render missing maps. See [the publishing roadmap](docs/atlas.md) for
-profile details, the asset tree and generation planning.
+Open [localhost:8000](http://localhost:8000). The generated catalog lists
+verified current assets, and the website's monthly slider uses months with
+recorded first visits (empty months are skipped). For a specific monthly
+history snapshot:
+
+```bash
+python -m publishing.generate --maps eu --kinds month --key 2026-12 --apply
+```
+
+### Release workflow
+
+Development commits do not automatically change the public atlas. Each
+approved version has a source tag, verified ZIP package and SHA-256 checksum.
+GitHub Releases stores the package, and a manually dispatched GitHub Actions
+workflow deploys the selected version to GitHub Pages.
+
+The default static release does not require MP4 animation generation; the
+renderer retains optional MP4 support for local use and the full release
+profile. See the [release checklist](docs/releasing.md), [changelog](CHANGELOG.md)
+and [publishing guide](docs/atlas.md) for all steps, including rollback.
 
 ## Destination categories
 
@@ -290,13 +325,14 @@ category. A batch skips maps with no destinations in the selected categories.
 
 ## Generated outputs and Git
 
-The `plots/`, `previews/`, `videos/`, `gifs/`, `reports/`, and `exports/` directories are ignored. If updating from an older checkout with tracked generated outputs, run `git rm -r --cached --ignore-unmatch plots gifs videos exports previews reports` once; this removes only their index entries, leaving local files intact. Commit the change. Existing historical Git blobs are unaffected.
+The `plots/`, `previews/`, `videos/`, `gifs/`, `reports/`, `exports/`, `web_exports/`, `site/` and `dist/` directories are ignored. If updating from an older checkout with tracked generated outputs, run `git rm -r --cached --ignore-unmatch plots gifs videos exports previews reports` once; this removes only their index entries, leaving local files intact. Commit the change. Existing historical Git blobs are unaffected.
 
 ## Tests
 
 ```bash
 python -m pip install -r requirements-dev.txt
 env -u PYTHONPATH python -m pytest
+node --test website/*.test.mjs
 ```
 
 The full suite also renders static maps using real geographic assets. To run only fast tests or only rendering integration tests, respectively:
@@ -318,10 +354,7 @@ Resources:
 Map Data and Shapefiles:
  - [geoBoundaries](https://www.geoboundaries.org/)
 
-## License
-
-[MIT](https://choosealicense.com/licenses/mit/)
-### Grid-based labels
+## Grid-based labels
 
 All four maps default to grid placement. Use `--label-placement grid` to select it explicitly. Existing label coordinates are preferred positions; add optional `label_locked=true` to a CSV row to prevent automatic movement. The algorithm preserves non-conflicting originals, tries nearest grid offsets for collisions, and prints unresolved names without hiding labels. Use `--label-placement manual` for the previous positions. `--label-debug` outlines label footprints in blue (original), green (moved) or red (unresolved).
 
@@ -392,8 +425,6 @@ without an intermediate full-size PNG. Output dimensions, cropping and lossless
 PNG compression are unchanged. Use `--profile-render` to measure the export
 stage on your machine.
 
-### Publishing the Travel Atlas
+## License
 
-See [the atlas publishing guide](docs/atlas.md) for asset generation and
-[the release checklist](docs/releasing.md) for versioned GitHub Releases and
-manual GitHub Pages deployment. Development commits do not publish the site.
+[MIT](LICENSE)

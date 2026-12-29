@@ -3,7 +3,7 @@
 Changes are grouped by approved atlas release, not by individual development commits.
 The published site stays on its last approved version until a new package is deployed.
 
-## Unreleased / v0.1.0 (planned)
+## v0.1.0
 
 - First static atlas for Europe, Germany and the United States, with calendar and trip views.
 - Optional MP4 histories and a separate aspirational Iran overview.
@@ -14,4 +14,4 @@ The published site stays on its last approved version until a new package is dep
 - Cumulative month-end history snapshots with proportional regional shading and a chronological play/seek timeline.
 - Optional pixel-identical WebP recompression of publication copies.
 
-The first release is not published yet.
+Release packages are published and deployed separately from development commits.
