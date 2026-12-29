@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/cgrundman/travel-map-visualization/actions/workflows/tests.yml/badge.svg)](https://github.com/cgrundman/travel-map-visualization/actions/workflows/tests.yml)
 
-**[Explore the Travel Atlas](https://cgrundman.github.io/travel-map-visualization/)** · [Releases](https://github.com/cgrundman/travel-map-visualization/releases) · [Publication guide](docs/atlas.md)
+**[Explore the Travel Atlas](https://cgrundman.github.io/travel-map-visualization/)** · [Releases](https://github.com/cgrundman/travel-map-visualization/releases) · [Publication guide](docs/atlas.md) · [Development roadmap](docs/roadmap.md)
 
 An interactive personal travel atlas and Python cartography toolkit. The maps
 combine geographic boundaries, curated destinations, first-visit dates, regional
